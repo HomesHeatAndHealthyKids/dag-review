@@ -1,12 +1,12 @@
 # DAG Review — Energy Efficiency and Mental Health
 
-This repository hosts an interactive Directed Acyclic Graph (DAG) for expert review of the assumed causal structure linking home energy efficiency (HEE) to mental health outcomes at the Lower Layer Super Output Area (LSOA) level in England.
+This repository hosts an interactive Directed Acyclic Graph (DAG) for expert review of the assumed causal structure linking home energy efficiency (HEE) to Respiratory Infections at the Household level in Scotland.
 
-Visit the live DAG: **https://csauyong.github.io/dag-review/**
+Visit the live DAG: **https://homesheathandhealthykids.github.io/dag-review/**
 
 Expert feedback is collected through GitHub Issues. This document explains how to contribute.
 
-Version history and per-release notes are published on the [**Releases**](https://github.com/csauyong/dag-review/releases) page. Edge-by-edge evidence is maintained in `edge_table.tex`; the node schema in `node_table.tex`.
+Version history and per-release notes are published on the [**Releases**](https://github.com/homesheatandhealthykids/dag-review/releases) page. Edge-by-edge evidence is maintained in `edge_table.tex`; the node schema in `node_table.tex`.
 
 ---
 
@@ -48,15 +48,7 @@ All issues are reviewed by the project team before the in-person workshop. The w
 
 ### How this repository maps onto the paper
 
-The paper (`HEE-MH-paper-1`, and thesis chapter 4) runs **context → DAG
-construction → expert review → causal-discovery (PC) checks**, per the plan
-agreed in September 2026. This repository supplies the last three stages: the
-DAG and its evidence tables (`edge_table.tex`, `node_table.tex`), the expert
-review audit trail (GitHub Issues, below), and the constraint-based
-causal-discovery checks in `causal_discovery_validation/` (PC-stable + FCI via
-`causal-learn`, with the shared-layout comparison figure
-`dag_vs_pc_fci_comparison.pdf`). The pilot regression that earlier drafts
-carried has moved to the companion estimation paper.
+
 
 ---
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Urban Health Causal DAG – Interactive</title>
+<title>Respiratory Infections (Under 5's) – Interactive</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; }
@@ -450,7 +450,7 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
 <body>
 
 <div id="header">
-  <h1>Urban Health Causal DAG<span class="arrow">·</span>HEE<span class="arrow">→</span>Mental Health</h1>
+  <h1>Children's Respiratory Infections DAG<span class="arrow">·</span>HEE<span class="arrow">→</span>Respiratory Infections</h1>
   <div id="tabs">
     <button class="tab active" data-view="dag">DAG</button>
     <button class="tab" data-view="definitions">Definitions</button>
@@ -470,7 +470,7 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
   <div class="sep"></div>
   <button class="btn" id="btn-reset">Reset layout</button>
   <button class="btn" id="btn-adj">Adjustment set</button>
-  <button class="btn" id="btn-paths">HEE → MH paths</button>
+  <button class="btn" id="btn-paths">HEE → ARI paths</button>
   <span class="hint">Click node or edge · Drag to reposition · Scroll to zoom · <kbd style="background:#262c54;border:1px solid #3a4478;border-radius:3px;padding:1px 5px;font-family:inherit;font-size:10px;color:#c4cce5;">/</kbd> to search · <kbd style="background:#262c54;border:1px solid #3a4478;border-radius:3px;padding:1px 5px;font-family:inherit;font-size:10px;color:#c4cce5;">Esc</kbd> to reset</span>
   <div class="row-break"></div>
   <span class="label">Domains</span>
@@ -491,7 +491,7 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
     </div>
     <div class="legend-body">
       <div class="li"><div class="sw" style="background:#E08E2A"></div> Exposure (HEE)</div>
-      <div class="li"><div class="sw" style="background:#103A36"></div> Outcome (MH)</div>
+      <div class="li"><div class="sw" style="background:#103A36"></div> Outcome (ARI < 5)</div>
       <div class="li"><div class="sw" style="background:#2C6E8C"></div> Structural confounder</div>
       <div class="li"><div class="sw" style="background:#4FA06A"></div> Environmental mediator</div>
       <div class="li"><div class="sw" style="background:#6E7CA6"></div> Social / structural mediator</div>
@@ -538,8 +538,8 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
       <h2><span class="key">B</span> Temporal assumptions <span class="nums">(2, 4)</span></h2>
       <p class="lede">About ordering in time and stability of measurement across the two waves.</p>
       <ul class="asm-list">
-        <li class="asm-item"><span class="lbl">Correct temporal order.</span> Efficiency precedes the mental-health change.</li>
-        <li class="asm-item"><span class="lbl">Consistent measurement over time.</span> Depression coded the same in 2011 and 2019 — also the one <em>outcome</em>-measurement assumption.</li>
+        <li class="asm-item"><span class="lbl">Correct temporal order.</span> Efficiency precedes the change in Respiratory Infections.</li>
+        <li class="asm-item"><span class="lbl">Consistent measurement over time.</span> Respiratory Infections coded the same in 2011 and 2019 — also the one <em>outcome</em>-measurement assumption.</li>
       </ul>
     </div>
 
@@ -747,232 +747,148 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
 <script>
 // ── Edge rationale (parsed from edge_table.tex) ───────────────────────────────
 const EDGE_RATIONALE = {
-  // Into HEE
-  'EC-HEE': "Household income constrains the capacity to invest in retrofit measures, which typically require substantial upfront capital even where government subsidies are available. Evidence from low-income Welsh neighbourhoods demonstrates that energy efficiency investments are concentrated in areas targeted by income-based programmes. Quasi-experimental analysis of low-income English households shows that modest income increases translate directly into higher energy spending, consistent with a binding budget constraint on household energy behaviour.",
-  'U-HEE':  "Rural dwellings in England have systematically lower EPC ratings than urban dwellings (median 59 versus 68), a gap only partially accounted for by housing stock composition. Analysis of 14 million English EPC records identifies rural-urban status as the single most important geographic predictor of dwelling-level energy efficiency, driven by older detached stock, absence of mains gas connection, and remoteness from retrofit services.",
-  'P-HEE':  "Household- and area-level uptake of government energy efficiency programmes directly determines whether retrofit measures are installed. The Energy Company Obligation (ECO, 2013–present) has accounted for 71–86% of government-scheme installations in each year since 2013, and approximately 75% of measures installed in 2024. The now-closed Green Deal (2013–2015) and the ongoing Warm Home Discount scheme further contribute to HEE distribution through means-tested and property-targeted eligibility criteria.",
-  'C-HEE':  "Regional climate shapes domestic heat demand profiles and thereby the marginal value of efficiency measures: longitudinal heat demand monitoring of UK social housing shows substantial spatial variation in heating demand reflecting regional weather conditions (Aragón et al. 2022). Because the absolute energy and cost savings delivered by a given fabric measure scale with underlying heat demand, this variation alters the cost-effectiveness and geographic targeting of retrofit, and hence the efficiency state ultimately achieved across the stock.",
-  'H-HEE':  "Physical dwelling form — age, construction era, built form, and materials — is the strongest single determinant of baseline energy efficiency. Pre-1919 English properties average EPC 60, compared with 74 for post-1990 builds. Solid-walled properties, listed buildings, and detached houses with high surface-to-volume ratios face both higher baseline heat loss and greater technical constraints on retrofit feasibility.",
-  'T-HEE':  "The landlord–tenant split incentive suppresses retrofit investment in the private rented sector: landlords bear the capital cost of improvements while tenants capture the resulting bill savings, creating a principal–agent problem that depresses efficiency investment. Empirical evidence documents landlord underinvestment across multiple categories of residential energy efficiency, including space-heating systems, water-heating, insulation, and weatherisation.",
-
-  // Into MH
-  'ED-MH':  "Higher educational attainment is associated with improved coping, health literacy, and self-efficacy, consistently linked to better adult mental health outcomes. Sibling fixed-effects analyses of UK Biobank data find that higher attainment remains significantly associated with fewer depressive symptoms after controlling for unobserved family-level confounders and polygenic scores, though reduced by 40–70% relative to standard OLS estimates once sibling controls are applied.",
-  'EC-MH':  "Poverty, unemployment, and financial stress are established causal risk factors for common mental disorders. Using UK Household Longitudinal Study panel data, falling below the poverty line is estimated to increase common mental disorder prevalence by 2.5 percentage points. This is corroborated by systematic review and meta-analytic evidence synthesising causal studies across high-income contexts.",
-  'T-MH':   "Housing tenure insecurity — particularly in the private rented sector — generates anxiety through fear of eviction, uncontrolled rent increases, and limited control over dwelling conditions. UK longitudinal analysis demonstrates that housing insecurity independently predicts psychological distress, poor sleep, and hypertension beyond the effect of income or housing physical quality.",
-  'O-MH':   "Residential overcrowding generates psychological distress through reduced privacy, interpersonal conflict, constrained personal space, and reduced control over the domestic environment. Longitudinal analysis of Chilean household trajectories finds that sustained overcrowding increases the probability of poor mental health, with effects attenuated but not eliminated after accounting for income.",
-  'C-MH':   "Extreme weather events — particularly flooding and heatwaves — directly cause psychological trauma. A UK-focused meta-analysis of post-extreme-event mental health outcomes reports 12-month prevalence of 30% for PTSD, 21% for depression, and 20% for anxiety among those directly affected. This edge captures direct mental health consequences of climate exposure, distinct from indirect pathways through housing degradation and IEQ.",
-  'AP-MH':  "Chronic exposure to ambient PM₂.₅ and NO₂ is associated with increased depression and anxiety risk, proposed to operate through neuroinflammation and oxidative stress. A systematic review and meta-analysis identifies a pooled association of 10–18% higher depression risk per 10 µg/m³ PM₂.₅.",
-  'GS-MH':  "Access to and quality of green and blue space is protective against depression and anxiety, with proposed mechanisms including attention restoration and chronic stress reduction. A ten-year longitudinal dynamic panel study of 2.3 million adults in Wales finds significant protective associations between ambient greenness, local green space access, and subsequent mental health.",
-  'NO-MH':  "Chronic environmental noise — primarily road, rail, and aircraft traffic — is hypothesised to affect mental health through annoyance, sleep disturbance, and sustained physiological stress. Evidence is mixed: meta-analyses find a 12% increase in depression risk per 10 dB for aircraft noise specifically, but weaker, non-significant effects for road and rail sources. The underlying evidence base is rated very low quality.",
-  'IEQ-MH': "Indoor damp, mould, cold, and indoor air pollutants are associated with distress, perceived loss of control, and measurable increases in depression and anxiety. A UKHSA scoping review finds that 88% of included studies report significant associations between dampness/mould exposure and psychological outcomes including depression, anxiety, and perceived loss of control over the home environment.",
-  'SC-MH':  "Area-level social capital — community trust, civic participation, and associational density — is inversely associated with common mental disorder prevalence through pathways of social support, collective efficacy, and sense of belonging. Systematic review of cognitive social capital and mental disorder finds consistent protective associations across multiple study designs and contexts.",
-  'SI-MH':  "Social isolation and loneliness are robust, independent risk factors for depression, anxiety, and cognitive decline. An umbrella review of systematic reviews finds that loneliness more than doubles the odds of developing new-onset depression across longitudinal studies.",
-  'A-MH':   "Physical access to healthcare, employment, and social services affects mental health both directly — through increased stress and reduced ability to obtain treatment — and indirectly through participation in economic and social life. As redefined, Accessibility also encompasses the local availability of mental-health services, a proximal determinant of treatment access.",
-  'A-PH':   "Physical access to healthcare determines the timeliness and continuity of treatment for acute and chronic physical illness. A scoping review of distance and travel time to services finds that longer distances and travel times in poorly connected areas are associated with delayed presentation, lower service utilisation, and worse health outcomes, with effects concentrated among elderly and chronically ill populations; UK health-service inequalities research documents the same access burden. The mechanism is distinct from the mental-health pathway: it operates through deferred diagnosis, missed appointments, and discontinuous management of physical conditions.",
-  'DC-MH':  "Digital capital has a net protective effect on mental health at the population level, primarily through access to mental health resources, telehealth, and maintenance of social connection. Digital exclusion disproportionately affects people with severe mental illness and older adults in deprived communities, compounding existing mental health inequalities.",
-  'SA-MH':  "Substance use disorders are highly comorbid with mental health disorders. Drug use disorder is associated with 3.8-fold increased odds of major depression, and alcohol use disorder with approximately 2.4-fold increased odds.",
-  'PH-MH':  "Chronic physical illness increases depression risk through pathways of disability, pain, inflammation, and reduced quality of life. A mediation analysis using UK longitudinal data demonstrates that physical health substantially mediates the income–mental-health relationship.",
-  'NS-MH':  "Chronic neighbourhood stressors — principally crime and perceived unsafety — generate fear, hypervigilance, and sustained psychological distress. Meta-analysis of 63 studies finds significant pooled associations between neighbourhood crime and depression, anxiety, and general distress.",
-  'D-MH':   "Age, gender, ethnicity, and household composition shape population-level distributions of common mental disorder. Women have substantially higher CMD prevalence than men in England (approximately 24% versus 15%); ethnic minorities face discrimination-related and migration-related mental health stressors.",
-
-  // Education and Economic Capital outgoing
-  'ED-EC':  "Educational attainment causally affects adult earnings through labour market returns. UK-based instrumental variable estimates exploiting compulsory schooling reforms find approximately a 6% rate of return per additional year of education. This edge also represents the indirect pathway through which education affects HEE, replacing the excluded direct Education → HEE edge.",
-  'ED-PH':  "Education is associated with reduced all-cause morbidity and mortality through health literacy, health behaviours, occupational exposures, and access to healthcare. A global systematic review and meta-analysis of 603 studies reports a reduction of approximately 1.9% in adult mortality risk per additional year of schooling.",
-  'EC-PH':  "Socioeconomic status operates as a fundamental cause of physical health disparities, embodying substitutable resources — income, wealth, social connections — that protect health through a shifting set of proximate mechanisms. The Marmot Review evidence base corroborates this in UK data.",
-  'EC-H':   "Household income and wealth determine the quality of accessible housing stock. UK data shows households in the lowest income quintile are substantially more likely to live in homes that are hazardous, difficult to heat, or in poor repair; the pool of properties affordable to housing benefit recipients is of systematically lower quality than the UK housing stock average.",
-  'EC-T':   "Wealth and income determine access to owner-occupation in the UK housing market. Social renters have an after-housing-cost poverty rate of 46%, private renters 34%, and mortgagors 11%, with outright owners at 15%.",
-  'EC-O':   "Lower household income constrains consumption of housing space relative to household size. More than two million children from 746,000 families in England live in overcrowded conditions, overwhelmingly concentrated in low-income households.",
-  'EC-P':   "Means-tested UK energy assistance programmes — most notably Warm Home Discount Core Group 2 — condition eligibility on receipt of qualifying income-related benefits, creating a direct link between area-level economic capital and the reach of energy policy instruments. A reviewer proposed reversing this edge (Policy → Economic Capital); the EC → Policy orientation is retained because eligibility is conditioned on pre-existing income, but the orientation is flagged for a sensitivity test in which the edge direction is reversed to confirm the target estimand is robust to this choice.",
-  'EC-N':   "Household economic resources determine residential neighbourhood through housing market sorting. Higher economic resources facilitate movement to more advantaged neighbourhoods, while residents of constrained means experience limited locational choice.",
-  'EC-SC':  "Economic resources facilitate civic participation through time, financial capacity, and psychosocial stability. A UK analysis finds a participatory gap between lower- and higher-income groups, though deprived communities can maintain social capital through kinship networks and informal mutual aid.",
-  'EC-DC':  "Income determines broadband access, device ownership, and digital literacy. Approximately one in five adults in UK households earning under £25,000 never use the internet, with a strong income gradient in internet use documented by Ofcom.",
-  'EC-SA':  "Economic deprivation increases the risk of problem substance use. Alcohol-specific death rates in the most deprived decile of UK local authorities are approximately 4.2× higher than in the least deprived decile.",
-
-  // Urbanicity
-  'U-N':    "Urban–rural classification shapes neighbourhood density, land use, infrastructure provision, and the distribution of local amenities and disamenities. Deprivation rankings of areas in England and Wales in 1971 correlate at r = 0.706 with rankings in 2021, documenting the structural role of urbanicity in producing persistent spatial outcomes.",
-  'U-P':    "Energy policy instruments and household uptake of energy assistance schemes are differentially distributed across urban and rural areas. Rural fuel poverty has distinct characteristics — concentration among off-gas-grid and pre-1919 solid-walled properties — creating barriers to uptake in remote areas.",
-  'U-SI':   "Urbanicity affects the geographic and logistical substrate of social isolation. Rural residents face greater physical distances from family, services, and community venues. Urban residents — despite higher population density — report elevated loneliness attributable to weaker neighbourly ties and transient residency patterns.",
-  'U-EC':   "The UK urban–rural pattern in economic capital is heterogeneous: urban wages are significantly lower than accessible rural wages but significantly higher than remote rural wages. Net effects on household disposable income after housing costs are ambiguous and area-specific given higher urban cost-of-living. The edge reflects the systematic structural relationship between urbanicity and labour market access.",
-  'U-ED':   "Socioeconomic disadvantage interacts with rurality in educational outcomes. Rural pupils from the most deprived areas underperform urban counterparts by approximately 2–8 percentage points on GCSE measures, attributed to transport barriers, school sparsity, and narrower post-16 educational choice in rural areas.",
-  'U-SC':   "Rural areas exhibit systematically higher levels of bonding social capital — trust, associational density, and neighbourly contact — than urban areas in England. Approximately 82% of rural residents talk regularly to their neighbours, compared with 72% of urban residents, operating through population stability and the functional necessity of mutual assistance in low-density contexts.",
-  'U-DC':   "A pronounced urban–rural digital divide persists in the UK: over 53% of deep-rural areas cannot achieve adequate broadband speeds, compared with approximately 5% in urban areas. This gap reflects the geographic economics of broadband infrastructure deployment and is a structural feature that direct investment has only partially addressed.",
-
-  // Area History
-  'U_AH-N':   "Historical planning decisions — slum clearance, council estate construction, industrial siting, motorway routing — physically produced the spatial structure within which present-day neighbourhoods are situated. Deprivation rankings in England and Wales correlate at r = 0.706 between 1971 and 2021, demonstrating remarkable stability of relative spatial outcomes over half a century.",
-  'U_AH-EC':  "The legacy of twentieth-century deindustrialisation — colliery closures, steel and manufacturing decline, dock closures — produced persistent intergenerational economic deprivation. Causal-inference analysis of UK colliery closures finds that children exposed to pit closures during formative years experienced systematically worse labour-market outcomes throughout adult life, with effects persisting into subsequent generations.",
-  'U_AH-ED':  "Historical underinvestment in schools serving deprived areas perpetuates educational disadvantage. Between 1981 and the late 1990s, university graduation rates among young people from the poorest 20% of families rose by only 3 percentage points, compared to a 26 percentage point rise for the richest 20%, despite substantial overall expansion of higher education.",
-  'U_AH-PH':  "Former industrial and deindustrialised 'left-behind' areas exhibit systematically worse health outcomes, including substantially reduced life expectancy. In the UK's left-behind neighbourhoods, men live on average 3.7 years fewer and women 3.0 years fewer than national averages. US redlining evidence provides complementary support for long-run health effects of historical area-level discrimination.",
-  'U_AH-T':   "The Right to Buy scheme (Housing Act 1980) reshaped UK tenure: England's social housing stock fell from approximately 5.5 million units in 1980 to 4.1 million in 2021, with cumulative sales exceeding two million council homes. The resulting tenure landscape — reduced council sector, expanded owner-occupation, substantial private-rental sector of former council homes — reflects historical policy rather than contemporary market outcomes.",
-  'U_AH-SC':  "Post-war slum clearance and population relocation disrupted established kinship and community networks in UK cities, with documented effects on the social fabric of receiving neighbourhoods and on the capacity for collective action in displaced communities. Subsequent deindustrialisation further fragmented community bonds in former mining and manufacturing areas where occupational solidarity had served as a key substrate for civic participation.",
-
-  // Neighbourhood outgoing
-  'N-AP':  "Ambient air pollution varies systematically across areas of differing deprivation in England. The most deprived 20% of English LSOAs experienced 8% higher average PM₂.₅ concentrations than the least deprived quintile in 2023, a gap that has widened since 2017. All 24 minoritised ethnic groups studied face higher local NOx and PM₂.₅ emissions than socioeconomically matched majority-group populations.",
-  'N-GS':  "Green and blue space provision is a feature of the local area determined by planning decisions, land-use patterns, and historical investment in public amenities. Among the most deprived urban areas in England, a 1% increase in grassland area is associated with a 37% reduction in annual preventable deaths (IRR 0.63), illustrating the unequal distribution of green space provision.",
-  'N-A':   "Physical access to healthcare, employment, and services is determined by the spatial distribution of transport networks and service locations at the area level. Low-income households in poorly connected areas spend approximately 25% of their disposable income on commuting costs, compared to an average of around 13%, reflecting constrained mobility from area-level transport provision.",
-  'N-NS':  "Neighbourhood stressors — crime, disorder, anti-social behaviour, and dereliction — cluster spatially as area-level exposures. In England, 25% of people in the most deprived decile live in the top 10% highest-crime areas, compared with 3.1% of those in the least deprived decile.",
-  'N-H':   "Area-level conditions are associated with systematic differences in the physical housing stock. Overcrowded properties cluster sharply in the most deprived 20% of LSOAs in England, and affordable properties are 15% more likely to have an EPC rating of D or below than the national housing stock average.",
-  'N-NO':  "Exposure to environmental noise — from traffic, rail, aircraft, and industrial sources — is an inherently area-level phenomenon determined by the spatial geometry of transport and industrial infrastructure. The most deprived neighbourhoods face systematically higher noise exposure, reflecting unequal siting of transport and industrial infrastructure.",
-  'N-SC':  "Social capital is an intrinsically area-level phenomenon: trust, associational density, and civic participation are properties of a community rather than an individual. Material deprivation — rather than ethnic or demographic diversity — is the principal neighbourhood-level predictor of reduced social capital.",
-
-  // Neighbourhood Stress outgoing
-  'NS-PH':  "Chronic exposure to crime and disorder operates on physical health through sustained allostatic load — cumulative dysregulation across cardiovascular, metabolic, and immune systems through repeated HPA-axis and sympathetic nervous system activation. Multi-cohort evidence shows neighbourhood deprivation is associated with higher allostatic load even after adjusting for individual socioeconomic position.",
-  'NS-SI':  "Fear of crime produces social withdrawal as an individual adaptive strategy. Residents exposed to crime or violence restrict outings, avoid public spaces, and limit neighbour interaction, reducing opportunities for social contact and increasing loneliness. UK longitudinal studies link neighbourhood disorder and perceived unsafety to reduced social interaction.",
-  'NS-SC':  "Neighbourhood crime and disorder undermine collective efficacy independently of material deprivation. Residents exposed to crime retreat into private space and reduce participation in local associations, eroding the thin trust-based ties that constitute social capital — distinct from the upstream economic mechanism captured by the Neighbourhood → Social Capital edge.",
-  'NS-SA':  "Neighbourhood stressors increase substance misuse through two complementary channels: a physiological stress pathway in which chronic HPA-axis activation drives self-medication behaviour, and a structural drug-market pathway in which high-crime neighbourhoods exhibit denser local drug availability and lower perceived sanctions against use.",
-
-  // Housing, Climate, Environmental
-  'H-PH':   "Poor housing is linked to respiratory disease, cardiovascular stress, and injuries through multiple pathways including structural hazards, inadequate thermal performance, and environmental exposures at the dwelling level. Systematic review identified 19 housing-related risk factors for respiratory disease.",
-  'H-IEQ':  "Physical dwelling form — age, construction era, envelope materials, ventilation design, and maintenance condition — directly determines indoor temperature regulation, humidity, air quality, and mould risk.",
-  'H-SI':   "High-rise and poorly designed housing reduces opportunities for incidental social interaction and contributes to social withdrawal. Systematic review finds that living in high-rise housing is associated with worse social and mental health outcomes compared with lower-rise residential typologies.",
-  'C-H':    "Extreme weather — flooding, heat, and storms — degrades the structural integrity and condition of dwellings. In England, approximately 6.3 million properties are currently at flood risk, with projected increases by 2050 as climate change intensifies. Coastal and geographic exposure operates through the same channel: dwellings in coastal LSOAs face elevated coastal-flood and storm-surge risk, wind-driven rain, and accelerated salt- and wind-weathering of the building fabric, captured here within the exogenous Climate construct rather than as a separate node.",
-  'C-IEQ':  "Extreme outdoor temperatures propagate to indoor environments with substantial time lags. Following the record 2022 UK heatwave (temperatures exceeding 40°C for the first time), household-reported indoor overheating rose from 20% (2011) to 82% (2022). Climate also drives indoor damp through moisture ingress: wind-driven (driving) rain penetrates the building envelope — disproportionately in exposed coastal and high-rainfall western areas and in solid-walled stock — raising wall moisture content, condensation risk, and mould. Flooding additionally introduces damp and mould with parallel IEQ consequences for indoor air quality.",
-  'AP-PH':  "Long-term exposure to ambient air pollution causes respiratory and cardiovascular disease and premature mortality. A multi-country analysis of 854 European cities estimates that each 10 µg/m³ increase in PM₂.₅ is associated with approximately 8% higher all-cause mortality.",
-  'AP-IEQ': "Outdoor particulate pollution infiltrates indoor environments through the building envelope. A systematic review of 77 studies covering over 4,000 homes reports a mean infiltration factor for PM₂.₅ of 0.55 — on average more than half of ambient PM₂.₅ penetrates and persists indoors.",
-  'GS-PH':  "Access to green space reduces cardiovascular-disease risk and all-cause mortality through physical activity, stress reduction, and heat mitigation. Meta-analysis of over 100 million individuals reports a 2–3% reduction in cardiovascular-disease mortality per 0.1-unit increase in NDVI (Normalised Difference Vegetation Index).",
-  'GS-IEQ': "Urban vegetation moderates the urban heat island effect, lowering ambient temperatures by approximately 1–7°C depending on park size, vegetation type, and climate. This indirectly reduces indoor temperatures through reduced outdoor-to-indoor heat transfer, sensitive to building envelope and ventilation regime.",
-  'GS-AP':  "Urban trees and vegetation remove particulate matter through dry deposition and absorb gaseous pollutants through stomatal uptake. US urban trees are estimated to remove approximately 711,000 tonnes of pollutants annually.",
-  'NO-PH':  "Chronic environmental noise — principally from road, rail, and aircraft sources — causes cardiovascular disease through sustained sympathetic activation and disrupted sleep. A WHO-commissioned quantitative review finds consistent dose-response associations between community noise exposure and cardiovascular morbidity.",
-  'NO-IEQ': "External noise penetrates indoor environments primarily through windows, doors, and building envelope weaknesses. UK building standard BS 8233:2014 specifies indoor noise targets to protect occupants from outdoor noise ingress.",
-
-  // HEE outgoing, IEQ, Social
-  'O-IEQ':   "Residential overcrowding degrades indoor environmental quality through elevated per-occupant moisture generation (respiration, cooking, bathing, laundry) and reduced effective ventilation per occupant, distributed over a fixed building envelope and ventilation capacity. This mechanism is distinct from the dwelling-form pathway captured in Housing_Characteristics → IEQ: the envelope determines ventilation design, while occupancy determines the load placed on it. Empirical evidence links occupant density to elevated indoor humidity, condensation risk, and mould prevalence in UK and international housing. The English Housing Survey operationalises this link through the HHSRS damp-and-mould hazard assessment, which incorporates occupancy density as a contributing factor alongside dwelling condition.",
-
-  'HEE-FP':  "The energy efficiency of the dwelling stock is a definitional determinant of fuel poverty: the Low Income Low Energy Efficiency (LILEE) metric used in England embeds the efficiency rating directly in its threshold, so areas with less efficient stock mechanically exhibit higher modelled prevalence. Beyond the definitional link, the mechanism is that a more efficient dwelling requires less delivered energy to reach an adequate internal temperature, lowering the expenditure needed for thermal comfort; evidence indicates that home energy-efficiency schemes significantly reduce fuel-poverty prevalence (Sovacool 2015). The edge is oriented HEE → FP because dwelling efficiency is logically prior to the affordability outcome it helps determine.",
-  'EC-FP':   "Household income is the second definitional input to fuel poverty: the low-income component is assessed against an income threshold, so area-level economic capital is constitutive of measured fuel poverty independent of dwelling efficiency. The mechanism is direct — for a given energy cost, lower income raises the share of expenditure absorbed by energy and the likelihood of falling below the affordability threshold. This edge is required for FP to be correctly specified; omitting it would misrepresent fuel poverty as a function of efficiency alone. EC already enters the graph as an upstream confounder of HEE (EC → HEE); the EC → FP edge is conceptually distinct, capturing income's role in affordability after efficiency is determined, and the two should not be conflated.",
-  'C-FP':    "Climatic heating demand is a recognised driver of fuel poverty: colder areas require more delivered energy to maintain an adequate internal temperature, raising the energy cost faced for a given dwelling efficiency and income. This edge parallels the existing C → IEQ edge, under which climate already operates through heating demand. The spatial patterning of fuel poverty in England is documented by Robinson et al. (2023). Energy price is excluded as a separate determinant because, in the England-and-Wales LSOA cross-section, tariffs are effectively national and do not vary across units, contributing nothing to identification.",
-  'FP-MH':   "Fuel poverty is consistently associated with poorer mental health: in a global scoping review, Khavandi et al. (2024) found a detrimental association in 46 of 47 included studies and organised the pathways into economic, social, behavioural, and environmental mechanisms. The association is observational and confounded by income and housing quality, so it does not by itself establish causation; here those common causes (EC, H) are conditioned, and the residual edge carries the affordability mechanism net of them. The proposed mechanism is psychosocial financial strain — anxiety over unaffordable bills, the heat-or-eat trade-off, and the chronic stress of an under-heated home. This edge constitutes the economic/affordability arm of HEE's effect on mental health, running parallel to the physical/thermal arm carried by HEE → IEQ → MH.",
-  'FP-PH':   "Fuel poverty is linked to adverse physical health, particularly cold-related cardiovascular and respiratory morbidity and excess winter mortality (Marmot Review Team 2011; Maidment et al. 2014). As with FP → MH, the raw association is confounded by income and dwelling characteristics, which the adjustment set addresses; the edge represents the effect of unaffordable energy net of those common causes. The mechanism operates through sustained exposure to inadequate indoor temperatures and the diversion of constrained budgets away from food and health-protective expenditure, with energy-poor households forgoing medicine and healthcare to meet bills. Evidence is not uniform — Poortinga et al. (2018) found no clear reduction in emergency hospital admissions following efficiency investment — so the causal claim is made cautiously. Because PH → MH already exists, this edge also opens an indirect FP → PH → MH sub-path.",
-  'FP-IEQ':  "Fuel poverty degrades indoor environmental quality through a behavioural rationing mechanism distinct from the physical-fabric pathway carried by HEE → IEQ. Households unable to afford adequate warmth ration heating — under-heating rooms, heating intermittently, or restricting heating to a single room — which lowers internal surface temperatures below the dew point and, combined with everyday moisture generation, produces condensation, persistent damp, and mould growth. Sharpe et al. (2015) find that fuel poverty increases the risk of mould contamination in social housing independently of occupant risk perception and ventilation behaviour; Liddell and Guiney (2015) document the cold-housing pathway more broadly. The edge runs FP → IEQ because affordability-driven heating behaviour is logically prior to the indoor conditions it produces; it is conditionally distinct from H → IEQ (dwelling form) and O → IEQ (occupancy load), and from the C → IEQ climate-demand channel.",
-
-  'HEE-IEQ': "Energy efficiency improvements alter indoor environments in complex ways. Properly implemented retrofits that incorporate adequate ventilation yield net IEQ gains; however, retrofits undertaken without ventilation provision can trap indoor pollutants and worsen air quality. The direction and magnitude of the IEQ effect is therefore contingent on retrofit specification.",
-  'HEE-NO':  "Double- and triple-glazing, solid wall insulation, and improvements in airtightness reduce the transmission of external noise through the building envelope. Standard double glazing achieves a reduction of approximately 30–35 dB relative to single glazing, with further gains from triple glazing and improved frame sealing.",
-  'IEQ-PH':  "Adverse indoor environmental conditions — including dampness, mould, cold temperatures, and elevated concentrations of indoor pollutants — cause respiratory disease, cardiovascular strain, and excess winter mortality. Meta-analyses report odds ratios of 1.34–1.75 for respiratory outcomes associated with damp and mouldy housing.",
-  'SC-SI':   "Strong community networks reduce social isolation by facilitating incidental interaction, reinforcing trust, and providing a sense of belonging. Evidence from cross-sectional and longitudinal studies consistently identifies higher social capital as protective against loneliness and social withdrawal.",
-  'SC-SA':   "Community cohesion protects against substance misuse through the enforcement of social norms and the provision of informal support networks. Systematic review finds higher social capital is associated with significantly reduced binge drinking (adjusted OR 0.38), with complementary evidence on the broader protective role of community ties.",
-  'DC-SI':   "Digital exclusion limits access to online social interaction and public services, increasing the risk of loneliness. Analysis of the English Longitudinal Study of Ageing finds that digital exclusion is associated with higher odds of loneliness (OR 1.30).",
-  'SA-PH':   "Alcohol and drug misuse cause liver disease, cardiovascular damage, cancer, and premature mortality through direct physiological mechanisms. Global Burden of Disease analysis estimates that 2.8 million deaths globally were attributable to alcohol consumption in 2016.",
-  'D-H':     "Ethnicity, age, and household composition influence housing quality through differential access to housing markets and documented discrimination in allocation and lending. Pakistani and Black Other households experience overcrowding rates exceeding 20%, reflecting structurally unequal outcomes in housing access.",
-  'D-O':     "Household composition and ethnicity are among the strongest determinants of overcrowding. 2021 Census data show that Black households faced an overcrowding rate of 16.1%, compared with 2.5% for White households, illustrating the magnitude of demographic disparities in housing density.",
-  'D-EC':    "Gender, ethnicity, and age systematically shape earnings through labour market discrimination and structural barriers to employment and progression. Bangladeshi employees face the largest documented negative ethnicity pay gap (–16%), with parallel penalties associated with gender and age.",
-  'D-ED':    "Socioeconomic background, gender, and ethnicity are significant predictors of educational attainment. The socioeconomic achievement gap at age 16 is approximately twice the size of the largest ethnic attainment gap and six times the gender gap, underscoring the dominance of socioeconomic origin in shaping educational outcomes.",
+  // Edges mapped with 3-letter acronyms
+  'CIF-HCA': "Rationale: Child immune function impacts healthcare seeking for ARI.",
+  'CLR-DAM': "Rationale: Climate influences damp and mould prevalence.",
+  'CLR-HCA': "Rationale: Climate correlates with seasonal disease patterns.",
+  'CLR-UHH': "Rationale: Climate dictates heating demand.",
+  'DAM-CIF': "Rationale: Damp/mould exposure compromises immune function.",
+  'DAM-HCA': "Rationale: Damp/mould are risk factors for respiratory issues.",
+  'EEH-IAQ': "Rationale: Efficiency measures (sealing) impact ventilation/IAQ.",
+  'EEH-UHH': "Rationale: Higher efficiency reduces heat loss.",
+  'HCO-DAM': "Rationale: Household size affects moisture generation.",
+  'HCO-HTR': "Rationale: Composition influences disease transmission.",
+  'HCO-UHH': "Rationale: Composition affects heating needs/budget.",
+  'HTR-HCA': "Rationale: Transmission leads to symptoms requiring care.",
+  'HAT-EEH': "Rationale: Age/tenure determine efficiency ratings.",
+  'IAQ-HCA': "Rationale: Poor IAQ drives respiratory infections.",
+  'ITE-CIF': "Rationale: Temperature extremes stress the immune system.",
+  'ITE-DAM': "Rationale: Low temps contribute to condensation/mould.",
+  'OAP-HCA': "Rationale: Outdoor pollution exacerbates respiratory conditions.",
+  'UHH-HCA': "Rationale: Underheating increases infection susceptibility.",
+  'UHH-IAQ': "Rationale: Underheating leads to dampness/poor air quality.",
+  'UHH-ITE': "Rationale: Definitionally linked to low indoor temps.",
+  'URB-EEH': "Rationale: Urban/rural stock differs in efficiency.",
+  'URB-HCA': "Rationale: Healthcare access varies by location.",
+  'URB-OAP': "Rationale: Pollution levels differ by location.",
+  'ETH-EEH': "Rationale: Inequalities affect housing efficiency.",
+  'ETH-HCA': "Rationale: Ethnicity correlates with access/cultural factors.",
+  'ETH-IAQ': "Rationale: Housing conditions linked to ethnicity affect IAQ.",
+  'ETH-UHH': "Rationale: Disparities influence heating adequacy.",
+  'ETH-URB': "Rationale: Demographic distribution varies by location.",
+  'ETH-SES': "Rationale: Structural factors link ethnicity and SES.",
+  'SES-HCA': "Rationale: SES is a determinant of health/access.",
+  'SES-HAT': "Rationale: SES determines ability to afford housing types.",
+  'SES-UHH': "Rationale: Low SES drives fuel poverty.",
 };
 
-// ── Domain / node data ────────────────────────────────────────────────────────
-
 const DOMAINS = {
-  'Exposure (HEE)':                    { color: '#E08E2A', nodes: ['HEE'] },
-  'Outcome (MH)':                      { color: '#103A36', nodes: ['MH'] },
-  'Structural confounder':             { color: '#2C6E8C', nodes: ['D', 'ED', 'EC', 'H', 'T', 'U', 'C'] },
-  'Environmental mediator':            { color: '#4FA06A', nodes: ['IEQ', 'AP', 'GS', 'NO', 'O'] },
-  'Social / structural mediator':      { color: '#6E7CA6', nodes: ['N', 'NS', 'A', 'SC', 'DC', 'P', 'SI', 'FP'] },
-  'Health mediator':                   { color: '#3DB89A', nodes: ['PH', 'SA'] },
-  'Latent (unobserved)':               { color: '#9AA3AD', nodes: ['U_AH'] },
+  'Exposure': { color: '#E08E2A', nodes: ['UHH'] },
+  'Outcome': { color: '#103A36', nodes: ['HCA'] },
+  'Confounder': { color: '#2C6E8C', nodes: ['ETH', 'SES', 'CLR', 'URB', 'HCO', 'HAT'] },
+  'Mediator': { color: '#4FA06A', nodes: ['DAM', 'EEH', 'IAQ', 'ITE', 'OAP', 'HTR', 'CIF'] },
 };
 
 const FULL_NAMES = {
-  'U_AH':'Unobserved Area History',      'D':  'Demographics',
-  'EC':  'Economic Capital',             'ED': 'Education',
-  'U':   'Urbanicity',                   'C':  'Climate',
-  'N':   'Neighbourhood',                'P':  'Policy Scheme Access',
-  'HEE': 'Home Energy Efficiency',       'H':  'Housing Characteristics',
-  'T':   'Tenure',                       'O':  'Overcrowding',
-  'NS':  'Neighbourhood Stress',         'SC': 'Social Capital',
-  'DC':  'Digital Capital',              'SA': 'Substance Abuse',
-  'IEQ': 'Indoor Environmental Quality', 'NO': 'Noise',
-  'AP':  'Air Pollution',                'GS': 'Green Space',
-  'A':   'Accessibility',                'SI': 'Isolation',
-  'PH':  'Physical Health',              'MH': 'Mental Health',
-  'FP':  'Fuel Poverty',
+  'UHH': 'Underheated home',
+  'HCA': 'Healthcare for ARI',
+  'ETH': 'Ethnicity',
+  'SES': 'Socioeconomic Status',
+  'CLR': 'Climatic Region',
+  'URB': 'Urban/Rural',
+  'HCO': 'Household composition',
+  'HAT': 'Housing age and tenure',
+  'DAM': 'Damp & Mould',
+  'EEH': 'Energy effficiency of home',
+  'IAQ': 'Indoor Air Quality',
+  'ITE': 'Indoor temp',
+  'OAP': 'Outdoor AP',
+  'HTR': 'Household transmission',
+  'CIF': 'Child immune function',
 };
 
-// ── Node definitions (parsed from variable-schema table) ──────────────────────
-// Each node: description (construct content) + role (hypothesised causal role,
-// a theoretical prior specified prior to formal identification analysis).
 const NODE_INFO = {
-  'HEE':  { desc: 'Home Energy Efficiency: insulation, glazing, heating system quality, and airtightness.', role: 'Exposure' },
-  'MH':   { desc: 'Mental Health: rates of depression, anxiety, chronic stress, and related outcomes.', role: 'Outcome' },
-  'EC':   { desc: 'Economic Capital: financial resources including income levels and employment status.', role: 'Primary confounder' },
-  'ED':   { desc: 'Education: educational attainment and health literacy.', role: 'Primary confounder' },
-  'H':    { desc: 'Housing Characteristics: physical dwelling form — building age, construction era and dwelling type (detached, semi-detached, terraced, flat).', role: 'Physical confounder' },
-  'T':    { desc: 'Tenure: legal occupancy status — owner-occupied, private rental, or social rental.', role: 'Structural confounder' },
-  'D':    { desc: 'Demographics: age, race, gender, and family structure.', role: 'Baseline confounder' },
-  'U':    { desc: 'Urbanicity: degree of urban versus rural setting.', role: 'Macro-confounder' },
-  'C':    { desc: 'Climate: exogenous climate and physical-geographic conditions — regional temperatures, flood risk, extreme weather, and coastal/geographic exposure (coastal-flood and storm-surge risk, wind-driven rain, salt and wind weathering).', role: 'Exogenous variable' },
-  'IEQ':  { desc: 'Indoor Environmental Quality: thermal comfort, damp, mould, and indoor pollutants. Kept aggregated in the main DAG; a decomposed sub-graph splitting the thermal dimension into cold and overheating is developed separately.', role: 'Proximal mediator' },
-  'FP':   { desc: 'Fuel Poverty: household inability to afford adequate warmth, operationalised via the Low Income Low Energy Efficiency (LILEE) indicator; jointly determined by dwelling efficiency, energy prices, and household income.', role: 'Proximal mediator' },
-  'AP':   { desc: 'Air Pollution: ambient outdoor air quality (PM₂.₅, NO₂).', role: 'Environmental mediator' },
-  'GS':   { desc: 'Green Space: access to and quality of parks, trees, and blue spaces.', role: 'Environmental mediator' },
-  'NO':   { desc: 'Noise: area-level environmental noise (road, rail, aircraft) measured via L_den/L_night.', role: 'Environmental mediator' },
-  'O':    { desc: 'Overcrowding: density of residents relative to number of rooms.', role: 'Physical mediator' },
-  'N':    { desc: 'Neighbourhood: latent area-level construct representing the geographic unit at which household-level factors aggregate into shared environmental exposures; the node through which household-level and structural causes are transmitted to area-level environmental and social mediators.', role: 'Scale-bridging construct' },
-  'NS':   { desc: 'Neighbourhood Stress: chronic neighbourhood-level stressors, including crime, perceived unsafety, physical disorder and dereliction, and anti-social behaviour.', role: 'Social mediator' },
-  'A':    { desc: 'Accessibility: physical ease of access to healthcare (including the local availability of mental-health services), employment, and services.', role: 'Social mediator' },
-  'SC':   { desc: 'Social Capital: area-level civic participation, community trust, and associational density.', role: 'Social mediator' },
-  'DC':   { desc: 'Digital Capital: broadband availability, speed, and digital literacy or exclusion at the area level.', role: 'Structural mediator' },
-  'P':    { desc: 'Policy Scheme Access: area-level uptake of, and eligibility for, energy assistance and weatherisation programmes (e.g. ECO, Warm Home Discount).', role: 'Policy mediator' },
-  'SI':   { desc: 'Isolation: social isolation, loneliness, and lack of community belonging.', role: 'Psychological mediator' },
-  'PH':   { desc: 'Physical Health: respiratory health, cardiovascular disease, and mortality.', role: 'Health mediator' },
-  'SA':   { desc: 'Substance Abuse: area-level prevalence of alcohol and drug misuse.', role: 'Health mediator' },
-  'U_AH': { desc: 'Unobserved legacy of historical planning decisions, disinvestment, and structural disadvantage.', role: 'Unmeasured root cause' },
+  'UHH': { desc: 'Exposure: Home is underheated.', role: 'Exposure' },
+  'HCA': { desc: 'Outcome: Healthcare seeking for ARI.', role: 'Outcome' },
+  'ETH': { desc: 'Baseline demographic characteristic.', role: 'Confounder' },
+  'SES': { desc: 'Socioeconomic Status.', role: 'Confounder' },
+  'CLR': { desc: 'Geographic climatic zone.', role: 'Confounder' },
+  'URB': { desc: 'Geographic classification.', role: 'Confounder' },
+  'HCO': { desc: 'Structure of the household.', role: 'Confounder' },
+  'HAT': { desc: 'Age of property and ownership status.', role: 'Confounder' },
+  'DAM': { desc: 'Presence of dampness and mould.', role: 'Mediator' },
+  'EEH': { desc: 'Rating of home energy efficiency.', role: 'Mediator' },
+  'IAQ': { desc: 'Quality of air inside the home.', role: 'Mediator' },
+  'ITE': { desc: 'Temperature inside the home.', role: 'Mediator' },
+  'OAP': { desc: 'Outdoor Air Pollution levels.', role: 'Mediator' },
+  'HTR': { desc: 'Transmission of illness within the home.', role: 'Mediator' },
+  'CIF': { desc: 'Status of the child immune system.', role: 'Mediator' },
 };
-
-const DISPLAY = {
-  'U_AH':'Area\nHistory',    'D':  'Demo-\ngraphics',  'EC': 'Economic\nCapital',
-  'ED':  'Education',        'U':  'Urbanicity',        'C':  'Climate',
-  'N':   'Neigh-\nbourhood', 'P':  'Policy\nAccess',
-  'HEE': 'HEE',              'H':  'Housing\nChars.',   'T':  'Tenure',
-  'O':   'Over-\ncrowding',  'NS': 'Neigh.\nStress',
-  'SC':  'Social\nCapital',  'DC': 'Digital\nCapital',  'SA': 'Substance\nAbuse',
-  'IEQ': 'IEQ',              'NO': 'Noise',             'AP': 'Air\nPollution',
-  'GS':  'Green\nSpace',     'A':  'Access-\nibility',  'SI': 'Isolation',
-  'PH':  'Physical\nHealth', 'MH': 'Mental\nHealth',
-  'FP':  'Fuel\nPoverty',
-};
-
-const ADJ = new Set(['C', 'EC', 'H', 'T', 'U']);
 
 const LAYERS = [
-  ['U_AH', 'U', 'C'],
-  ['D', 'ED', 'EC'],
-  ['N', 'P'],
-  ['H', 'HEE', 'T', 'O', 'NS'],
-  ['SC', 'DC', 'SA', 'FP'],
-  ['IEQ', 'NO', 'AP', 'GS', 'A', 'SI'],
-  ['PH', 'MH'],
+  ['ETH', 'SES', 'CLR', 'URB', 'HCO', 'HAT'],
+  ['EEH', 'UHH', 'DAM', 'OAP', 'ITE', 'HTR'],
+  ['IAQ', 'CIF'],
+  ['HCA']
 ];
+
+const DISPLAY = {
+  'CIF': 'Child\nImmune\nFunc.',
+  'HCA': 'Healthcare\nfor ARI',
+  'CLR': 'Climatic\nRegion',
+  'DAM': 'Damp &\nMould',
+  'EEH': 'Energy\nEff.',
+  'HCO': 'Household\nComp.',
+  'HTR': 'Household\nTrans.',
+  'HAT': 'Housing\nAge/\nTenure',
+  'IAQ': 'Indoor\nAir\nQual.',
+  'ITE': 'Indoor\nTemp',
+  'OAP': 'Outdoor\nAP',
+  'UHH': 'Under-\nheated\nHome',
+  'URB': 'Urban/\nRural',
+  'ETH': 'Ethnicity',
+  'SES': 'SES',
+};
+
+const ADJ = new Set(['ETH', 'SES', 'CLR', 'URB', 'HCO', 'HAT']);
 
 const rawEdges = [
-  ['ED','EC'],['ED','MH'],['ED','PH'],
-  ['EC','HEE'],['EC','MH'],['EC','PH'],['EC','H'],['EC','T'],
-  ['EC','O'],['EC','P'],['EC','N'],['EC','SC'],['EC','DC'],['EC','SA'],
-  ['U','N'],['U','P'],['U','SI'],['U','EC'],['U','ED'],
-  ['U','HEE'],['U','SC'],['U','DC'],
-  ['U_AH','N'],['U_AH','EC'],['U_AH','ED'],['U_AH','PH'],
-  ['U_AH','T'],['U_AH','SC'],
-  ['N','AP'],['N','GS'],['N','A'],['N','NS'],['N','H'],
-  ['N','NO'],['N','SC'],
-  ['NS','MH'],['NS','PH'],['NS','SI'],
-  ['NS','SC'],['NS','SA'],
-  ['P','HEE'],
-  ['D','MH'],['D','H'],['D','O'],['D','EC'],['D','ED'],
-  ['H','HEE'],['H','PH'],['H','IEQ'],['H','SI'],
-  ['T','MH'],['T','HEE'],
-  ['O','IEQ'],['O','MH'],
-  ['C','HEE'],['C','H'],['C','MH'],['C','IEQ'],
-  ['AP','MH'],['AP','PH'],['AP','IEQ'],
-  ['GS','MH'],['GS','PH'],['GS','IEQ'],['GS','AP'],
-  ['SI','MH'],['A','MH'],['A','PH'],
-  ['HEE','IEQ'],['HEE','NO'],
-  ['IEQ','MH'],['IEQ','PH'],
-  ['NO','MH'],['NO','PH'],['NO','IEQ'],
-  ['SC','MH'],['SC','SI'],['SC','SA'],
-  ['DC','SI'],['DC','MH'],
-  ['SA','MH'],['SA','PH'],
-  ['PH','MH'],
-  ['HEE','FP'],['EC','FP'],['C','FP'],
-  ['FP','MH'],['FP','PH'],['FP','IEQ'],
+  ['CIF', 'HCA'],
+  ['CLR', 'DAM'],
+  ['CLR', 'HCA'],
+  ['CLR', 'UHH'],
+  ['DAM', 'CIF'],
+  ['DAM', 'HCA'],
+  ['EEH', 'IAQ'],
+  ['EEH', 'UHH'],
+  ['HCO', 'DAM'],
+  ['HCO', 'HTR'],
+  ['HCO', 'UHH'],
+  ['HTR', 'HCA'],
+  ['HAT', 'EEH'],
+  ['IAQ', 'HCA'],
+  ['ITE', 'CIF'],
+  ['ITE', 'DAM'],
+  ['OAP', 'HCA'],
+  ['UHH', 'HCA'],
+  ['UHH', 'IAQ'],
+  ['UHH', 'ITE'],
+  ['URB', 'EEH'],
+  ['URB', 'HCA'],
+  ['URB', 'OAP'],
+  ['ETH', 'EEH'],
+  ['ETH', 'HCA'],
+  ['ETH', 'IAQ'],
+  ['ETH', 'UHH'],
+  ['ETH', 'URB'],
+  ['ETH', 'SES'],
+  ['SES', 'HCA'],
+  ['SES', 'HAT'],
+  ['SES', 'UHH'],
 ];
 
+const EXPOSURE_NODE = 'UHH';
+const OUTCOME_NODE  = 'HCA';
 // ── Node / link objects ───────────────────────────────────────────────────────
 const nodeColor  = {};
 const nodeDomain = {};
@@ -1006,7 +922,7 @@ const links = rawEdges.map(([s, t]) => ({ source: s, target: t }));
 // The repo must be public, and issues must be enabled. Suggested labels (create
 // them once in the repo's Issues → Labels tab): edge, node, general,
 // add-edge, remove-edge, reverse-edge.
-const GH_OWNER = 'csauyong';   // ← change this
+const GH_OWNER = 'homesheatandhealthykids';   // ← change this
 const GH_REPO  = 'dag-review';             // ← change this if you use a different repo name
 const GH_LABEL = 'dag-review';             // all feedback issues carry this label
 
@@ -1450,10 +1366,10 @@ document.getElementById('btn-adj').addEventListener('click', function() {
   this.classList.toggle('active');
   if (this.classList.contains('active')) {
     clearSel();
-    nodeSel.classed('dimmed', d => !d.inAdj && d.id !== 'HEE' && d.id !== 'MH');
+    nodeSel.classed('dimmed', d => !d.inAdj && d.id !== EXPOSURE_NODE && d.id !== OUTCOME_NODE);
     linkSel.classed('dimmed', l => {
       const s = sid(l.source), t = sid(l.target);
-      return !(ADJ.has(s) || ADJ.has(t) || s === 'HEE' || t === 'MH');
+      return !(ADJ.has(s) || ADJ.has(t) || s === EXPOSURE_NODE || t === OUTCOME_NODE);
     }).attr('marker-end', l => ADJ.has(sid(l.source)) ? 'url(#ar-out)' : 'url(#ar-def)');
   } else {
     clearSel();
@@ -1465,10 +1381,10 @@ document.getElementById('btn-paths').addEventListener('click', function() {
   this.classList.toggle('active');
   if (this.classList.contains('active')) {
     clearSel();
-    const fwd = new Set(['HEE']);
+    const fwd = new Set([EXPOSURE_NODE]);
     let changed = true;
     while (changed) { changed = false; for (const l of links) { const s=sid(l.source),t=sid(l.target); if(fwd.has(s)&&!fwd.has(t)){fwd.add(t);changed=true;} } }
-    const bwd = new Set(['MH']);
+    const bwd = new Set([OUTCOME_NODE]);
     changed = true;
     while (changed) { changed = false; for (const l of links) { const s=sid(l.source),t=sid(l.target); if(bwd.has(t)&&!bwd.has(s)){bwd.add(s);changed=true;} } }
     const onPath = new Set([...fwd].filter(n => bwd.has(n)));

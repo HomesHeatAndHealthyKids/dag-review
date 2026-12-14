@@ -445,6 +445,20 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
 #edges-view::-webkit-scrollbar-track { background: transparent; }
 #edges-view::-webkit-scrollbar-thumb { background: #2a3060; border-radius: 4px; }
 #edges-view::-webkit-scrollbar-thumb:hover { background: #3a4478; }
+#about-view {
+  flex: 1; overflow-y: auto; display: none;
+  background: radial-gradient(ellipse at top, #131733 0%, #0b0e1f 70%);
+  padding: 32px 0 64px;
+}
+#about-view.on { display: block; }
+.about-wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
+.about-intro { color: #aab2d6; font-size: 13px; line-height: 1.7; margin-bottom: 26px; }
+.about-intro .em { color: #f4f6ff; font-weight: 500; }
+.about-section { margin-bottom: 30px; }
+.about-section > h2 {
+  font-size: 15px; font-weight: 600; color: #f4f6ff; margin-bottom: 4px;
+  display: flex; align-items: baseline; gap: 9px;
+}
 </style>
 </head>
 <body>
@@ -456,6 +470,7 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
     <button class="tab" data-view="definitions">Definitions</button>
     <button class="tab" data-view="assumptions">Assumptions</button>
     <button class="tab" data-view="edges">Edge decisions</button>
+    <button class="tab" data-view="about">About</button>
   </div>
   <span id="fb-status" title="Expert-feedback connection"><span class="dot"></span><span class="txt">feedback: loading…</span></span>
 </div>
@@ -519,13 +534,13 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
     <p class="asm-intro">
       The causal interpretation of this DAG rests on a set of identifying
       assumptions, grouped below into four themes. Each is a condition under which
-      the area-level estimate of <span class="em">home energy efficiency → mental
-      health</span> can be read causally rather than merely associatively.
+      the area-level estimate of <span class="em">Underheated Home → Respiratory Infections for Under 5's</span> 
+       can be read causally rather than merely associatively.
     </p>
 
     <div class="asm-theme" style="--accent:#D4A017">
-      <h2><span class="key">A</span> The exposure — home energy efficiency <span class="nums">(1, 8, 9, 10)</span></h2>
-      <p class="lede">Everything about what HEE <em>is</em>, how it acts, and how it's measured.</p>
+      <h2><span class="key">A</span> The exposure — Underheated Home <span class="nums">(1, 8, 9, 10)</span></h2>
+      <p class="lede">Everything about what an Underheated home <em>is</em>, how it acts, and how it's measured.</p>
       <ul class="asm-list">
         <li class="asm-item"><span class="lbl">Well-defined intervention / consistency.</span> An EPC-band move means the same thing everywhere.</li>
         <li class="asm-item"><span class="lbl">Correctly signed / beneficial on average.</span> Adequate installation; no perverse net effect.</li>
@@ -736,6 +751,18 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
     </div>
   </div>
 </div>
+<div id="about-view">
+  <div class="about-wrap">
+    <p class="about-intro">
+      This DAG code is based on the work of Chun Sang Au Yong and Phil Symonds at UCL. Chun Sang built the code for an expert review of 
+      their DAG linking Home Energy Efficiency to Mental Health Outcomes at the Lower Layer Super Output Area.
+      Chun Sang Au Yong is the corresponding author for the DAG and its supporting materials. 
+      The DAG source code is available on GitHub at <a href="https://github.com/csauyong/dag-review" target="_blank">GitHub</a>.
+    </p>
+
+  </div>
+</div>
+
 
 <div id="tooltip"></div>
 
@@ -809,7 +836,7 @@ const FULL_NAMES = {
 
 const NODE_INFO = {
   'UHH': { desc: 'Exposure: Home is underheated.', role: 'Exposure' },
-  'HCA': { desc: 'Outcome: Healthcare seeking for ARI.', role: 'Outcome' },
+  'HCA': { desc: 'Rates of Respiratory Infections for Under 5\'s.', role: 'Outcome' },
   'ETH': { desc: 'Baseline demographic characteristic.', role: 'Confounder' },
   'SES': { desc: 'Socioeconomic Status.', role: 'Confounder' },
   'CLR': { desc: 'Geographic climatic zone.', role: 'Confounder' },
@@ -837,17 +864,17 @@ const DISPLAY = {
   'HCA': 'Healthcare\nfor ARI',
   'CLR': 'Climatic\nRegion',
   'DAM': 'Damp &\nMould',
-  'EEH': 'Energy\nEff.',
+  'EEH': 'Energy\nEfficiency\nof Home',
   'HCO': 'Household\nComp.',
   'HTR': 'Household\nTrans.',
   'HAT': 'Housing\nAge/\nTenure',
-  'IAQ': 'Indoor\nAir\nQual.',
+  'IAQ': 'Indoor\nAir\nQuality',
   'ITE': 'Indoor\nTemp',
   'OAP': 'Outdoor\nAP',
   'UHH': 'Under-\nheated\nHome',
   'URB': 'Urban/\nRural',
   'ETH': 'Ethnicity',
-  'SES': 'SES',
+  'SES': 'Socioeconomic\nStatus',
 };
 
 const ADJ = new Set(['ETH', 'SES', 'CLR', 'URB', 'HCO', 'HAT']);
@@ -1376,7 +1403,7 @@ document.getElementById('btn-adj').addEventListener('click', function() {
   }
 });
 
-// ── HEE → MH paths ────────────────────────────────────────────────────────────
+// ── EXPOSURE → OUTCOME paths ────────────────────────────────────────────────────────────
 document.getElementById('btn-paths').addEventListener('click', function() {
   this.classList.toggle('active');
   if (this.classList.contains('active')) {
@@ -1498,6 +1525,7 @@ const toolbarEl = document.getElementById('toolbar');
 const asmView = document.getElementById('assumptions-view');
 const defView = document.getElementById('definitions-view');
 const edgView = document.getElementById('edges-view');
+const aboutView = document.getElementById('about-view');
 tabBtns.forEach(btn => btn.addEventListener('click', () => {
   const view = btn.dataset.view;
   tabBtns.forEach(b => b.classList.toggle('active', b === btn));
@@ -1507,6 +1535,7 @@ tabBtns.forEach(btn => btn.addEventListener('click', () => {
   asmView.classList.toggle('on', view === 'assumptions');
   defView.classList.toggle('on', view === 'definitions');
   edgView.classList.toggle('on', view === 'edges');
+  aboutView.classList.toggle('on', view === 'about');
 }));
 
 // ── Keyboard shortcuts ────────────────────────────────────────────────────────

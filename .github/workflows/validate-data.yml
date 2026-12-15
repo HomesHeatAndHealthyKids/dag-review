@@ -1,31 +1,57 @@
-# .github/workflows/validate-data.yml
-name: Validate Graph Data
+name: Validate and Generate Docs
 
 on:
   push:
     paths:
       - 'dag-data.json'
-      - 'validate-graph.js'
   pull_request:
     paths:
       - 'dag-data.json'
-      - 'validate-graph.js'
 
 jobs:
-  validate:
+  process-data:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Needed for committing back if desired
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20' # Uses a modern LTS version
+          node-version: '20'
 
-      - name: Install Dependencies (if any)
-        run: echo "No external dependencies needed for native validation"
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-      - name: Run Data Validation
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 1. Validate Data Integrity
         run: node validate-graph.js
+
+      - name: 2. Generate Documentation & Figures
+        run: python generate_docs.py
+
+      - name: 3. Commit and Push Generated Docs (Only on push to main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add docs/
+          git diff --staged --quiet || git commit -m "docs: auto-update graph documentation [skip ci]"
+          git push
+
+      - name: Upload Artifacts (For Pull Requests)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: graph-documentation
+          path: docs/
+          retention-days: 7

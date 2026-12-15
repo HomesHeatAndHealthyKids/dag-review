@@ -769,7 +769,7 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script>
 // ── Edge rationale (parsed from edge_table.tex) ───────────────────────────────
-let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, rawEdges;
+let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, EXPOSURE_NODE, OUTCOME_NODE, rawEdges;
 
 async function loadData() {
   try {
@@ -789,6 +789,8 @@ async function loadData() {
     NODE_INFO = data.nodeInfo;
     LAYERS = data.layers;
     DISPLAY = data.display;
+    EXPOSURE_NODE = DOMAINS.Exposure.nodes[0];  // Assuming there's only one exposure node
+    OUTCOME_NODE = DOMAINS.Outcome.nodes[0];  // Assuming there's only one outcome node
     
     // Convert the array back to a Set if your logic depends on it being a Set
     ADJ = new Set(data.adj); 

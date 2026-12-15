@@ -2,7 +2,7 @@
 
 This repository hosts an interactive Directed Acyclic Graph (DAG) for expert review of the assumed causal structure linking home energy efficiency (HEE) to Childhood (<5>) Respiratory Infections at the Household level in Scotland.
 
-Visit the live DAG: **https://homesheathandhealthykids.github.io/dag-review/**
+Visit the live DAG: **https://homesheatandhealthykids.github.io/dag-review/**
 
 Expert feedback is collected through GitHub Issues. This document explains how to contribute.
 

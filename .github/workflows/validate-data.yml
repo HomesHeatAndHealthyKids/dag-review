@@ -1,0 +1,31 @@
+# .github/workflows/validate-data.yml
+name: Validate Graph Data
+
+on:
+  push:
+    paths:
+      - 'dag-data.json'
+      - 'validate-graph.js'
+  pull_request:
+    paths:
+      - 'dag-data.json'
+      - 'validate-graph.js'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # Uses a modern LTS version
+
+      - name: Install Dependencies (if any)
+        run: echo "No external dependencies needed for native validation"
+
+      - name: Run Data Validation
+        run: node validate-graph.js

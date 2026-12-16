@@ -627,19 +627,20 @@ Nodes: {graph.number_of_nodes()}
 
 Edges: {graph.number_of_edges()}
 
-## 2. Nodes
+## 2. Causal Graph
+
+{mermaid}
+
+[**{OUTPUT_CHART}**]({OUTPUT_CHART}.png) shows the same chart as an image file created using networkX.
+
+
+## 3. Nodes
 
 {nodes_md}
 
-## 3. Directed Edges
+## 4. Directed Edges
 
 {edges_md}
-
-## 4. Causal Graph
-
-![Causal DAG]({OUTPUT_CHART}.png)
-
-{mermaid}
 
 ## 5. Minimal Adjustment Sets
 

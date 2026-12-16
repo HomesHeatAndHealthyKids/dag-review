@@ -16,6 +16,7 @@ OUTPUT_CHART = "causal-dag"
 OUTPUT_MD = OUTPUT_DIR / Path("graph-documentation.md")
 OUTPUT_PNG = OUTPUT_DIR / Path(f"{OUTPUT_CHART}.png")
 OUTPUT_SVG = OUTPUT_DIR / Path(f"{OUTPUT_CHART}.svg")
+OUTPUT_DAGGITY = OUTPUT_DIR / Path(f"{OUTPUT_CHART}.dag")
 
 EXPOSURE = "UHH"
 OUTCOME = "HCA"
@@ -50,6 +51,77 @@ def load_data():
 
     return data, graph
 
+def convert_json_to_daggity(data, output_file):
+    """
+    Converts a specific JSON DAG structure to a Daggity compatible text file.
+    
+    Args:
+        data (JSON): JSON structure.
+        output_file (str): Path to the output .txt file for Daggity.
+    """
+    
+
+
+    # Extract necessary components
+    domains = data.get('domains', {})
+    raw_edges = data.get('rawEdges', [])
+    full_names = data.get('fullNames', {})
+    
+    # Map nodes to their types based on the 'domains' dictionary
+    node_types = {}
+    for role, info in domains.items():
+        for node in info.get('nodes', []):
+            node_types[node] = role
+
+    # Build the Daggity content string
+    daggity_lines = []
+    daggity_lines.append("dag {")
+    
+    # Define nodes with their types and labels (full names)
+    # Daggity syntax: [type] "ID" "Label"
+    for node, role in node_types.items():
+        label = full_names.get(node, node)
+        # Ensure the role is lowercase for standard daggity types if needed, 
+        # but Daggity usually accepts custom types or maps them. 
+        # Standard types are exposure, outcome, adjusted, unmeasured.
+        # We will map the custom roles to standard Daggity types where possible 
+        # or keep them as comments if strict mapping isn't required.
+        # However, to be most useful, let's map:
+        # Exposure -> exposure
+        # Outcome -> outcome
+        # Confounder -> adjusted (since they are in the adjustment set in your JSON 'adj')
+        # Mediator -> (usually left as default or unmeasured if not observed, but here we treat as standard nodes)
+        
+        dag_type = "default"
+        if role == "Exposure":
+            dag_type = "exposure"
+        elif role == "Outcome":
+            dag_type = "outcome"
+        elif role == "Confounder":
+            dag_type = "adjusted" 
+        elif role == "Mediator":
+            dag_type = "default" # Mediators are usually just nodes in the path
+            
+        daggity_lines.append(f' "{label}" [{dag_type}] ')
+
+    # Define edges
+    # Daggity syntax: "Source" -> "Target"
+    for edge in raw_edges:
+        if len(edge) == 2:
+            source, target = edge
+            source_label = full_names.get(source, node)
+            target_label = full_names.get(target, node)
+            daggity_lines.append(f'  "{source_label}" -> "{target_label}"')
+
+    daggity_lines.append("}")
+
+    # Write to output file
+    try:
+        with open(output_file, 'w') as f:
+            f.write('\n'.join(daggity_lines))
+        print(f"Successfully converted {INPUT_FILE} to Daggity format at {output_file}")
+    except IOError:
+        print(f"Error: Could not write to {output_file}")
 
 def d_separated(graph, x, y, conditioned):
     """
@@ -726,6 +798,13 @@ def main():
         graph,
         baseline_sets,
         scenarios
+    )
+
+    print("Generating Daggity file...")
+
+    convert_json_to_daggity(
+        data,
+        OUTPUT_DAGGITY
     )
 
     print("\nCompleted.")

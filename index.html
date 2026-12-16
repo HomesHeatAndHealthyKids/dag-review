@@ -684,7 +684,7 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script>
 // ── Edge rationale (parsed from edge_table.tex) ───────────────────────────────
-let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, EXPOSURE_NODE, OUTCOME_NODE, EXCLUDED_EDGES, PLAUSIBLE_BIDIRECTIONAL_EDGES, rawEdges;
+let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, EXPOSURE_NODE, OUTCOME_NODE, EXCLUDED_EDGES, PLAUSIBLE_BIDIRECTIONAL_EDGES, rawEdges, GH_OWNER, GH_REPO, GH_LABEL;
 
 async function loadData() {
   try {
@@ -713,6 +713,10 @@ async function loadData() {
     ADJ = new Set(data.adj); 
     
     rawEdges = data.rawEdges;
+
+    GH_OWNER = data.githubParams.Owner;   
+    GH_REPO  = data.githubParams.Repo;             
+    GH_LABEL = data.githubParams.Label;          
 
     // Initialize your visualization only after data is loaded
     initVisualization(); 
@@ -760,9 +764,6 @@ function initVisualization() {
   // The repo must be public, and issues must be enabled. Suggested labels (create
   // them once in the repo's Issues → Labels tab): edge, node, general,
   // add-edge, remove-edge, reverse-edge.
-  const GH_OWNER = 'HomesHeatAndHealthyKids';   // ← change this
-  const GH_REPO  = 'dag-review';             // ← change this if you use a different repo name
-  const GH_LABEL = 'dag-review';             // all feedback issues carry this label
 
   const FEEDBACK = {
     edges: {},      // keyed by 'S-T'  → { issues: [{number,title,url,up,down,state}], up, down }

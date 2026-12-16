@@ -116,5 +116,10 @@
   "plausibleBidirectionalEdges": {
     "ETH-URB": {"effect": "Rationale: Demographic distribution varies by location, but urban/rural settings also influence ethnic distribution.", "resolution":"Not resolved yet"},
     "SES-HAT": {"effect": "Rationale: Socioeconomic status may influence housing age and tenure, but housing age and tenure can also affect socioeconomic status.", "resolution":"Not resolved yet"}
-  }
+  },
+  "githubParams":{
+    "Owner" : "HomesHeatAndHealthyKids",
+    "Repo"  : "dag-review",             
+    "Label" : "dag-review"             
+  } 
 }

@@ -560,7 +560,7 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
 
     <div class="asm-theme" style="--accent:#C87830">
       <h2><span class="key">C</span> Confounding, comparability &amp; overlap <span class="nums">(5, 6, 7)</span></h2>
-      <p class="lede">The conditions under which efficient vs. inefficient areas are a fair comparison — the logic that justifies the five-node adjustment set.</p>
+      <p class="lede">The conditions under which efficient vs. inefficient areas are a fair comparison — the logic that justifies the adjustment set.</p>
       <ul class="asm-list">
         <li class="asm-item"><span class="lbl">Positivity / common support.</span> Comparable areas exist at every exposure level.</li>
         <li class="asm-item"><span class="lbl">Stable confounding / parallel trends.</span> Differencing cancels time-invariant unmeasured factors. Economic Capital and Education are <em>baseline / pre-treatment</em> confounders, ascertained before the HEE exposure contrast — the measurement protocol that licenses the acyclic encoding Education&nbsp;→&nbsp;Economic&nbsp;Capital&nbsp;→&nbsp;HEE and rules out the latent (non-identifiable) variant in which that temporal separation fails.</li>
@@ -1487,6 +1487,19 @@ function initVisualization() {
   }
 })();
 
+// -- Set the name of the button
+(function setButtonText() { 
+   // 2. Select the button element
+  const btn = document.getElementById('btn-paths');
+
+  // 3. Update the text content
+  if (btn) {
+    btn.textContent = `${EXPOSURE_NODE} → ${OUTCOME_NODE} paths`;
+    // Optional: Add a title tooltip
+    btn.title = `Show all causal paths from ${EXPOSURE_NODE} to ${OUTCOME_NODE}`;
+  } else {
+    console.error("Button with ID 'btn-paths' not found.");
+  }})();
 
   // ── Tab switching (DAG / Definitions / Assumptions) ───────────────────────────
   const tabBtns = document.querySelectorAll('#tabs .tab');

@@ -4,10 +4,10 @@ This repository hosts an interactive Directed Acyclic Graph (DAG) for expert rev
 
 Visit the live DAG: **https://homesheatandhealthykids.github.io/dag-review/**
 
-Expert feedback is collected through GitHub Issues. This document explains how to contribute.
+Expert feedback is collected through GitHub Issues. This document explains how to contribute. The DAG is stored in the JSON file [**dag-data.json**](https://github.com/HomesHeatAndHealthyKids/dag-review/blob/main/dag-data.json). All changes to this file are reflected on the main site.
+The DAG JSON file is validated when code is pushed to the repository. Markdown easy-to-read versions of the DAG are maintained in the [**docs**](https://github.com/HomesHeatAndHealthyKids/dag-review/blob/main/docs/graph-documentation.md) and are pushed when the DAG is changed/. 
 
-Version history and per-release notes are published on the [**Releases**](https://github.com/homesheatandhealthykids/dag-review/releases) page. Edge-by-edge evidence is maintained in `edge_table.tex`; the node schema in `node_table.tex`.
-
+Version history and per-release notes are published on the [**Releases**](https://github.com/homesheatandhealthykids/dag-review/releases) page. 
 ---
 
 ## For expert reviewers
@@ -46,9 +46,6 @@ You'll need a GitHub account. Creating one takes about 60 seconds. Once signed i
 
 All issues are reviewed by the project team before the in-person workshop. The workshop session functions as a final sign-off; the issues are intended to surface contested edges in advance so the limited workshop time can focus on them. The final DAG, together with a record of how each substantive comment was addressed, will appear in the methods section of the resulting paper.
 
-### How this repository maps onto the paper
-
-
 
 ---
 
@@ -56,7 +53,7 @@ All issues are reviewed by the project team before the in-person workshop. The w
 
 ### Deploying
 
-1. Replace the placeholders in `index.html`:
+1. Replace the placeholders in `dag-data.json`:
    ```js
    const GH_OWNER = 'YOUR_GITHUB_USERNAME';
    const GH_REPO  = 'dag-review';

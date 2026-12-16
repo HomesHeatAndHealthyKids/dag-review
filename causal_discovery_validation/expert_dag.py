@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Expert DAG definition + measured-variable mapping for the causal-discovery
-validation of the HEE -> MH DAG (robustness section for HEE-MH-paper-1).
+validation of the Exposure -> Outcome DAG (robustness section).
 
-The canonical DAG is the ``rawEdges`` array in ``../index.html`` (the edge list
+The canonical DAG is the ``rawEdges`` array in ``../dag-data.json`` (the edge list
 used to render the interactive DAG). It is transcribed verbatim below. The
 canonical file is never edited; the induced measured subgraph is built in memory.
 
@@ -11,8 +11,7 @@ Node schema (25 constructs) mirrors ``../node_table.tex``; edge rationales/refs
 live in ``../edge_table.tex``. This module is the single source of truth for the
 Python discovery pipeline in ``causal_discovery_validation.py``.
 
-Everything here is associational structure over cross-sectional, area-level
-(LSOA) data. No causal claim beyond mental-health/CONCLUSIONS.md is implied.
+Everything here is associational structure over cross-sectional data. 
 """
 
 from __future__ import annotations
@@ -203,7 +202,7 @@ def verify_counts(verbose: bool = True) -> dict:
     }
     if verbose:
         print('=== Expert DAG count verification ===')
-        print(f'  nodes           : {n_nodes}  (node_table.tex states 25)')
+        print(f'  nodes           : {n_nodes} ')
         print(f'  directed edges  : {n_edges}  (duplicates: {dup})')
         print(f'  acyclic         : {acyclic}')
         print(f'  measured nodes  : {len(MEASURED_NODES)}  {MEASURED_NODES}')

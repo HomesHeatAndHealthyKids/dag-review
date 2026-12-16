@@ -13,66 +13,7 @@ Nodes: 15
 
 Edges: 32
 
-## 2. Nodes
-
-| ID | Name | Role | Description |
-| --- | --- | --- | --- |
-| UHH | Underheated home | Exposure | Exposure: Home is underheated. |
-| HCA | Healthcare for ARI | Outcome | Rates of Respiratory Infections for Under 5's. |
-| ETH | Ethnicity | Confounder | Baseline demographic characteristic. |
-| SES | Socioeconomic Status | Confounder | Socioeconomic Status. |
-| CLR | Climatic Region | Confounder | Geographic climatic zone. |
-| URB | Urban/Rural | Confounder | Geographic classification. |
-| HCO | Household composition | Confounder | Structure of the household. |
-| HAT | Housing age and tenure | Confounder | Age of property and ownership status. |
-| DAM | Damp & Mould | Mediator | Presence of dampness and mould. |
-| EEH | Energy effficiency of home | Mediator | Rating of home energy efficiency. |
-| IAQ | Indoor Air Quality | Mediator | Quality of air inside the home. |
-| ITE | Indoor temp | Mediator | Temperature inside the home. |
-| OAP | Outdoor AP | Mediator | Outdoor Air Pollution levels. |
-| HTR | Household transmission | Mediator | Transmission of illness within the home. |
-| CIF | Child immune function | Mediator | Status of the child immune system. |
-
-## 3. Directed Edges
-
-| Source | Target | Source Name | Target Name | Rationale |
-| --- | --- | --- | --- | --- |
-| UHH | HCA | Underheated home | Healthcare for ARI | Rationale: Underheating increases infection susceptibility. |
-| UHH | IAQ | Underheated home | Indoor Air Quality | Rationale: Underheating leads to dampness/poor air quality. |
-| UHH | ITE | Underheated home | Indoor temp | Rationale: Definitionally linked to low indoor temps. |
-| ETH | EEH | Ethnicity | Energy effficiency of home | Rationale: Inequalities affect housing efficiency. |
-| ETH | HCA | Ethnicity | Healthcare for ARI | Rationale: Ethnicity correlates with access/cultural factors. |
-| ETH | IAQ | Ethnicity | Indoor Air Quality | Rationale: Housing conditions linked to ethnicity affect IAQ. |
-| ETH | UHH | Ethnicity | Underheated home | Rationale: Disparities influence heating adequacy. |
-| ETH | URB | Ethnicity | Urban/Rural | Rationale: Demographic distribution varies by location. |
-| ETH | SES | Ethnicity | Socioeconomic Status | Rationale: Structural factors link ethnicity and SES. |
-| SES | HCA | Socioeconomic Status | Healthcare for ARI | Rationale: SES is a determinant of health/access. |
-| SES | HAT | Socioeconomic Status | Housing age and tenure | Rationale: SES determines ability to afford housing types. |
-| SES | UHH | Socioeconomic Status | Underheated home | Rationale: Low SES drives fuel poverty. |
-| CLR | DAM | Climatic Region | Damp & Mould | Rationale: Climate influences damp and mould prevalence. |
-| CLR | HCA | Climatic Region | Healthcare for ARI | Rationale: Climate correlates with seasonal disease patterns. |
-| CLR | UHH | Climatic Region | Underheated home | Rationale: Climate dictates heating demand. |
-| URB | EEH | Urban/Rural | Energy effficiency of home | Rationale: Urban/rural stock differs in efficiency. |
-| URB | HCA | Urban/Rural | Healthcare for ARI | Rationale: Healthcare access varies by location. |
-| URB | OAP | Urban/Rural | Outdoor AP | Rationale: Pollution levels differ by location. |
-| HCO | DAM | Household composition | Damp & Mould | Rationale: Household size affects moisture generation. |
-| HCO | HTR | Household composition | Household transmission | Rationale: Composition influences disease transmission. |
-| HCO | UHH | Household composition | Underheated home | Rationale: Composition affects heating needs/budget. |
-| HAT | EEH | Housing age and tenure | Energy effficiency of home | Rationale: Age/tenure determine efficiency ratings. |
-| DAM | CIF | Damp & Mould | Child immune function | Rationale: Damp/mould exposure compromises immune function. |
-| DAM | HCA | Damp & Mould | Healthcare for ARI | Rationale: Damp/mould are risk factors for respiratory issues. |
-| EEH | IAQ | Energy effficiency of home | Indoor Air Quality | Rationale: Efficiency measures (sealing) impact ventilation/IAQ. |
-| EEH | UHH | Energy effficiency of home | Underheated home | Rationale: Higher efficiency reduces heat loss. |
-| IAQ | HCA | Indoor Air Quality | Healthcare for ARI | Rationale: Poor IAQ drives respiratory infections. |
-| ITE | CIF | Indoor temp | Child immune function | Rationale: Temperature extremes stress the immune system. |
-| ITE | DAM | Indoor temp | Damp & Mould | Rationale: Low temps contribute to condensation/mould. |
-| OAP | HCA | Outdoor AP | Healthcare for ARI | Rationale: Outdoor pollution exacerbates respiratory conditions. |
-| HTR | HCA | Household transmission | Healthcare for ARI | Rationale: Transmission leads to symptoms requiring care. |
-| CIF | HCA | Child immune function | Healthcare for ARI | Rationale: Child immune function impacts healthcare seeking for ARI. |
-
-## 4. Causal Graph
-
-![Causal DAG](causal-dag.png)
+## 2. Causal Graph
 
 ```mermaid
 flowchart TB
@@ -143,6 +84,66 @@ flowchart TB
     class HTR mediator
     class CIF mediator
 ```
+
+[**causal-dag**](causal-dag.png) shows the same chart as an image file created using networkX.
+
+
+## 3. Nodes
+
+| ID | Name | Role | Description |
+| --- | --- | --- | --- |
+| UHH | Underheated home | Exposure | Exposure: Home is underheated. |
+| HCA | Healthcare for ARI | Outcome | Rates of Respiratory Infections for Under 5's. |
+| ETH | Ethnicity | Confounder | Baseline demographic characteristic. |
+| SES | Socioeconomic Status | Confounder | Socioeconomic Status. |
+| CLR | Climatic Region | Confounder | Geographic climatic zone. |
+| URB | Urban/Rural | Confounder | Geographic classification. |
+| HCO | Household composition | Confounder | Structure of the household. |
+| HAT | Housing age and tenure | Confounder | Age of property and ownership status. |
+| DAM | Damp & Mould | Mediator | Presence of dampness and mould. |
+| EEH | Energy effficiency of home | Mediator | Rating of home energy efficiency. |
+| IAQ | Indoor Air Quality | Mediator | Quality of air inside the home. |
+| ITE | Indoor temp | Mediator | Temperature inside the home. |
+| OAP | Outdoor AP | Mediator | Outdoor Air Pollution levels. |
+| HTR | Household transmission | Mediator | Transmission of illness within the home. |
+| CIF | Child immune function | Mediator | Status of the child immune system. |
+
+## 4. Directed Edges
+
+| Source | Target | Source Name | Target Name | Rationale |
+| --- | --- | --- | --- | --- |
+| UHH | HCA | Underheated home | Healthcare for ARI | Rationale: Underheating increases infection susceptibility. |
+| UHH | IAQ | Underheated home | Indoor Air Quality | Rationale: Underheating leads to dampness/poor air quality. |
+| UHH | ITE | Underheated home | Indoor temp | Rationale: Definitionally linked to low indoor temps. |
+| ETH | EEH | Ethnicity | Energy effficiency of home | Rationale: Inequalities affect housing efficiency. |
+| ETH | HCA | Ethnicity | Healthcare for ARI | Rationale: Ethnicity correlates with access/cultural factors. |
+| ETH | IAQ | Ethnicity | Indoor Air Quality | Rationale: Housing conditions linked to ethnicity affect IAQ. |
+| ETH | UHH | Ethnicity | Underheated home | Rationale: Disparities influence heating adequacy. |
+| ETH | URB | Ethnicity | Urban/Rural | Rationale: Demographic distribution varies by location. |
+| ETH | SES | Ethnicity | Socioeconomic Status | Rationale: Structural factors link ethnicity and SES. |
+| SES | HCA | Socioeconomic Status | Healthcare for ARI | Rationale: SES is a determinant of health/access. |
+| SES | HAT | Socioeconomic Status | Housing age and tenure | Rationale: SES determines ability to afford housing types. |
+| SES | UHH | Socioeconomic Status | Underheated home | Rationale: Low SES drives fuel poverty. |
+| CLR | DAM | Climatic Region | Damp & Mould | Rationale: Climate influences damp and mould prevalence. |
+| CLR | HCA | Climatic Region | Healthcare for ARI | Rationale: Climate correlates with seasonal disease patterns. |
+| CLR | UHH | Climatic Region | Underheated home | Rationale: Climate dictates heating demand. |
+| URB | EEH | Urban/Rural | Energy effficiency of home | Rationale: Urban/rural stock differs in efficiency. |
+| URB | HCA | Urban/Rural | Healthcare for ARI | Rationale: Healthcare access varies by location. |
+| URB | OAP | Urban/Rural | Outdoor AP | Rationale: Pollution levels differ by location. |
+| HCO | DAM | Household composition | Damp & Mould | Rationale: Household size affects moisture generation. |
+| HCO | HTR | Household composition | Household transmission | Rationale: Composition influences disease transmission. |
+| HCO | UHH | Household composition | Underheated home | Rationale: Composition affects heating needs/budget. |
+| HAT | EEH | Housing age and tenure | Energy effficiency of home | Rationale: Age/tenure determine efficiency ratings. |
+| DAM | CIF | Damp & Mould | Child immune function | Rationale: Damp/mould exposure compromises immune function. |
+| DAM | HCA | Damp & Mould | Healthcare for ARI | Rationale: Damp/mould are risk factors for respiratory issues. |
+| EEH | IAQ | Energy effficiency of home | Indoor Air Quality | Rationale: Efficiency measures (sealing) impact ventilation/IAQ. |
+| EEH | UHH | Energy effficiency of home | Underheated home | Rationale: Higher efficiency reduces heat loss. |
+| IAQ | HCA | Indoor Air Quality | Healthcare for ARI | Rationale: Poor IAQ drives respiratory infections. |
+| ITE | CIF | Indoor temp | Child immune function | Rationale: Temperature extremes stress the immune system. |
+| ITE | DAM | Indoor temp | Damp & Mould | Rationale: Low temps contribute to condensation/mould. |
+| OAP | HCA | Outdoor AP | Healthcare for ARI | Rationale: Outdoor pollution exacerbates respiratory conditions. |
+| HTR | HCA | Household transmission | Healthcare for ARI | Rationale: Transmission leads to symptoms requiring care. |
+| CIF | HCA | Child immune function | Healthcare for ARI | Rationale: Child immune function impacts healthcare seeking for ARI. |
 
 ## 5. Minimal Adjustment Sets
 

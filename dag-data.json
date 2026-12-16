@@ -106,6 +106,15 @@
     ["URB", "EEH"], ["URB", "HCA"], ["URB", "OAP"], ["ETH", "EEH"],
     ["ETH", "HCA"], ["ETH", "IAQ"], ["ETH", "UHH"], ["ETH", "URB"],
     ["ETH", "SES"], ["SES", "HCA"], ["SES", "HAT"], ["SES", "UHH"]
-  ]
-
+  ],
+  "excludedEdges": {
+    "CLR-CIF": "Rationale: Child immune function impacts healthcare seeking for ARI.",
+    "CLR-HCO": "Rationale: Climate region has no direct effect on household composition.",
+    "CLR-URB": "Rationale: Climate region has no direct effect on urban/rural settings.",
+    "SES-EEH": "Rationale: Socioeconomic status has no effect on home energy efficiency. SES may influence heating adequacy, but not efficiency ratings."
+  },
+  "plausibleBidirectionalEdges": {
+    "ETH-URB": {"effect": "Rationale: Demographic distribution varies by location, but urban/rural settings also influence ethnic distribution.", "resolution":"Not resolved yet"},
+    "SES-HAT": {"effect": "Rationale: Socioeconomic status may influence housing age and tenure, but housing age and tenure can also affect socioeconomic status.", "resolution":"Not resolved yet"}
+  }
 }

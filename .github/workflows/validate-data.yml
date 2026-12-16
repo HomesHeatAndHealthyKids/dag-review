@@ -38,15 +38,16 @@ jobs:
 
       - name: 2. Generate Documentation & Figures
         run: python generate_docs.py
-        
-      - name: 3. Commit and Push Generated Docs (Direct Push)
+      
+      - name: 3. Commit and Push Generated Docs (Using GitHub CLI)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          MY_GH_TOKEN: ${{ secrets.GH_PAT }}
+          # We use the PAT to authenticate the gh CLI
+          GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           # 1. Safety Check
-          if [ -z "$MY_GH_TOKEN" ]; then
-            echo "❌ CRITICAL: The GH_PAT secret is empty."
+          if [ -z "$GH_TOKEN" ]; then
+            echo "❌ CRITICAL: GH_PAT secret is empty."
             exit 1
           fi
 
@@ -57,20 +58,24 @@ jobs:
           if ! git diff --staged --quiet; then
             git commit -m "docs: auto-update graph documentation [skip ci]"
             
-            # 2. Construct the FULL push URL directly
-            # We avoid 'git remote set-url' and pass the URL directly to 'git push'
-            PUSH_URL="https://x-access-token:${MY_GH_TOKEN}@github.com/${{ github.repository }}.git"
-            
-            echo "🚀 Attempting direct push..."
-            
-            # 3. Push directly to the URL
-            # Syntax: git push <URL> <local-branch>:<remote-branch>
+            echo "🚀 Pushing changes using GitHub CLI..."
             echo "Token Length: ${#MY_GH_TOKEN}"
-            git push "$PUSH_URL" HEAD:main
             
+            # 2. Use 'gh' to push. 
+            # The GH_TOKEN env var automatically authenticates this command.
+            # It bypasses the need to construct a complex URL.
+            gh repo sync --source main --branch main || git push origin main
+            
+            # If gh repo sync fails (e.g. due to permissions), fallback to standard git push 
+            # but force the credential helper to use the token
+            if [ $? -ne 0 ]; then
+                echo "Fallback: Attempting git push with credential helper..."
+                git -c credential.helper='!f() { echo "username=x-access-token"; echo "password=$GH_TOKEN"; }; f' push origin main
+            fi
           else
             echo "✅ No changes to commit."
           fi
+
 
 
 

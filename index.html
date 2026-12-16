@@ -633,9 +633,9 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
       transmitted through existing pathways. Others are <span class="em">present and
       committed to a single orientation</span> but describe plausibly bidirectional
       relationships; for these the question is whether orientation affects
-      identification of the <span class="em">HEE&nbsp;→&nbsp;mental health</span> total
-      effect. The second group was tested by a joint sensitivity analysis over all
-      3<sup>8</sup>&nbsp;=&nbsp;6561 orientation / latent-common-cause configurations.
+      identification of the <span class="em">Exposure&nbsp;→&nbsp;Outcome</span> total
+      effect. The second group should be tested by a joint sensitivity analysis over all
+      possible orientation / latent-common-cause configurations.
     </p>
 
     <div class="edg-section">
@@ -648,26 +648,10 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
 
     <div class="edg-section">
       <h2><span class="dot" style="background:#4FA06A"></span>Plausible bidirectional edges</h2>
-      <p class="lede">Eight committed edges describe relationships that could run either way. The joint sensitivity analysis asks whether their orientation changes the minimal adjustment set for the HEE&nbsp;→&nbsp;MH total effect. <span class="em">The DAG topology is unchanged — all eight committed orientations are retained.</span></p>
-      <div class="edg-claim">
-        <strong>Headline robustness claim.</strong> The committed (all-original)
-        configuration returns the compact set <em>𝒜&nbsp;= {Climate, Economic&nbsp;Capital,
-        Housing&nbsp;Characteristics, Tenure, Urbanicity}</em>, vindicating the DAG as
-        drawn. Of the 6561 configurations, 73.7% are cyclic, 18.9% identifiable, and
-        only 7.4% non-identifiable. The HEE&nbsp;→&nbsp;MH total effect is identified
-        with core set {C,&nbsp;EC,&nbsp;H,&nbsp;T} (plus U or U_AH) and is
-        <strong>robust to the orientation of every candidate edge except where Economic
-        Capital is given an unmeasured common cause with both HEE and the outcome
-        side</strong>. Non-identifiability has a single gateway — a latent
-        HEE&nbsp;↔&nbsp;Economic&nbsp;Capital common cause is present in
-        <strong>all 486 of 486</strong> non-identifiable configurations — with exactly
-        two minimal breakers: HEE&nbsp;↔&nbsp;EC with EC&nbsp;↔&nbsp;MH, and
-        HEE&nbsp;↔&nbsp;EC with EC&nbsp;↔&nbsp;PH. No outcome-side reorientation breaks
-        identification. Because reversal is itself cyclic for half the candidate edges,
-        the substantively meaningful robustness operation is the
-        <em>latent common cause (A&nbsp;↔&nbsp;B)</em>, not arrow-flipping.
-      </div>
-      <table class="edg-table">
+      <p class="lede">Some committed edges may describe relationships that could run either way. A joint sensitivity analysis should ask whether their orientation changes the minimal adjustment set for the Exposure&nbsp;→&nbsp;Outcome total effect. <span class="em"></span></p>
+
+      <div id="edg-bidirection-group">
+       <table class="edg-table">
         <thead>
           <tr>
             <th>Edge</th><th>Committed orientation</th><th>Class</th>
@@ -675,64 +659,10 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td><span class="edg-edge">HEE — Economic Capital</span></td>
-            <td><span class="edg-orient">EC → HEE</span></td>
-            <td><span class="edg-pill conf">confounder</span></td>
-            <td>Most load-bearing edge and the <em>sole</em> gateway to non-identifiability: latent HEE&nbsp;↔&nbsp;EC appears in all 486/486 non-identifiable configs and forms both minimal breakers.</td>
-            <td>Resolved by <em>temporal ordering</em>. EC is a baseline / pre-treatment confounder measured before the HEE contrast, licensing the acyclic EC&nbsp;→&nbsp;HEE encoding; the latent variant is the case where that temporal separation fails. The reverse HEE&nbsp;→&nbsp;EC is not drawn — its bill-saving effect is already represented through the affordability channel, and drawing it would conflate the exposure with its own downstream consequence.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Economic Capital — Education</span></td>
-            <td><span class="edg-orient">ED → EC</span></td>
-            <td><span class="edg-pill conf">confounder</span></td>
-            <td>Inert in isolation but <em>jointly load-bearing</em>: pivotal in 210 joint configurations, though it does not alter 𝒜 in the committed configuration.</td>
-            <td>Resolved by <em>temporal ordering (baseline measurement)</em>. ED and EC are ascertained at baseline, so the acyclic ED&nbsp;→&nbsp;EC direction encodes a feedback system observed at fixed times. The reverse EC&nbsp;→&nbsp;Education (intergenerational) operates outside the analysis's temporal scope and would introduce a cycle; U_AreaHistory absorbs the area-level persistence.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Economic Capital — Policy Access</span></td>
-            <td><span class="edg-orient">EC → Policy</span></td>
-            <td><span class="edg-pill conf">confounder</span></td>
-            <td>Load-bearing: reversal (Policy&nbsp;→&nbsp;EC) forces Policy into the adjustment set.</td>
-            <td>Resolved by <em>defended orientation + bounded failure mode</em>. ECO, GBIS and Warm Home Discount are means-tested and area-targeted, so area economic capital determines scheme access; under EC&nbsp;→&nbsp;Policy, Policy is a descendant of EC and not required in 𝒜. Under the reversed Policy&nbsp;→&nbsp;EC it would be a required but <em>unmeasured</em> confounder — a named, bounded failure mode, not a silent omission.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Economic Capital — MH</span></td>
-            <td><span class="edg-orient">EC → MH</span></td>
-            <td><span class="edg-pill conf">confounder</span></td>
-            <td>Latent EC&nbsp;↔&nbsp;MH is one of the two minimal (Hamming-2) non-identifiability legs, paired with latent HEE&nbsp;↔&nbsp;EC.</td>
-            <td>Committed EC&nbsp;→&nbsp;MH retained; EC is measured and adjusted within 𝒜. Non-identifiability arises only if this association is <em>additionally</em> treated as an unmeasured common cause jointly with a latent HEE&nbsp;↔&nbsp;EC link.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">PH — MH</span></td>
-            <td><span class="edg-orient">PH → MH</span></td>
-            <td><span class="edg-pill out">outcome</span></td>
-            <td>Indifferent: neither the reported set 𝒜 nor identifiability changes under reversal or a latent variant; only non-reported alternative minimal sets shift. Shown for transparency.</td>
-            <td>Committed PH&nbsp;→&nbsp;MH retained. The PH–MH relationship is genuinely bidirectional; PH&nbsp;→&nbsp;MH is the conservative choice because it is the direction that opens backdoor paths and so matters for confounder identification, while MH&nbsp;→&nbsp;PH would introduce a cycle without altering the adjustment set.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Substance Abuse — MH</span></td>
-            <td><span class="edg-orient">SA → MH</span></td>
-            <td><span class="edg-pill out">outcome</span></td>
-            <td>Fully robust: never pivotal among valid graphs (0/2187). Orientation never changes any adjustment set; reversal only induces a cycle. Shown for transparency.</td>
-            <td>Committed SA&nbsp;→&nbsp;MH retained; its orientation is immaterial to identification of the HEE–MH effect, and the only consequence of reversal is an invalid (cyclic) graph.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Isolation — MH</span></td>
-            <td><span class="edg-orient">SI → MH</span></td>
-            <td><span class="edg-pill out">outcome</span></td>
-            <td>Indifferent: the reported set 𝒜 and identifiability are unaffected; only non-reported alternative minimal sets shift. Shown for transparency.</td>
-            <td>Committed SI&nbsp;→&nbsp;MH retained; the orientation does not affect the reported adjustment set 𝒜 or identifiability of the HEE–MH effect.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Physical Health — Economic Capital</span></td>
-            <td><span class="edg-orient">EC → PH</span></td>
-            <td><span class="edg-pill conf">confounder</span></td>
-            <td>Latent EC&nbsp;↔&nbsp;PH is the other minimal (Hamming-2) non-identifiability leg, paired with latent HEE&nbsp;↔&nbsp;EC.</td>
-            <td>Committed EC&nbsp;→&nbsp;PH retained; both EC and PH are handled within the graph. Non-identifiability arises only if this association is <em>additionally</em> treated as an unmeasured common cause jointly with a latent HEE&nbsp;↔&nbsp;EC link.</td>
-          </tr>
+          <!-- Rows will be populated by JavaScript --> 
         </tbody>
       </table>
+    </div>
     </div>
   </div>
 </div>

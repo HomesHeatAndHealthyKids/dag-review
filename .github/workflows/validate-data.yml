@@ -39,7 +39,7 @@ jobs:
       - name: 2. Generate Documentation & Figures
         run: python generate_docs.py
       
-       - name: 3. Commit and Push Generated Docs (Credential Helper)
+      - name: 3. Commit and Push Generated Docs (Credential Helper)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           # Ensure the secret is loaded

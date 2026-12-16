@@ -39,15 +39,14 @@ jobs:
       - name: 2. Generate Documentation & Figures
         run: python generate_docs.py
         
-      - name: 3. Commit and Push Generated Docs
+      - name: 3. Commit and Push Generated Docs (Direct Push)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          # 1. Assign the secret to a clean environment variable
           MY_GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
-          # 2. Safety Check: Ensure the variable is not empty
+          # 1. Safety Check
           if [ -z "$MY_GH_TOKEN" ]; then
-            echo "❌ CRITICAL: The GH_PAT secret is empty or not loaded."
+            echo "❌ CRITICAL: The GH_PAT secret is empty."
             exit 1
           fi
 
@@ -58,21 +57,20 @@ jobs:
           if ! git diff --staged --quiet; then
             git commit -m "docs: auto-update graph documentation [skip ci]"
             
-            # 3. Construct the URL using the environment variable
-            # Format: https://x-access-token:TOKEN@github.com/OWNER/REPO.git
-            NEW_URL="https://x-access-token:${MY_GH_TOKEN}@github.com/${{ github.repository }}.git"
+            # 2. Construct the FULL push URL directly
+            # We avoid 'git remote set-url' and pass the URL directly to 'git push'
+            PUSH_URL="https://x-access-token:${MY_GH_TOKEN}@github.com/${{ github.repository }}.git"
             
-            # 4. Apply the new URL
-            git remote set-url origin "$NEW_URL"
+            echo "🚀 Attempting direct push..."
             
-            # Optional: Verify the URL starts correctly (will mask the token part)
-            echo "Remote URL updated. Attempting push..."
+            # 3. Push directly to the URL
+            # Syntax: git push <URL> <local-branch>:<remote-branch>
+            git push "$PUSH_URL" HEAD:main
             
-            # 5. Push
-            git push origin main
           else
-            echo "✅ No changes to commit. Documentation is up to date."
+            echo "✅ No changes to commit."
           fi
+
 
 
 

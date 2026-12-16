@@ -1433,21 +1433,15 @@ function initVisualization() {
     const info2 = NODE_INFO[node2] || {};
 
     // Determine which node is the confounder for the "Class" column
-    let confounderCode = '';
-    if (info1.role === 'Confounder') {
-      confounderCode = node1;
-    } else if (info2.role === 'Confounder') {
-      confounderCode = node2;
-    } else {
-      // Fallback if neither is explicitly a confounder
-      confounderCode = 'N/A'; 
-    }
+    let confounderCode = info1.role;
 
     // Clean the effect string (remove "Rationale: " prefix)
     let effectText = edgeData.effect;
     if (effectText && effectText.startsWith("Rationale: ")) {
       effectText = effectText.substring(11);
     }
+    const full_name1 = FULL_NAMES[node1] || {}
+    const full_name2 = FULL_NAMES[node2] || {}
 
     // Create the table row
     const tr = document.createElement('tr');
@@ -1456,7 +1450,7 @@ function initVisualization() {
     const tdEdge = document.createElement('td');
     const spanEdge = document.createElement('span');
     spanEdge.className = 'edg-edge';
-    spanEdge.textContent = `${node1} — ${node2}`;
+    spanEdge.textContent = `${full_name1} — ${full_name2}`;
     tdEdge.appendChild(spanEdge);
 
     // Column 2: Committed orientation (Node1 → Node2)

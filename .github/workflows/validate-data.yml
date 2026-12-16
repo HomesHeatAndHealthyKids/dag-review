@@ -59,14 +59,17 @@ jobs:
           
           # 3. Check for changes
           if ! git diff --staged --quiet; then
+            echo "Committing code to repo..."
             git commit -m "docs: auto-update graph documentation [skip ci]"
             
             # 4. Configure Credential Helper
             # This tells Git to read credentials from a specific file
+            echo "Setting crediential store..."
             git config --global credential.helper store
             
             # 5. Write the credentials to that file
             # Format: https://x-access-token:TOKEN@github.com
+            echo "Storing credentials..."
             echo "https://x-access-token:${GH_PAT}@github.com" > ~/.git-credentials
             
             # 6. Push normally

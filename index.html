@@ -633,56 +633,25 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
       transmitted through existing pathways. Others are <span class="em">present and
       committed to a single orientation</span> but describe plausibly bidirectional
       relationships; for these the question is whether orientation affects
-      identification of the <span class="em">HEE&nbsp;→&nbsp;mental health</span> total
-      effect. The second group was tested by a joint sensitivity analysis over all
-      3<sup>8</sup>&nbsp;=&nbsp;6561 orientation / latent-common-cause configurations.
+      identification of the <span class="em">Exposure&nbsp;→&nbsp;Outcome</span> total
+      effect. The second group should be tested by a joint sensitivity analysis over all
+      possible orientation / latent-common-cause configurations.
     </p>
 
     <div class="edg-section">
       <h2><span class="dot" style="background:#9AA3AD"></span>Excluded edges</h2>
       <p class="lede">Edges considered but not drawn: the prima facie case for each, and why it is omitted. These remain genuinely absent from the graph.</p>
       <div class="edg-list">
-        <div class="edg-card">
-          <div class="edg-name">Education <span class="arr">→</span> HEE</div>
-          <div class="edg-desc">Higher attainment might raise retrofit uptake through energy literacy and subsidy awareness, but British household-survey analysis finds a degree indicator is not a significant predictor of retrofit investment once income and dwelling characteristics are controlled for. The effect is modelled as operating entirely through <em>Education → Economic&nbsp;Capital → HEE</em>, so the direct edge is omitted.</div>
-        </div>
-        <div class="edg-card">
-          <div class="edg-name">Demographics <span class="arr">→</span> HEE</div>
-          <div class="edg-desc">Fuel-poverty and EPC distribution differ by ethnicity, age, and household composition, but LSOA-level analyses find demographic explanatory power over HEE operates predominantly through economic and housing mediators. The effect is captured through <em>Demographics → Housing&nbsp;Characteristics / Economic&nbsp;Capital / Tenure → HEE</em>; a direct edge would double-count.</div>
-        </div>
-        <div class="edg-card">
-          <div class="edg-name">Housing Characteristics <span class="arr">→</span> MH</div>
-          <div class="edg-desc">Persistent poor housing predicts distress, but here <em>Housing&nbsp;Characteristics</em> is physical dwelling form, while housing <em>quality</em> (damp, mould, cold, indoor pollutants) — the proximal driver — is the <em>IEQ</em> node. The mental-health effect is transmitted through <em>Housing&nbsp;Characteristics → IEQ → MH</em>, with further paths via Overcrowding and Isolation; a direct edge would double-count the IEQ-mediated effect.</div>
-        </div>
-        <div class="edg-card">
-          <div class="edg-name">Neighbourhood Stress <span class="arr">→</span> Green Space</div>
-          <div class="edg-desc">Fear of crime and disorder reduce engagement with parks, but <em>Green&nbsp;Space</em> is defined as area-level provision and quality (land-cover and density), not use. The behavioural effect is captured through <em>Neighbourhood&nbsp;Stress → Isolation → MH</em> and the direct <em>Neighbourhood&nbsp;Stress → MH</em> channel; a direct edge would require redefining the node.</div>
-        </div>
+      <div id="edg-excluded-group"></div>
       </div>
     </div>
 
     <div class="edg-section">
       <h2><span class="dot" style="background:#4FA06A"></span>Plausible bidirectional edges</h2>
-      <p class="lede">Eight committed edges describe relationships that could run either way. The joint sensitivity analysis asks whether their orientation changes the minimal adjustment set for the HEE&nbsp;→&nbsp;MH total effect. <span class="em">The DAG topology is unchanged — all eight committed orientations are retained.</span></p>
-      <div class="edg-claim">
-        <strong>Headline robustness claim.</strong> The committed (all-original)
-        configuration returns the compact set <em>𝒜&nbsp;= {Climate, Economic&nbsp;Capital,
-        Housing&nbsp;Characteristics, Tenure, Urbanicity}</em>, vindicating the DAG as
-        drawn. Of the 6561 configurations, 73.7% are cyclic, 18.9% identifiable, and
-        only 7.4% non-identifiable. The HEE&nbsp;→&nbsp;MH total effect is identified
-        with core set {C,&nbsp;EC,&nbsp;H,&nbsp;T} (plus U or U_AH) and is
-        <strong>robust to the orientation of every candidate edge except where Economic
-        Capital is given an unmeasured common cause with both HEE and the outcome
-        side</strong>. Non-identifiability has a single gateway — a latent
-        HEE&nbsp;↔&nbsp;Economic&nbsp;Capital common cause is present in
-        <strong>all 486 of 486</strong> non-identifiable configurations — with exactly
-        two minimal breakers: HEE&nbsp;↔&nbsp;EC with EC&nbsp;↔&nbsp;MH, and
-        HEE&nbsp;↔&nbsp;EC with EC&nbsp;↔&nbsp;PH. No outcome-side reorientation breaks
-        identification. Because reversal is itself cyclic for half the candidate edges,
-        the substantively meaningful robustness operation is the
-        <em>latent common cause (A&nbsp;↔&nbsp;B)</em>, not arrow-flipping.
-      </div>
-      <table class="edg-table">
+      <p class="lede">Some committed edges may describe relationships that could run either way. A joint sensitivity analysis should ask whether their orientation changes the minimal adjustment set for the Exposure&nbsp;→&nbsp;Outcome total effect. <span class="em"></span></p>
+
+      <div id="edg-bidirection-group">
+       <table class="edg-table">
         <thead>
           <tr>
             <th>Edge</th><th>Committed orientation</th><th>Class</th>
@@ -690,64 +659,10 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td><span class="edg-edge">HEE — Economic Capital</span></td>
-            <td><span class="edg-orient">EC → HEE</span></td>
-            <td><span class="edg-pill conf">confounder</span></td>
-            <td>Most load-bearing edge and the <em>sole</em> gateway to non-identifiability: latent HEE&nbsp;↔&nbsp;EC appears in all 486/486 non-identifiable configs and forms both minimal breakers.</td>
-            <td>Resolved by <em>temporal ordering</em>. EC is a baseline / pre-treatment confounder measured before the HEE contrast, licensing the acyclic EC&nbsp;→&nbsp;HEE encoding; the latent variant is the case where that temporal separation fails. The reverse HEE&nbsp;→&nbsp;EC is not drawn — its bill-saving effect is already represented through the affordability channel, and drawing it would conflate the exposure with its own downstream consequence.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Economic Capital — Education</span></td>
-            <td><span class="edg-orient">ED → EC</span></td>
-            <td><span class="edg-pill conf">confounder</span></td>
-            <td>Inert in isolation but <em>jointly load-bearing</em>: pivotal in 210 joint configurations, though it does not alter 𝒜 in the committed configuration.</td>
-            <td>Resolved by <em>temporal ordering (baseline measurement)</em>. ED and EC are ascertained at baseline, so the acyclic ED&nbsp;→&nbsp;EC direction encodes a feedback system observed at fixed times. The reverse EC&nbsp;→&nbsp;Education (intergenerational) operates outside the analysis's temporal scope and would introduce a cycle; U_AreaHistory absorbs the area-level persistence.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Economic Capital — Policy Access</span></td>
-            <td><span class="edg-orient">EC → Policy</span></td>
-            <td><span class="edg-pill conf">confounder</span></td>
-            <td>Load-bearing: reversal (Policy&nbsp;→&nbsp;EC) forces Policy into the adjustment set.</td>
-            <td>Resolved by <em>defended orientation + bounded failure mode</em>. ECO, GBIS and Warm Home Discount are means-tested and area-targeted, so area economic capital determines scheme access; under EC&nbsp;→&nbsp;Policy, Policy is a descendant of EC and not required in 𝒜. Under the reversed Policy&nbsp;→&nbsp;EC it would be a required but <em>unmeasured</em> confounder — a named, bounded failure mode, not a silent omission.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Economic Capital — MH</span></td>
-            <td><span class="edg-orient">EC → MH</span></td>
-            <td><span class="edg-pill conf">confounder</span></td>
-            <td>Latent EC&nbsp;↔&nbsp;MH is one of the two minimal (Hamming-2) non-identifiability legs, paired with latent HEE&nbsp;↔&nbsp;EC.</td>
-            <td>Committed EC&nbsp;→&nbsp;MH retained; EC is measured and adjusted within 𝒜. Non-identifiability arises only if this association is <em>additionally</em> treated as an unmeasured common cause jointly with a latent HEE&nbsp;↔&nbsp;EC link.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">PH — MH</span></td>
-            <td><span class="edg-orient">PH → MH</span></td>
-            <td><span class="edg-pill out">outcome</span></td>
-            <td>Indifferent: neither the reported set 𝒜 nor identifiability changes under reversal or a latent variant; only non-reported alternative minimal sets shift. Shown for transparency.</td>
-            <td>Committed PH&nbsp;→&nbsp;MH retained. The PH–MH relationship is genuinely bidirectional; PH&nbsp;→&nbsp;MH is the conservative choice because it is the direction that opens backdoor paths and so matters for confounder identification, while MH&nbsp;→&nbsp;PH would introduce a cycle without altering the adjustment set.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Substance Abuse — MH</span></td>
-            <td><span class="edg-orient">SA → MH</span></td>
-            <td><span class="edg-pill out">outcome</span></td>
-            <td>Fully robust: never pivotal among valid graphs (0/2187). Orientation never changes any adjustment set; reversal only induces a cycle. Shown for transparency.</td>
-            <td>Committed SA&nbsp;→&nbsp;MH retained; its orientation is immaterial to identification of the HEE–MH effect, and the only consequence of reversal is an invalid (cyclic) graph.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Isolation — MH</span></td>
-            <td><span class="edg-orient">SI → MH</span></td>
-            <td><span class="edg-pill out">outcome</span></td>
-            <td>Indifferent: the reported set 𝒜 and identifiability are unaffected; only non-reported alternative minimal sets shift. Shown for transparency.</td>
-            <td>Committed SI&nbsp;→&nbsp;MH retained; the orientation does not affect the reported adjustment set 𝒜 or identifiability of the HEE–MH effect.</td>
-          </tr>
-          <tr>
-            <td><span class="edg-edge">Physical Health — Economic Capital</span></td>
-            <td><span class="edg-orient">EC → PH</span></td>
-            <td><span class="edg-pill conf">confounder</span></td>
-            <td>Latent EC&nbsp;↔&nbsp;PH is the other minimal (Hamming-2) non-identifiability leg, paired with latent HEE&nbsp;↔&nbsp;EC.</td>
-            <td>Committed EC&nbsp;→&nbsp;PH retained; both EC and PH are handled within the graph. Non-identifiability arises only if this association is <em>additionally</em> treated as an unmeasured common cause jointly with a latent HEE&nbsp;↔&nbsp;EC link.</td>
-          </tr>
+          <!-- Rows will be populated by JavaScript --> 
         </tbody>
       </table>
+    </div>
     </div>
   </div>
 </div>
@@ -769,12 +684,12 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script>
 // ── Edge rationale (parsed from edge_table.tex) ───────────────────────────────
-let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, EXPOSURE_NODE, OUTCOME_NODE, rawEdges;
+let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, EXPOSURE_NODE, OUTCOME_NODE, EXCLUDED_EDGES, PLAUSIBLE_BIDIRECTIONAL_EDGES, rawEdges, GH_OWNER, GH_REPO, GH_LABEL;
 
 async function loadData() {
   try {
     // Replace with your actual GitHub Pages URL
-    const response = await fetch('https://homesheatandhealthykids.github.io/dag-review/dag-data.json');
+    const response = await fetch('dag-data.json');
     
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -789,6 +704,8 @@ async function loadData() {
     NODE_INFO = data.nodeInfo;
     LAYERS = data.layers;
     DISPLAY = data.display;
+    EXCLUDED_EDGES = data.excludedEdges;
+    PLAUSIBLE_BIDIRECTIONAL_EDGES = data.plausibleBidirectionalEdges;
     EXPOSURE_NODE = DOMAINS.Exposure.nodes[0];  // Assuming there's only one exposure node
     OUTCOME_NODE = DOMAINS.Outcome.nodes[0];  // Assuming there's only one outcome node
     
@@ -796,6 +713,10 @@ async function loadData() {
     ADJ = new Set(data.adj); 
     
     rawEdges = data.rawEdges;
+
+    GH_OWNER = data.githubParams.Owner;   
+    GH_REPO  = data.githubParams.Repo;             
+    GH_LABEL = data.githubParams.Label;          
 
     // Initialize your visualization only after data is loaded
     initVisualization(); 
@@ -843,9 +764,6 @@ function initVisualization() {
   // The repo must be public, and issues must be enabled. Suggested labels (create
   // them once in the repo's Issues → Labels tab): edge, node, general,
   // add-edge, remove-edge, reverse-edge.
-  const GH_OWNER = 'HomesHeatAndHealthyKids';   // ← change this
-  const GH_REPO  = 'dag-review';             // ← change this if you use a different repo name
-  const GH_LABEL = 'dag-review';             // all feedback issues carry this label
 
   const FEEDBACK = {
     edges: {},      // keyed by 'S-T'  → { issues: [{number,title,url,up,down,state}], up, down }
@@ -1411,6 +1329,164 @@ function initVisualization() {
         </div>`);
     }
   })();
+
+  // ── Excluded Edges view (built from EXCLUDED_EDGES, grouped by domain) ────────────────
+(function buildExcludedEdges() {
+  // Ensure the target container exists
+  const container = document.getElementById('edg-excluded-group');
+  if (!container) {
+    console.warn("ELM: Target div 'edg-excluded-group' not found.");
+    return;
+  }
+
+  // Clear existing content if any
+  container.innerHTML = '';
+
+  // Check if global variables are available
+  if (typeof EXCLUDED_EDGES === 'undefined' || typeof NODE_INFO === 'undefined') {
+    console.error("ELM: EXCLUDED_EDGES or NODE_INFO is not defined in the global scope.");
+    return;
+  }
+
+  // Iterate over each entry in EXCLUDED_EDGES
+  for (const [edgeKey, rationale] of Object.entries(EXCLUDED_EDGES)) {
+    // Split the key (e.g., "CLR-CIF") into two nodes
+    const parts = edgeKey.split('-');
+    if (parts.length !== 2) {
+      console.warn(`ELM: Invalid edge format found: ${edgeKey}`);
+      continue;
+    }
+
+    const node1Code = parts[0];
+    const node2Code = parts[1];
+
+    // Retrieve node details for display (optional enhancement for clarity)
+    const node1Info = NODE_INFO[node1Code];
+    const node2Info = NODE_INFO[node2Code];
+
+    // Construct the label: "CODE1 → CODE2" 
+    // You can also include descriptions if preferred, e.g., `${node1Code} (${node1Info?.desc || ''})`
+    const edgeLabel = `${node1Info.desc} (${node1Code}) <span class="arr">→</span>${node2Info.desc} (${node2Code})`;
+
+    // Clean the rationale string (remove "Rationale: " prefix if present for cleaner display)
+    let cleanReason = rationale;
+    if (cleanReason.startsWith("Rationale: ")) {
+      cleanReason = cleanReason.substring(11);
+    }
+
+    // Create the card container
+    const cardDiv = document.createElement('div');
+    cardDiv.className = 'edg-card';
+
+    // Create the name/title div
+    const nameDiv = document.createElement('div');
+    nameDiv.className = 'edg-name';
+    nameDiv.innerHTML = edgeLabel; // Using innerHTML to render the arrow span safely
+
+    // Create the description/reason div
+    const descDiv = document.createElement('div');
+    descDiv.className = 'edg-desc';
+    descDiv.textContent = cleanReason; // Using textContent to prevent XSS
+
+    // Assemble the card
+    cardDiv.appendChild(nameDiv);
+    cardDiv.appendChild(descDiv);
+
+    // Append to the main container
+    container.appendChild(cardDiv);
+  }
+})();
+
+  // ── Bidirectional Edges view (built from PLAUSIBLE_BIDIRECTIONAL_EDGES, grouped by domain) ────────────────
+(function buildBidirectionalEdges() {
+  // Target the tbody specifically inside the .edg-table
+  const tableBody = document.querySelector('table.edg-table tbody');
+  
+  if (!tableBody) {
+    console.warn("ELM: Could not find <tbody> inside <table class='edg-table'>.");
+    return;
+  }
+
+  // Validate global data existence
+  if (typeof PLAUSIBLE_BIDIRECTIONAL_EDGES === 'undefined' || typeof NODE_INFO === 'undefined') {
+    console.error("ELM: Required data objects (PLAUSIBLE_BIDIRECTIONAL_EDGES or NODE_INFO) are missing.");
+    return;
+  }
+
+  // Clear existing content in the tbody
+  tableBody.innerHTML = '';
+
+  // Iterate over each edge entry
+  for (const [edgeKey, edgeData] of Object.entries(PLAUSIBLE_BIDIRECTIONAL_EDGES)) {
+    const parts = edgeKey.split('-');
+    
+    if (parts.length !== 2) {
+      console.warn(`ELM: Invalid edge format found: ${edgeKey}`);
+      continue;
+    }
+
+    const node1 = parts[0];
+    const node2 = parts[1];
+
+    // Retrieve node information
+    const info1 = NODE_INFO[node1] || {};
+    const info2 = NODE_INFO[node2] || {};
+
+    // Determine which node is the confounder for the "Class" column
+    let confounderCode = info1.role;
+
+    // Clean the effect string (remove "Rationale: " prefix)
+    let effectText = edgeData.effect;
+    if (effectText && effectText.startsWith("Rationale: ")) {
+      effectText = effectText.substring(11);
+    }
+    const full_name1 = FULL_NAMES[node1] || {}
+    const full_name2 = FULL_NAMES[node2] || {}
+
+    // Create the table row
+    const tr = document.createElement('tr');
+
+    // Column 1: Edge (Node1 — Node2)
+    const tdEdge = document.createElement('td');
+    const spanEdge = document.createElement('span');
+    spanEdge.className = 'edg-edge';
+    spanEdge.textContent = `${full_name1} — ${full_name2}`;
+    tdEdge.appendChild(spanEdge);
+
+    // Column 2: Committed orientation (Node1 → Node2)
+    const tdOrient = document.createElement('td');
+    const spanOrient = document.createElement('span');
+    spanOrient.className = 'edg-orient';
+    spanOrient.textContent = `${node1} → ${node2}`;
+    tdOrient.appendChild(spanOrient);
+
+    // Column 3: Class (Confounder Pill)
+    const tdPill = document.createElement('td');
+    const spanPill = document.createElement('span');
+    spanPill.className = 'edg-pill conf';
+    spanPill.textContent = confounderCode;
+    tdPill.appendChild(spanPill);
+
+    // Column 4: Effect on identification
+    const tdEffect = document.createElement('td');
+    tdEffect.textContent = effectText || '';
+
+    // Column 5: Resolution
+    const tdResolution = document.createElement('td');
+    tdResolution.textContent = edgeData.resolution || '';
+
+    // Assemble the row
+    tr.appendChild(tdEdge);
+    tr.appendChild(tdOrient);
+    tr.appendChild(tdPill);
+    tr.appendChild(tdEffect);
+    tr.appendChild(tdResolution);
+
+    // Append row to the tbody
+    tableBody.appendChild(tr);
+  }
+})();
+
 
   // ── Tab switching (DAG / Definitions / Assumptions) ───────────────────────────
   const tabBtns = document.querySelectorAll('#tabs .tab');

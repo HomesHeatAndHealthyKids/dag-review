@@ -8,84 +8,80 @@ on:
     paths:
       - 'dag-data.json'
 
+# Allow the workflow to update repository contents.
+permissions:
+  contents: write
+
 jobs:
   process-data:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout repository
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Needed for committing back if desired
+          fetch-depth: 0
+          persist-credentials: true
+          token: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.GH_PAT || github.token }}
 
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
+      # 3. Setup Python
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
+      # 4. Install dependencies
       - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: 1. Validate Data Integrity
+      # 5. Validate graph data
+      - name: Validate Data Integrity
         run: node validate-graph.js
 
-      - name: 2. Generate Documentation & Figures
+      # 6. Generate documentation and figures
+      - name: Generate Documentation & Figures
         run: python generate_docs.py
-      
-      - name: 3. Commit and Push Generated Docs (Credential Helper)
+
+      # 7. Commit and push generated documentation
+      - name: Commit and Push Generated Docs
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          # Ensure the secret is loaded
-          GH_PAT: ${{ secrets.GH_PAT }}
         run: |
-          # 1. Safety Check
-          if [ -z "$GH_PAT" ]; then
-            echo "❌ CRITICAL: GH_PAT secret is empty."
-            exit 1
-          fi
+          set -e
 
-          # 2. Configure Git User
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          
+          # Configure Git identity
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+
+          # Stage generated documentation
           git add docs/
-          
-          # 3. Check for changes
-          if ! git diff --staged --quiet; then
-            echo "Committing code to repo..."
+
+          # Check whether anything has changed
+          if ! git diff --cached --quiet; then
+
+            echo "Committing generated documentation..."
+
             git commit -m "docs: auto-update graph documentation [skip ci]"
-            
-            # 4. Configure Credential Helper
-            # This tells Git to read credentials from a specific file
-            echo "Setting crediential store..."
-            git config --global credential.helper store
-            
-            # 5. Write the credentials to that file
-            # Format: https://x-access-token:TOKEN@github.com
-            echo "Storing credentials..."
-            echo "https://x-access-token:${GH_PAT}@github.com" > ~/.git-credentials
-            
-            # 6. Push normally
-            # Git will automatically read the token from ~/.git-credentials
-            echo "🚀 Pushing changes to main..."
-            git push origin main
-            
+
+            echo "Pushing changes to main..."
+
+            git push origin HEAD:main
+
+            echo "Documentation successfully updated."
+
           else
-            echo "✅ No changes to commit."
+            echo "No changes to commit."
           fi
 
-
-
-
-
-
+      # 8. Upload generated documentation as an artifact for PRs
       - name: Upload Artifacts (For Pull Requests)
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
@@ -93,3 +89,4 @@ jobs:
           name: graph-documentation
           path: docs/
           retention-days: 7
+

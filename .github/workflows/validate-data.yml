@@ -65,6 +65,7 @@ jobs:
             
             # 3. Push directly to the URL
             # Syntax: git push <URL> <local-branch>:<remote-branch>
+            echo "Token Length: ${#MY_GH_TOKEN}"
             git push "$PUSH_URL" HEAD:main
             
           else

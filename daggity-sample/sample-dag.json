@@ -1,0 +1,337 @@
+{
+  "edgeRationale": {
+    "CIF-HFA": "Rationale: Inferred from Daggity model structure.",
+    "CLI-DAM": "Rationale: Inferred from Daggity model structure.",
+    "CLI-HFA": "Rationale: Inferred from Daggity model structure.",
+    "CLI-UND": "Rationale: Inferred from Daggity model structure.",
+    "DAM-CIF": "Rationale: Inferred from Daggity model structure.",
+    "DAM-HFA": "Rationale: Inferred from Daggity model structure.",
+    "EEO-IAQ": "Rationale: Inferred from Daggity model structure.",
+    "EEO-UND": "Rationale: Inferred from Daggity model structure.",
+    "HOU-DAM": "Rationale: Inferred from Daggity model structure.",
+    "HOU-HO1": "Rationale: Inferred from Daggity model structure.",
+    "HOU-UND": "Rationale: Inferred from Daggity model structure.",
+    "HO1-HFA": "Rationale: Inferred from Daggity model structure.",
+    "HAA-EEO": "Rationale: Inferred from Daggity model structure.",
+    "IAQ-HFA": "Rationale: Inferred from Daggity model structure.",
+    "IND-CIF": "Rationale: Inferred from Daggity model structure.",
+    "IND-DAM": "Rationale: Inferred from Daggity model structure.",
+    "OUT-HFA": "Rationale: Inferred from Daggity model structure.",
+    "UND-HFA": "Rationale: Inferred from Daggity model structure.",
+    "UND-IAQ": "Rationale: Inferred from Daggity model structure.",
+    "UND-IND": "Rationale: Inferred from Daggity model structure.",
+    "URB-EEO": "Rationale: Inferred from Daggity model structure.",
+    "URB-HFA": "Rationale: Inferred from Daggity model structure.",
+    "URB-OUT": "Rationale: Inferred from Daggity model structure.",
+    "ETH-EEO": "Rationale: Inferred from Daggity model structure.",
+    "ETH-HFA": "Rationale: Inferred from Daggity model structure.",
+    "ETH-IAQ": "Rationale: Inferred from Daggity model structure.",
+    "ETH-UND": "Rationale: Inferred from Daggity model structure.",
+    "ETH-URB": "Rationale: Inferred from Daggity model structure.",
+    "ETH-SOC": "Rationale: Inferred from Daggity model structure.",
+    "SOC-HFA": "Rationale: Inferred from Daggity model structure.",
+    "SOC-HAA": "Rationale: Inferred from Daggity model structure.",
+    "SOC-UND": "Rationale: Inferred from Daggity model structure."
+  },
+  "domains": {
+    "Exposure": {
+      "color": "#E08E2A",
+      "nodes": [
+        "UND"
+      ]
+    },
+    "Outcome": {
+      "color": "#103A36",
+      "nodes": [
+        "HFA"
+      ]
+    },
+    "Confounder": {
+      "color": "#2C6E8C",
+      "nodes": [
+        "CLI",
+        "ETH",
+        "HAA",
+        "HOU",
+        "SOC",
+        "URB"
+      ]
+    },
+    "Mediator": {
+      "color": "#4FA06A",
+      "nodes": [
+        "CIF",
+        "DAM",
+        "EEO",
+        "HO1",
+        "IAQ",
+        "IND",
+        "OUT"
+      ]
+    }
+  },
+  "fullNames": {
+    "UND": "Underheated home",
+    "HFA": "Healthcare for ARI",
+    "ETH": "Ethnicity",
+    "SOC": "Socioeconomic Status",
+    "CLI": "Climatic Region",
+    "URB": "Urban/Rural",
+    "HOU": "Household composition",
+    "HAA": "Housing age and tenure",
+    "DAM": "Damp & Mould",
+    "EEO": "Energy effficiency of home",
+    "IAQ": "Indoor Air Quality",
+    "IND": "Indoor temp",
+    "OUT": "Outdoor AP",
+    "HO1": "Household transmission",
+    "CIF": "Child immune function"
+  },
+  "nodeInfo": {
+    "UND": {
+      "desc": "Exposure: Underheated home.",
+      "role": "Exposure"
+    },
+    "HFA": {
+      "desc": "Outcome: Healthcare for ARI.",
+      "role": "Outcome"
+    },
+    "ETH": {
+      "desc": "Confounder: Ethnicity.",
+      "role": "Confounder"
+    },
+    "SOC": {
+      "desc": "Confounder: Socioeconomic Status.",
+      "role": "Confounder"
+    },
+    "CLI": {
+      "desc": "Confounder: Climatic Region.",
+      "role": "Confounder"
+    },
+    "URB": {
+      "desc": "Confounder: Urban/Rural.",
+      "role": "Confounder"
+    },
+    "HOU": {
+      "desc": "Confounder: Household composition.",
+      "role": "Confounder"
+    },
+    "HAA": {
+      "desc": "Confounder: Housing age and tenure.",
+      "role": "Confounder"
+    },
+    "DAM": {
+      "desc": "Mediator: Damp & Mould.",
+      "role": "Mediator"
+    },
+    "EEO": {
+      "desc": "Mediator: Energy effficiency of home.",
+      "role": "Mediator"
+    },
+    "IAQ": {
+      "desc": "Mediator: Indoor Air Quality.",
+      "role": "Mediator"
+    },
+    "IND": {
+      "desc": "Mediator: Indoor temp.",
+      "role": "Mediator"
+    },
+    "OUT": {
+      "desc": "Mediator: Outdoor AP.",
+      "role": "Mediator"
+    },
+    "HO1": {
+      "desc": "Mediator: Household transmission.",
+      "role": "Mediator"
+    },
+    "CIF": {
+      "desc": "Mediator: Child immune function.",
+      "role": "Mediator"
+    }
+  },
+  "layers": [
+    [
+      "CLI",
+      "ETH",
+      "HAA",
+      "HOU",
+      "SOC",
+      "URB"
+    ],
+    [
+      "CIF",
+      "DAM",
+      "EEO",
+      "HO1",
+      "IAQ",
+      "IND",
+      "OUT",
+      "UND"
+    ],
+    [
+      "HFA"
+    ]
+  ],
+  "display": {
+    "UND": "Underheated home",
+    "HFA": "Healthcare for \nARI",
+    "ETH": "Ethnicity",
+    "SOC": "Socioeconomic Status",
+    "CLI": "Climatic Region",
+    "URB": "Urban/Rural",
+    "HOU": "Household composition",
+    "HAA": "Housing age \nand tenure",
+    "DAM": "Damp & \nMould",
+    "EEO": "Energy effficiency \nof home",
+    "IAQ": "Indoor Air \nQuality",
+    "IND": "Indoor temp",
+    "OUT": "Outdoor AP",
+    "HO1": "Household transmission",
+    "CIF": "Child immune \nfunction"
+  },
+  "adj": [
+    "CLI",
+    "ETH",
+    "HAA",
+    "HOU",
+    "SOC",
+    "URB"
+  ],
+  "rawEdges": [
+    [
+      "CIF",
+      "HFA"
+    ],
+    [
+      "CLI",
+      "DAM"
+    ],
+    [
+      "CLI",
+      "HFA"
+    ],
+    [
+      "CLI",
+      "UND"
+    ],
+    [
+      "DAM",
+      "CIF"
+    ],
+    [
+      "DAM",
+      "HFA"
+    ],
+    [
+      "EEO",
+      "IAQ"
+    ],
+    [
+      "EEO",
+      "UND"
+    ],
+    [
+      "HOU",
+      "DAM"
+    ],
+    [
+      "HOU",
+      "HO1"
+    ],
+    [
+      "HOU",
+      "UND"
+    ],
+    [
+      "HO1",
+      "HFA"
+    ],
+    [
+      "HAA",
+      "EEO"
+    ],
+    [
+      "IAQ",
+      "HFA"
+    ],
+    [
+      "IND",
+      "CIF"
+    ],
+    [
+      "IND",
+      "DAM"
+    ],
+    [
+      "OUT",
+      "HFA"
+    ],
+    [
+      "UND",
+      "HFA"
+    ],
+    [
+      "UND",
+      "IAQ"
+    ],
+    [
+      "UND",
+      "IND"
+    ],
+    [
+      "URB",
+      "EEO"
+    ],
+    [
+      "URB",
+      "HFA"
+    ],
+    [
+      "URB",
+      "OUT"
+    ],
+    [
+      "ETH",
+      "EEO"
+    ],
+    [
+      "ETH",
+      "HFA"
+    ],
+    [
+      "ETH",
+      "IAQ"
+    ],
+    [
+      "ETH",
+      "UND"
+    ],
+    [
+      "ETH",
+      "URB"
+    ],
+    [
+      "ETH",
+      "SOC"
+    ],
+    [
+      "SOC",
+      "HFA"
+    ],
+    [
+      "SOC",
+      "HAA"
+    ],
+    [
+      "SOC",
+      "UND"
+    ]
+  ],
+  "excludedEdges": {},
+  "plausibleBidirectionalEdges": {},
+  "githubParams": {
+    "Owner": "HomesHeatAndHealthyKids",
+    "Repo": "dag-review",
+    "Label": "dag-review"
+  }
+}

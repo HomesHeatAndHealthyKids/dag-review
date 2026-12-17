@@ -1,12 +1,15 @@
 name: Validate and Generate Docs
 
 on:
+  # Workflow only triggered on changes to the following two files
   push:
     paths:
       - 'dag-data.json'
+      - 'daggity-sample/sample-dag.dag'
   pull_request:
     paths:
       - 'dag-data.json'
+      - 'daggity-sample/sample-dag.dag'
 
 # Allow the workflow to update repository contents.
 permissions:
@@ -25,33 +28,27 @@ jobs:
           persist-credentials: true
           token: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.GH_PAT || github.token }}
 
-      # 2. Setup Node.js
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      # 3. Setup Python
+      # 2. Setup Python
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      # 4. Install dependencies
+      # 3. Install dependencies
       - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # 5. Validate graph data
+      # 4. Validate graph data
       - name: Validate Data Integrity
-        run: node validate-graph.js
+        run: python scripts/validate_graph.py
 
-      # 6. Generate documentation and figures
+      # 5. Generate documentation and figures
       - name: Generate Documentation & Figures
-        run: python generate_docs.py
+        run: python scripts/generate_docs.py
 
-      # 7. Commit and push generated documentation
+      # 6. Commit and push generated documentation
       - name: Commit and Push Generated Docs
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
@@ -63,7 +60,8 @@ jobs:
 
           # Stage generated documentation
           git add docs/
-
+          git add daggity-sample/
+          
           # Check whether anything has changed
           if ! git diff --cached --quiet; then
 

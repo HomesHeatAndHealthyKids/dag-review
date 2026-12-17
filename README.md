@@ -60,7 +60,8 @@ All issues are reviewed by the project team before the in-person workshop. The w
    ```
 2. Push to a public repository on GitHub.
 3. In the repository settings, enable **Pages** with source `main` branch, root folder.
-4. After a minute or two, the site will be available at `https://<owner>.github.io/<repo>/`.
+4. Set up a fine-grained access token with read-write access to the contents of the repo, and store it as the secret GH_PAT in the repo settings
+5. After a minute or two, the site will be available at `https://<owner>.github.io/<repo>/`.
 
 ### Issue labels
 
@@ -91,6 +92,13 @@ Node and edge IDs must match those used in the visualisation (e.g. `HEE`, `EC`, 
 ### Rate limits
 
 The visualisation calls the GitHub public REST API without authentication. This is limited to 60 requests per IP per hour, which is comfortably above what a typical reviewer session generates (one request on page load). If the limit is exceeded, the page will show `feedback: offline` in the header but the rest of the visualisation will continue to work.
+
+### Getting Started
+Getting started requires data to be entered in `dag-data.json`. If you already have a causal graph set up in Daggity, you can copy the model code from Daggity to sample-dag.dag in the subdirectory daggity-sample. If the GitHub Actions for the repo are set up and working, you should find a sample-dag.json file created in the same directory. Copy the contents of that file to `dag-data.json` and make any changes you want and your causal graph editor should be live.
+
+### GitHub Permissions
+
+The code uses GitHub Actions to convert a file from Daggity format to the JSON format required by the visualisation. It also uses GitHub Actions to generate static documentation of the Causal Graph. The GitHub Actions require a fine-grain access token to be setup which has read and write access to the Contents of the repository. The repository should allow pull and push requests so that updates to the static documentation can be created. The token should be setup as a secret with the name GH_PAT for the actions to work (see validate-data.yml in the .github\workflows folder). 
 
 ### How feedback is recorded for the paper
 

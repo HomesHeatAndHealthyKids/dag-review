@@ -1,0 +1,49 @@
+dag {
+ "Underheated home" [exposure] 
+ "Healthcare for ARI" [outcome] 
+ "Ethnicity" [adjusted] 
+ "Socioeconomic Status" [adjusted] 
+ "Climatic Region" [adjusted] 
+ "Urban/Rural" [adjusted] 
+ "Household composition" [adjusted] 
+ "Housing age and tenure" [adjusted] 
+ "Damp & Mould" [default] 
+ "Energy effficiency of home" [default] 
+ "Indoor Air Quality" [default] 
+ "Indoor temp" [default] 
+ "Outdoor AP" [default] 
+ "Household transmission" [default] 
+ "Child immune function" [default] 
+  "Child immune function" -> "Healthcare for ARI"
+  "Climatic Region" -> "Damp & Mould"
+  "Climatic Region" -> "Healthcare for ARI"
+  "Climatic Region" -> "Underheated home"
+  "Damp & Mould" -> "Child immune function"
+  "Damp & Mould" -> "Healthcare for ARI"
+  "Energy effficiency of home" -> "Indoor Air Quality"
+  "Energy effficiency of home" -> "Underheated home"
+  "Household composition" -> "Damp & Mould"
+  "Household composition" -> "Household transmission"
+  "Household composition" -> "Underheated home"
+  "Household transmission" -> "Healthcare for ARI"
+  "Housing age and tenure" -> "Energy effficiency of home"
+  "Indoor Air Quality" -> "Healthcare for ARI"
+  "Indoor temp" -> "Child immune function"
+  "Indoor temp" -> "Damp & Mould"
+  "Outdoor AP" -> "Healthcare for ARI"
+  "Underheated home" -> "Healthcare for ARI"
+  "Underheated home" -> "Indoor Air Quality"
+  "Underheated home" -> "Indoor temp"
+  "Urban/Rural" -> "Energy effficiency of home"
+  "Urban/Rural" -> "Healthcare for ARI"
+  "Urban/Rural" -> "Outdoor AP"
+  "Ethnicity" -> "Energy effficiency of home"
+  "Ethnicity" -> "Healthcare for ARI"
+  "Ethnicity" -> "Indoor Air Quality"
+  "Ethnicity" -> "Underheated home"
+  "Ethnicity" -> "Urban/Rural"
+  "Ethnicity" -> "Socioeconomic Status"
+  "Socioeconomic Status" -> "Healthcare for ARI"
+  "Socioeconomic Status" -> "Housing age and tenure"
+  "Socioeconomic Status" -> "Underheated home"
+}

@@ -11,9 +11,11 @@ import matplotlib.pyplot as plt
 # ============================================================
 # Configuration
 # ============================================================
-OUTPUT_DIR = Path("docs")
-EXAMPLE_DIR = Path("daggity-sample")
-INPUT_FILE = Path("dag-data.json")
+script_dir = Path(os.path.dirname(os.path.abspath(__file__)))
+JSON_DIR = Path(os.path.join(script_dir, '..')) # Go up one level
+OUTPUT_DIR = JSON_DIR / Path("docs")
+EXAMPLE_DIR = JSON_DIR / Path("daggity-sample")
+INPUT_FILE = JSON_DIR / Path("dag-data.json")
 OUTPUT_CHART = "causal-dag"
 SAMPLE_DAG = "sample-dag"
 OUTPUT_MD = OUTPUT_DIR / Path("graph-documentation.md")

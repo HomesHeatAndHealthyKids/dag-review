@@ -3,10 +3,12 @@ import os
 import json
 import sys
 import re
+from pathlib import Path
 
 # Determine the directory where the script is located
 script_dir = os.path.dirname(os.path.abspath(__file__))
-JSON_FILE_PATH = os.path.join(script_dir, 'dag-data.json')
+JSON_DIR = Path(os.path.join(script_dir, '..')) # Go up one level
+JSON_FILE_PATH = JSON_DIR / Path('dag-data.json')
 
 print(f"🔍 Validating {JSON_FILE_PATH}...")
 

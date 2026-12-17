@@ -943,7 +943,7 @@ def convert_daggity_to_json(input_file, output_file):
             }
 
     # Parse Edges
-    edge_pattern = r'"?([^"\s]+)"?\s*->\s*"?([^"\s]+)"?'
+    edge_pattern = r'"([^"]+)"\s*->\s*"([^"]+)"|(\S+)\s*->\s*(\S+)'
     raw_edges = []
     
     for line in lines:
@@ -953,8 +953,15 @@ def convert_daggity_to_json(input_file, output_file):
         
         match = re.search(edge_pattern, line)
         if match:
-            src_label = match.group(1).strip('"')
-            tgt_label = match.group(2).strip('"')
+            if match.group(1):
+                src_label = match.group(1).strip('"')
+                tgt_label = match.group(2).strip('"')
+            elif match.group(3): # Unquoted string
+                src_label = match.group(3).strip('"')
+                tgt_label = match.group(4).strip('"')
+            else:
+                src_label = tgt_label = None
+
             
             src_acro = label_to_acronym.get(src_label)
             tgt_acro = label_to_acronym.get(tgt_label)

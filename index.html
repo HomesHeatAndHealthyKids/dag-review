@@ -464,7 +464,7 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
 <body>
 
 <div id="header">
-  <h1>Children's Respiratory Infections DAG<span class="arrow">·</span>HEE<span class="arrow">→</span>Respiratory Infections</h1>
+  <h1 id="txt_header">Children's Respiratory Infections DAG<span class="arrow">·</span>HEE<span class="arrow">→</span>Respiratory Infections</h1>
   <div id="tabs">
     <button class="tab active" data-view="dag">DAG</button>
     <button class="tab" data-view="definitions">Definitions</button>
@@ -684,7 +684,7 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script>
 // ── Edge rationale (parsed from edge_table.tex) ───────────────────────────────
-let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, EXPOSURE_NODE, OUTCOME_NODE, EXCLUDED_EDGES, PLAUSIBLE_BIDIRECTIONAL_EDGES, rawEdges, GH_OWNER, GH_REPO, GH_LABEL;
+let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, EXPOSURE_NODE, OUTCOME_NODE, EXCLUDED_EDGES, PLAUSIBLE_BIDIRECTIONAL_EDGES, rawEdges, GH_OWNER, GH_REPO, GH_LABEL, CHART_PARAMS;
 
 async function loadData() {
   try {
@@ -716,7 +716,9 @@ async function loadData() {
 
     GH_OWNER = data.githubParams.Owner;   
     GH_REPO  = data.githubParams.Repo;             
-    GH_LABEL = data.githubParams.Label;          
+    GH_LABEL = data.githubParams.Label;    
+
+    CHART_PARAMS = data.chartParams;      
 
     // Initialize your visualization only after data is loaded
     initVisualization(); 
@@ -1498,8 +1500,22 @@ function initVisualization() {
     // Optional: Add a title tooltip
     btn.title = `Show all causal paths from ${EXPOSURE_NODE} to ${OUTCOME_NODE}`;
   } else {
-    console.error("Button with ID 'btn-paths' not found.");
+    console.error("Button wit ID 'btn-paths' not found.");
   }})();
+
+  (function setGraphTitle(){
+    const txtElem = document.getElementById('txt_header');
+    exposure_title = FULL_NAMES[EXPOSURE_NODE];
+    outcome_title = FULL_NAMES[OUTCOME_NODE];
+    if (txtElem)
+    {
+       txtElem.innerHTML  = `${CHART_PARAMS.Title}<span class="arrow">·</span>${exposure_title}<span class="arrow">→</span>${outcome_title}`      
+    }
+    else 
+    {
+      console.error("Header text element not founds")
+    }
+    })();
 
   // ── Tab switching (DAG / Definitions / Assumptions) ───────────────────────────
   const tabBtns = document.querySelectorAll('#tabs .tab');

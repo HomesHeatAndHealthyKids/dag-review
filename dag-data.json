@@ -121,5 +121,8 @@
     "Owner" : "HomesHeatAndHealthyKids",
     "Repo"  : "dag-review",             
     "Label" : "dag-review"             
-  } 
+  }, 
+  "chartParams": {
+    "Title": "Children's Respiratory Infections DAG"
+  }
 }

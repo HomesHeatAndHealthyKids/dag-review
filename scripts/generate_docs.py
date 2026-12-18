@@ -1016,67 +1016,7 @@ def convert_daggity_to_json(input_file, output_file):
     # 2. Full Names
     full_names = {acro: info["label"] for acro, info in nodes_data.items()}
 
-    # 3. Node Info
-    node_info = {}
-    for acro, info in nodes_data.items():
-        role = info["type"]
-        desc = ""
-        if role == "Exposure": desc = f"Exposure: {info['label']}."
-        elif role == "Outcome": desc = f"Outcome: {info['label']}."
-        elif role == "Confounder": desc = f"Confounder: {info['label']}."
-        else: desc = f"Mediator: {info['label']}."
-        
-        node_info[acro] = {
-            "desc": desc,
-            "role": role
-        }
-
-    # 4. Layers (Heuristic reconstruction based on types)
-    # Original: Confounders -> Mediators/Exposure -> More Mediators -> Outcome
-    # We will group by type to approximate layers since position data is available but 'layers' is categorical
-    layer_1 = [n for n, i in nodes_data.items() if i["type"] == "Confounder"]
-    layer_2 = [n for n, i in nodes_data.items() if i["type"] in ["Exposure", "Mediator"]]
-    # Try to separate outcome
-    layer_outcome = [n for n, i in nodes_data.items() if i["type"] == "Outcome"]
-    layer_mid = [n for n in layer_2 if n not in layer_outcome]
-    
-    # Splitting mediators/exposure into two layers heuristically based on original structure
-    # Original had EEH, UHH, DAM, OAP, ITE, HTR in layer 2 and IAQ, CIF in layer 3
-    # Without specific logic, we'll put Exposure + some mediators in 2, rest in 3.
-    # To keep it simple and robust, we'll just do 3 layers: Confounders, Intermediates, Outcome.
-    # Or mimic the original 4-layer structure if possible. 
-    # Let's stick to a safe 3-layer approximation: Confounders, All Non-Outcomes, Outcome.
-    # Actually, let's just put everything non-confounder/non-outcome in layer 2 and 3 arbitrarily 
-    # or combine them. The prompt asked to generate the *above* JSON structure.
-    # We will create a simplified layer structure: [Confounders], [Mediators+Exposure], [Outcome]
-    layers = [sorted(layer_1), sorted(layer_mid), sorted(layer_outcome)]
-    if not layer_1: layers.pop(0)
-    if not layer_mid: layers.pop(1) if len(layers)>1 else None
-    if not layer_outcome: layers.pop() if len(layers)>0 else None
-    
-    # Better heuristic: Use the Y-coordinate from pos to sort into layers?
-    # The original JSON had specific manual layering. We can't perfectly guess the manual grouping 
-    # without more rules, so we will group by role depth.
-    # Let's try to infer depth from edges? Too complex for this snippet.
-    # We will default to: [Confounders], [Exposure + Mediators], [Outcome]
-    # If the user needs exact original layering, they might need to manual tweak, 
-    # but this generates a valid structure.
-    
-    # Refining layers to match the 4-layer look if possible:
-    # Layer 1: Confounders
-    # Layer 2: Exposure + Physical Mediators (Damp, Temp, Efficiency, Outdoor)
-    # Layer 3: Biological/Immediate Mediators (IAQ, Immune, Transmission)
-    # Layer 4: Outcome
-    # This is hard to automate perfectly. We will fallback to Role-based grouping.
-    layers = [
-        sorted([n for n, i in nodes_data.items() if i["type"] == "Confounder"]),
-        sorted([n for n, i in nodes_data.items() if i["type"] in ["Exposure", "Mediator"]]),
-        sorted([n for n, i in nodes_data.items() if i["type"] == "Outcome"])
-    ]
-    # Remove empty layers
-    layers = [l for l in layers if l]
-
-    # 5. Display (Line breaks for long names)
+    # 3. Display (Line breaks for long names)
     display = {}
     for acro, label in full_names.items():
         words = label.split()
@@ -1090,32 +1030,62 @@ def convert_daggity_to_json(input_file, output_file):
             display[acro] = new_label
         else:
             display[acro] = label
+    
+    # 4. Node Info
+    node_info = {}
+    for acro, info in nodes_data.items():
+        role = info["type"]
+        desc = ""
+        layer = 0
+        if role == "Exposure": 
+            desc = f"Exposure: {info['label']}."
+            layer = 0
+        elif role == "Outcome": 
+            desc = f"Outcome: {info['label']}."
+            layer = 3
+        elif role == "Confounder": 
+            desc = f"Confounder: {info['label']}."
+            layer = 1
+        else: 
+            desc = f"Mediator: {info['label']}."
+            layer = 2
+        
+        node_info[acro] = {
+            "name": full_names[acro],
+            "display_name" : display[acro],
+            "desc": desc,
+            "role": role,
+            "layer": layer
+        }
 
-    # 6. Edges Rationale (Placeholder as we can't infer rationale from Daggity file)
+
+    
+
+    # 5. Edges Rationale (Placeholder as we can't infer rationale from Daggity file)
     edge_rationale = {}
     for edge in raw_edges:
         key = f"{edge[0]}-{edge[1]}"
         edge_rationale[key] = "Rationale: Inferred from Daggity model structure."
 
-    # 7. Adj (Adjustment set)
+    # 6. Adj (Adjustment set)
     adj = sorted([n for n, i in nodes_data.items() if i["type"] == "Confounder"])
 
     # Construct Final JSON
     output_json = {
         "edgeRationale": edge_rationale,
         "domains": domains,
-        "fullNames": full_names,
         "nodeInfo": node_info,
-        "layers": layers,
-        "display": display,
         "adj": adj,
         "rawEdges": raw_edges,
         "excludedEdges": {}, # Cannot infer exclusions from a valid DAG file
         "plausibleBidirectionalEdges": {}, # Cannot infer ambiguity from a resolved DAG file
         "githubParams": {
-            "Owner": "HomesHeatAndHealthyKids",
-            "Repo": "dag-review",
+            "Owner": "<REPO_OWNER>",
+            "Repo": "<REPO_NAME>",
             "Label": "dag-review"
+        },
+        "chartParams": {
+            "Title": "Causal DAG"
         }
     }
 

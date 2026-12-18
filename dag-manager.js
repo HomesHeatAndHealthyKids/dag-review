@@ -46,6 +46,26 @@ function createLayersList(nodeInfo) {
   return layersList;
 };
 
+
+function get_edge_list(edgeInfo) {
+  return Object.keys(edgeInfo).map(key => {
+    // Normalize the separator: replace any single dash or arrow variation with a standard splitter
+    // This handles both "A->B" and the potential "A-B" typo in your data
+    const normalizedKey = key.replace(/->|–|—/, '|').replace('-', '|');
+    
+    const parts = normalizedKey.split('|');
+    
+    // Ensure we only return valid pairs if the split worked correctly
+    if (parts.length === 2) {
+      return [parts[0].trim(), parts[1].trim()];
+    }
+    
+    // Fallback or error handling if a key doesn't match expected format
+    console.warn(`Could not parse edge key: ${key}`);
+    return null;
+  }).filter(item => item !== null); // Remove any nulls from failed parses
+};
+
 // ── Load the DAG (parsed from dag-data.json) ───────────────────────────────L
 
 async function loadData() {
@@ -60,7 +80,7 @@ async function loadData() {
     const data = await response.json();
 
     // Assign data to your global constants
-    EDGE_RATIONALE = data.edgeRationale;
+    EDGE_RATIONALE = data.edgeInfo;
     DOMAINS = data.domains;
     FULL_NAMES = createNodeNameMap(data.nodeInfo);
     NODE_INFO = data.nodeInfo;
@@ -74,7 +94,7 @@ async function loadData() {
     // Convert the array back to a Set if your logic depends on it being a Set
     ADJ = new Set(data.adj); 
     
-    rawEdges = data.rawEdges;
+    rawEdges = get_edge_list(EDGE_RATIONALE);
 
     GH_OWNER = data.githubParams.Owner;   
     GH_REPO  = data.githubParams.Repo;             
@@ -474,7 +494,7 @@ function initVisualization() {
 
   function showEdgeTip(e, d) {
     const s = sid(d.source), t = sid(d.target);
-    const key = `${s}-${t}`;
+    const key = `${s}->${t}`;
     const rationale = EDGE_RATIONALE[key];
     const blurb = rationale ? rationale.split(/\.\s+/)[0] + '.' : 'No rationale recorded.';
     tip.innerHTML = `
@@ -530,7 +550,7 @@ function initVisualization() {
   // ── Edge selection ────────────────────────────────────────────────────────────
   function selectEdge(d) {
     const s = sid(d.source), t = sid(d.target);
-    const key = `${s}-${t}`;
+    const key = `${s}->${t}`;
     if (activeEdge === key) { clearSel(); return; }
     activeEdge = key; activeNode = null;
 

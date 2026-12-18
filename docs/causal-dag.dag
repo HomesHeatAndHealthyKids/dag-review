@@ -1,49 +1,36 @@
 dag {
- "Underheated home" [exposure] 
- "Healthcare for ARI" [outcome] 
+ "Children_U5" [exposure] 
+ "Mould" [outcome] 
+ "SES" [adjusted] 
  "Ethnicity" [adjusted] 
- "Socioeconomic Status" [adjusted] 
- "Climatic Region" [adjusted] 
- "Urban/Rural" [adjusted] 
- "Household composition" [adjusted] 
- "Housing age and tenure" [adjusted] 
- "Damp & Mould" [default] 
- "Energy effficiency of home" [default] 
- "Indoor Air Quality" [default] 
- "Indoor temp" [default] 
- "Outdoor AP" [default] 
- "Household transmission" [default] 
- "Child immune function" [default] 
-  "Child immune function" -> "Healthcare for ARI"
-  "Climatic Region" -> "Damp & Mould"
-  "Climatic Region" -> "Healthcare for ARI"
-  "Climatic Region" -> "Underheated home"
-  "Damp & Mould" -> "Child immune function"
-  "Damp & Mould" -> "Healthcare for ARI"
-  "Energy effficiency of home" -> "Indoor Air Quality"
-  "Energy effficiency of home" -> "Underheated home"
-  "Household composition" -> "Damp & Mould"
-  "Household composition" -> "Household transmission"
-  "Household composition" -> "Underheated home"
-  "Household transmission" -> "Healthcare for ARI"
-  "Housing age and tenure" -> "Energy effficiency of home"
-  "Indoor Air Quality" -> "Healthcare for ARI"
-  "Indoor temp" -> "Child immune function"
-  "Indoor temp" -> "Damp & Mould"
-  "Outdoor AP" -> "Healthcare for ARI"
-  "Underheated home" -> "Healthcare for ARI"
-  "Underheated home" -> "Indoor Air Quality"
-  "Underheated home" -> "Indoor temp"
-  "Urban/Rural" -> "Energy effficiency of home"
-  "Urban/Rural" -> "Healthcare for ARI"
-  "Urban/Rural" -> "Outdoor AP"
-  "Ethnicity" -> "Energy effficiency of home"
-  "Ethnicity" -> "Healthcare for ARI"
-  "Ethnicity" -> "Indoor Air Quality"
-  "Ethnicity" -> "Underheated home"
-  "Ethnicity" -> "Urban/Rural"
-  "Ethnicity" -> "Socioeconomic Status"
-  "Socioeconomic Status" -> "Healthcare for ARI"
-  "Socioeconomic Status" -> "Housing age and tenure"
-  "Socioeconomic Status" -> "Underheated home"
+ "Region" [adjusted] 
+ "House_Age" [adjusted] 
+ "Insulation" [adjusted] 
+ "Energy_Efficiency" [adjusted] 
+ "Underheating" [default] 
+ "Ventilation_Behavior" [default] 
+ "Indoor_Humidity" [default] 
+ "Damp" [default] 
+  "Children_U5" -> "Indoor_Humidity"
+  "Children_U5" -> "Underheating"
+  "Children_U5" -> "Ventilation_Behavior"
+  "Damp" -> "Mould"
+  "Energy_Efficiency" -> "Underheating"
+  "Ethnicity" -> "Children_U5"
+  "Ethnicity" -> "Region"
+  "House_Age" -> "Damp"
+  "House_Age" -> "Energy_Efficiency"
+  "House_Age" -> "Insulation"
+  "Indoor_Humidity" -> "Mould"
+  "Insulation" -> "Damp"
+  "Insulation" -> "Energy_Efficiency"
+  "Region" -> "House_Age"
+  "SES" -> "Children_U5"
+  "SES" -> "Energy_Efficiency"
+  "SES" -> "Insulation"
+  "SES" -> "Underheating"
+  "Underheating" -> "Damp"
+  "Underheating" -> "Mould"
+  "Ventilation_Behavior" -> "Damp"
+  "Ventilation_Behavior" -> "Indoor_Humidity"
 }

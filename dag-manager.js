@@ -1014,68 +1014,81 @@ function initVisualization() {
 
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. CONFIGURATION: List your CSS files in the order you want them to cycle
+  // 1. CONFIGURATION
+  const STORAGE_KEY = 'dag_user_theme'; // Unique key for local storage
+  const defaultThemeIndex = 0; // Fallback if nothing is saved
+
   const themeFiles = [
-    { name: 'Navy', path: 'styles/dag-layout.css' },    // Your original file
-    { name: 'Black', path: 'styles/dag-black.css' },  // The black version
-    { name: 'Coral', path: 'styles/dag-pink.css' },   // The coral pink version
-    { name: 'White', path: 'styles/dag-white.css' }   // The coral pink version
+    { name: 'Navy', path: 'styles/dag-layout.css' },
+    { name: 'Black', path: 'styles/dag-black.css' },
+    { name: 'Coral', path: 'styles/dag-pink.css' },
+    { name: 'White', path: 'styles/dag-white.css' }
   ];
 
-  // 2. Locate the existing link tag
-  // We assume you have only one main stylesheet link, or we can target by ID if you add one.
-  // Best practice: Add id="main-stylesheet" to your <link> tag in HTML.
+  // 2. Locate the stylesheet link
   let styleLink = document.getElementById('main-stylesheet');
-  
-  // Fallback: If no ID, try to find the first stylesheet link that isn't a print sheet
   if (!styleLink) {
     const links = document.querySelectorAll('link[rel="stylesheet"]');
     styleLink = links.length > 0 ? links[0] : null;
   }
 
   if (!styleLink) {
-    console.error('Theme Cycler: Could not find a stylesheet link to modify.');
+    console.error('Theme Cycler: Could not find a stylesheet link.');
     return;
   }
 
-  // 3. Determine current index
-  // We check the current href against our list to find where we are
-  let currentIndex = themeFiles.findIndex(t => styleLink.getAttribute('href') === t.path);
+  // 3. Determine the starting theme
+  let currentIndex = defaultThemeIndex;
   
-  // If the current file isn't in our list (or it's the first load), default to 0
-  if (currentIndex === -1) {
-    currentIndex = 0;
-    // Optional: Force set to the first theme on load if desired
-    // styleLink.setAttribute('href', themeFiles[0].path); 
+  // Check if we have a saved theme in Local Storage
+  const savedThemePath = localStorage.getItem(STORAGE_KEY);
+  
+  if (savedThemePath) {
+    // Find the index of the saved path in our array
+    const savedIndex = themeFiles.findIndex(t => t.path === savedThemePath);
+    if (savedIndex !== -1) {
+      currentIndex = savedIndex;
+    } else {
+      // If the saved file doesn't exist anymore (e.g., renamed), revert to default
+      console.warn('Saved theme not found in current list. Reverting to default.');
+    }
   }
 
-  // 4. The Cycle Function
-  const cycleTheme = () => {
-    // Calculate next index (loop back to 0 if at end)
-    currentIndex = (currentIndex + 1) % themeFiles.length;
+  // Apply the initial theme immediately
+  const applyTheme = (index) => {
+    const theme = themeFiles[index];
+    styleLink.setAttribute('href', theme.path);
     
-    const nextTheme = themeFiles[currentIndex];
-    
-    // Apply the new CSS
-    styleLink.setAttribute('href', nextTheme.path);
-    
-    // Optional: Update button text to show next theme name
+    // Update button UI
     const btn = document.getElementById('theme-cycler');
     if (btn) {
-      btn.textContent = `🎨 ${nextTheme.name}`;
-      btn.title = `Next: ${themeFiles[(currentIndex + 1) % themeFiles.length].name}`;
+      btn.textContent = `🎨 ${theme.name}`;
+      const nextIndex = (index + 1) % themeFiles.length;
+      btn.title = `Current: ${theme.name}. Click to switch to ${themeFiles[nextIndex].name}`;
     }
+  };
 
-    console.log(`Theme switched to: ${nextTheme.name}`);
+  // Initialize the UI with the correct theme
+  applyTheme(currentIndex);
+
+  // 4. The Cycle Function with Saving
+  const cycleTheme = () => {
+    // Calculate next index
+    currentIndex = (currentIndex + 1) % themeFiles.length;
+    
+    // Apply visually
+    applyTheme(currentIndex);
+    
+    // SAVE to Local Storage
+    const currentPath = themeFiles[currentIndex].path;
+    localStorage.setItem(STORAGE_KEY, currentPath);
+    
+    console.log(`Theme switched to: ${themeFiles[currentIndex].name} (Saved)`);
   };
 
   // 5. Attach Event Listener
   const cyclerBtn = document.getElementById('theme-cycler');
   if (cyclerBtn) {
     cyclerBtn.addEventListener('click', cycleTheme);
-    
-    // Initialize button label
-    const currentThemeName = themeFiles[currentIndex]?.name || 'Custom';
-    cyclerBtn.textContent = `🎨 ${currentThemeName}`;
   }
 });

@@ -40,62 +40,112 @@
     "Mediator": { "color": "#4FA06A", "nodes": ["DAM", "EEH", "IAQ", "ITE", "OAP", "HTR", "CIF"] },
     "Latent": { "color": "#9AA3AD", "nodes": [] }
   },
-  "fullNames": {
-    "UHH": "Underheated home",
-    "HCA": "Healthcare for ARI",
-    "ETH": "Ethnicity",
-    "SES": "Socioeconomic Status",
-    "CLR": "Climatic Region",
-    "URB": "Urban/Rural",
-    "HCO": "Household composition",
-    "HAT": "Housing age and tenure",
-    "DAM": "Damp & Mould",
-    "EEH": "Energy effficiency of home",
-    "IAQ": "Indoor Air Quality",
-    "ITE": "Indoor temp",
-    "OAP": "Outdoor AP",
-    "HTR": "Household transmission",
-    "CIF": "Child immune function"
-  },
   "nodeInfo": {
-    "UHH": { "desc": "Exposure: Home is underheated.", "role": "Exposure" },
-    "HCA": { "desc": "Rates of Respiratory Infections for Under 5's.", "role": "Outcome" },
-    "ETH": { "desc": "Baseline demographic characteristic.", "role": "Confounder" },
-    "SES": { "desc": "Socioeconomic Status.", "role": "Confounder" },
-    "CLR": { "desc": "Geographic climatic zone.", "role": "Confounder" },
-    "URB": { "desc": "Geographic classification.", "role": "Confounder" },
-    "HCO": { "desc": "Structure of the household.", "role": "Confounder" },
-    "HAT": { "desc": "Age of property and ownership status.", "role": "Confounder" },
-    "DAM": { "desc": "Presence of dampness and mould.", "role": "Mediator" },
-    "EEH": { "desc": "Rating of home energy efficiency.", "role": "Mediator" },
-    "IAQ": { "desc": "Quality of air inside the home.", "role": "Mediator" },
-    "ITE": { "desc": "Temperature inside the home.", "role": "Mediator" },
-    "OAP": { "desc": "Outdoor Air Pollution levels.", "role": "Mediator" },
-    "HTR": { "desc": "Transmission of illness within the home.", "role": "Mediator" },
-    "CIF": { "desc": "Status of the child immune system.", "role": "Mediator" }
-  },
-  "layers": [
-    ["ETH", "SES", "CLR", "URB", "HCO", "HAT"],
-    ["EEH", "UHH", "DAM", "OAP", "ITE", "HTR"],
-    ["IAQ", "CIF"],
-    ["HCA"]
-  ],
-  "display": {
-    "CIF": "Child\nImmune\nFunc.",
-    "HCA": "Healthcare\nfor ARI",
-    "CLR": "Climatic\nRegion",
-    "DAM": "Damp &\nMould",
-    "EEH": "Energy\nEfficiency\nof Home",
-    "HCO": "Household\nComp.",
-    "HTR": "Household\nTrans.",
-    "HAT": "Housing\nAge/\nTenure",
-    "IAQ": "Indoor\nAir\nQuality",
-    "ITE": "Indoor\nTemp",
-    "OAP": "Outdoor\nAP",
-    "UHH": "Under-\nheated\nHome",
-    "URB": "Urban/\nRural",
-    "ETH": "Ethnicity",
-    "SES": "Socioeconomic\nStatus"
+    "ETH": {
+      "name": "Ethnicity",
+      "display_name": "Ethnicity",
+      "desc": "Baseline demographic characteristic.",
+      "role": "Confounder",
+      "layer": 0
+    },
+    "SES": {
+      "name": "Socioeconomic Status",
+      "display_name": "Socioeconomic\nStatus",
+      "desc": "Socioeconomic Status.",
+      "role": "Confounder",
+      "layer": 0
+    },
+    "CLR": {
+      "name": "Climatic Region",
+      "display_name": "Climatic\nRegion",
+      "desc": "Geographic climatic zone.",
+      "role": "Confounder",
+      "layer": 0
+    },
+    "URB": {
+      "name": "Urban/Rural",
+      "display_name": "Urban/\nRural",
+      "desc": "Geographic classification.",
+      "role": "Confounder",
+      "layer": 0
+    },
+    "HCO": {
+      "name": "Household composition",
+      "display_name": "Household\nComp.",
+      "desc": "Structure of the household.",
+      "role": "Confounder",
+      "layer": 0
+    },
+    "HAT": {
+      "name": "Housing age and tenure",
+      "display_name": "Housing\nAge/\nTenure",
+      "desc": "Age of property and ownership status.",
+      "role": "Confounder",
+      "layer": 0
+    },
+    "EEH": {
+      "name": "Energy effficiency of home",
+      "display_name": "Energy\nEfficiency\nof Home",
+      "desc": "Rating of home energy efficiency.",
+      "role": "Mediator",
+      "layer": 1
+    },
+    "UHH": {
+      "name": "Underheated home",
+      "display_name": "Under-\nheated\nHome",
+      "desc": "Exposure: Home is underheated.",
+      "role": "Exposure",
+      "layer": 1
+    },
+    "DAM": {
+      "name": "Damp & Mould",
+      "display_name": "Damp &\nMould",
+      "desc": "Presence of dampness and mould.",
+      "role": "Mediator",
+      "layer": 1
+    },
+    "OAP": {
+      "name": "Outdoor AP",
+      "display_name": "Outdoor\nAP",
+      "desc": "Outdoor Air Pollution levels.",
+      "role": "Mediator",
+      "layer": 1
+    },
+    "ITE": {
+      "name": "Indoor temp",
+      "display_name": "Indoor\nTemp",
+      "desc": "Temperature inside the home.",
+      "role": "Mediator",
+      "layer": 1
+    },
+    "HTR": {
+      "name": "Household transmission",
+      "display_name": "Household\nTrans.",
+      "desc": "Transmission of illness within the home.",
+      "role": "Mediator",
+      "layer": 1
+    },
+    "IAQ": {
+      "name": "Indoor Air Quality",
+      "display_name": "Indoor\nAir\nQuality",
+      "desc": "Quality of air inside the home.",
+      "role": "Mediator",
+      "layer": 2
+    },
+    "CIF": {
+      "name": "Child immune function",
+      "display_name": "Child\nImmune\nFunc.",
+      "desc": "Status of the child immune system.",
+      "role": "Mediator",
+      "layer": 2
+    },
+    "HCA": {
+      "name": "Healthcare for ARI",
+      "display_name": "Healthcare\nfor ARI",
+      "desc": "Rates of Respiratory Infections for Under 5's.",
+      "role": "Outcome",
+      "layer": 3
+    }
   },
   "adj": ["ETH", "SES", "CLR", "URB", "HCO", "HAT"],
   "rawEdges": [

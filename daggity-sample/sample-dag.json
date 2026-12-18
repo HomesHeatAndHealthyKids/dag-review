@@ -70,124 +70,112 @@
       ]
     }
   },
-  "fullNames": {
-    "UND": "Underheated home",
-    "HFA": "Healthcare for ARI",
-    "ETH": "Ethnicity",
-    "SOC": "Socioeconomic Status",
-    "CLI": "Climatic Region",
-    "URB": "Urban/Rural",
-    "HOU": "Household composition",
-    "HAA": "Housing age and tenure",
-    "DAM": "Damp & Mould",
-    "EEO": "Energy effficiency of home",
-    "IAQ": "Indoor Air Quality",
-    "IND": "Indoor temp",
-    "OUT": "Outdoor AP",
-    "HO1": "Household transmission",
-    "CIF": "Child immune function"
-  },
   "nodeInfo": {
     "UND": {
+      "name": "Underheated home",
+      "display_name": "Underheated home",
       "desc": "Exposure: Underheated home.",
-      "role": "Exposure"
+      "role": "Exposure",
+      "layer": 0
     },
     "HFA": {
+      "name": "Healthcare for ARI",
+      "display_name": "Healthcare for \nARI",
       "desc": "Outcome: Healthcare for ARI.",
-      "role": "Outcome"
+      "role": "Outcome",
+      "layer": 3
     },
     "ETH": {
+      "name": "Ethnicity",
+      "display_name": "Ethnicity",
       "desc": "Confounder: Ethnicity.",
-      "role": "Confounder"
+      "role": "Confounder",
+      "layer": 1
     },
     "SOC": {
+      "name": "Socioeconomic Status",
+      "display_name": "Socioeconomic Status",
       "desc": "Confounder: Socioeconomic Status.",
-      "role": "Confounder"
+      "role": "Confounder",
+      "layer": 1
     },
     "CLI": {
+      "name": "Climatic Region",
+      "display_name": "Climatic Region",
       "desc": "Confounder: Climatic Region.",
-      "role": "Confounder"
+      "role": "Confounder",
+      "layer": 1
     },
     "URB": {
+      "name": "Urban/Rural",
+      "display_name": "Urban/Rural",
       "desc": "Confounder: Urban/Rural.",
-      "role": "Confounder"
+      "role": "Confounder",
+      "layer": 1
     },
     "HOU": {
+      "name": "Household composition",
+      "display_name": "Household composition",
       "desc": "Confounder: Household composition.",
-      "role": "Confounder"
+      "role": "Confounder",
+      "layer": 1
     },
     "HAA": {
+      "name": "Housing age and tenure",
+      "display_name": "Housing age \nand tenure",
       "desc": "Confounder: Housing age and tenure.",
-      "role": "Confounder"
+      "role": "Confounder",
+      "layer": 1
     },
     "DAM": {
+      "name": "Damp & Mould",
+      "display_name": "Damp & \nMould",
       "desc": "Mediator: Damp & Mould.",
-      "role": "Mediator"
+      "role": "Mediator",
+      "layer": 2
     },
     "EEO": {
+      "name": "Energy effficiency of home",
+      "display_name": "Energy effficiency \nof home",
       "desc": "Mediator: Energy effficiency of home.",
-      "role": "Mediator"
+      "role": "Mediator",
+      "layer": 2
     },
     "IAQ": {
+      "name": "Indoor Air Quality",
+      "display_name": "Indoor Air \nQuality",
       "desc": "Mediator: Indoor Air Quality.",
-      "role": "Mediator"
+      "role": "Mediator",
+      "layer": 2
     },
     "IND": {
+      "name": "Indoor temp",
+      "display_name": "Indoor temp",
       "desc": "Mediator: Indoor temp.",
-      "role": "Mediator"
+      "role": "Mediator",
+      "layer": 2
     },
     "OUT": {
+      "name": "Outdoor AP",
+      "display_name": "Outdoor AP",
       "desc": "Mediator: Outdoor AP.",
-      "role": "Mediator"
+      "role": "Mediator",
+      "layer": 2
     },
     "HO1": {
+      "name": "Household transmission",
+      "display_name": "Household transmission",
       "desc": "Mediator: Household transmission.",
-      "role": "Mediator"
+      "role": "Mediator",
+      "layer": 2
     },
     "CIF": {
+      "name": "Child immune function",
+      "display_name": "Child immune \nfunction",
       "desc": "Mediator: Child immune function.",
-      "role": "Mediator"
+      "role": "Mediator",
+      "layer": 2
     }
-  },
-  "layers": [
-    [
-      "CLI",
-      "ETH",
-      "HAA",
-      "HOU",
-      "SOC",
-      "URB"
-    ],
-    [
-      "CIF",
-      "DAM",
-      "EEO",
-      "HO1",
-      "IAQ",
-      "IND",
-      "OUT",
-      "UND"
-    ],
-    [
-      "HFA"
-    ]
-  ],
-  "display": {
-    "UND": "Underheated home",
-    "HFA": "Healthcare for \nARI",
-    "ETH": "Ethnicity",
-    "SOC": "Socioeconomic Status",
-    "CLI": "Climatic Region",
-    "URB": "Urban/Rural",
-    "HOU": "Household composition",
-    "HAA": "Housing age \nand tenure",
-    "DAM": "Damp & \nMould",
-    "EEO": "Energy effficiency \nof home",
-    "IAQ": "Indoor Air \nQuality",
-    "IND": "Indoor temp",
-    "OUT": "Outdoor AP",
-    "HO1": "Household transmission",
-    "CIF": "Child immune \nfunction"
   },
   "adj": [
     "CLI",
@@ -330,8 +318,11 @@
   "excludedEdges": {},
   "plausibleBidirectionalEdges": {},
   "githubParams": {
-    "Owner": "HomesHeatAndHealthyKids",
-    "Repo": "dag-review",
+    "Owner": "<REPO_OWNER>",
+    "Repo": "<REPO_NAME>",
     "Label": "dag-review"
+  },
+  "chartParams": {
+    "Title": "Causal DAG"
   }
 }

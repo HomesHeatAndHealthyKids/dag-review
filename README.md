@@ -55,8 +55,12 @@ All issues are reviewed by the project team before the in-person workshop. The w
 
 1. Replace the placeholders in `dag-data.json`:
    ```js
-   const GH_OWNER = 'YOUR_GITHUB_USERNAME';
-   const GH_REPO  = 'dag-review';
+    githubParams:
+    {
+    "Owner" : "YOUR_GITHUB_USERNAME",
+    "Repo"  : "dag-review",            
+    "Label" : "dag-review"             
+   }
    ```
 2. Push to a public repository on GitHub.
 3. In the repository settings, enable **Pages** with source `main` branch, root folder.

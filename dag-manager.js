@@ -1013,3 +1013,69 @@ function initVisualization() {
 }
 
 
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. CONFIGURATION: List your CSS files in the order you want them to cycle
+  const themeFiles = [
+    { name: 'Navy', path: 'styles/dag-layout.css' },    // Your original file
+    { name: 'Black', path: 'styles/dag-black.css' },  // The black version
+    { name: 'Coral', path: 'styles/dag-pink.css' },   // The coral pink version
+    { name: 'White', path: 'styles/dag-white.css' }   // The coral pink version
+  ];
+
+  // 2. Locate the existing link tag
+  // We assume you have only one main stylesheet link, or we can target by ID if you add one.
+  // Best practice: Add id="main-stylesheet" to your <link> tag in HTML.
+  let styleLink = document.getElementById('main-stylesheet');
+  
+  // Fallback: If no ID, try to find the first stylesheet link that isn't a print sheet
+  if (!styleLink) {
+    const links = document.querySelectorAll('link[rel="stylesheet"]');
+    styleLink = links.length > 0 ? links[0] : null;
+  }
+
+  if (!styleLink) {
+    console.error('Theme Cycler: Could not find a stylesheet link to modify.');
+    return;
+  }
+
+  // 3. Determine current index
+  // We check the current href against our list to find where we are
+  let currentIndex = themeFiles.findIndex(t => styleLink.getAttribute('href') === t.path);
+  
+  // If the current file isn't in our list (or it's the first load), default to 0
+  if (currentIndex === -1) {
+    currentIndex = 0;
+    // Optional: Force set to the first theme on load if desired
+    // styleLink.setAttribute('href', themeFiles[0].path); 
+  }
+
+  // 4. The Cycle Function
+  const cycleTheme = () => {
+    // Calculate next index (loop back to 0 if at end)
+    currentIndex = (currentIndex + 1) % themeFiles.length;
+    
+    const nextTheme = themeFiles[currentIndex];
+    
+    // Apply the new CSS
+    styleLink.setAttribute('href', nextTheme.path);
+    
+    // Optional: Update button text to show next theme name
+    const btn = document.getElementById('theme-cycler');
+    if (btn) {
+      btn.textContent = `🎨 ${nextTheme.name}`;
+      btn.title = `Next: ${themeFiles[(currentIndex + 1) % themeFiles.length].name}`;
+    }
+
+    console.log(`Theme switched to: ${nextTheme.name}`);
+  };
+
+  // 5. Attach Event Listener
+  const cyclerBtn = document.getElementById('theme-cycler');
+  if (cyclerBtn) {
+    cyclerBtn.addEventListener('click', cycleTheme);
+    
+    // Initialize button label
+    const currentThemeName = themeFiles[currentIndex]?.name || 'Custom';
+    cyclerBtn.textContent = `🎨 ${currentThemeName}`;
+  }
+});

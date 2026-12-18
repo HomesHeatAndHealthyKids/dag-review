@@ -90,34 +90,23 @@ def validate_layer_structure(node_info):
         'found_layers': unique_layers
     }
 
-def get_edge_list(edge_info):
+def split_edge_key(key: str):
     """
-    Converts a dictionary of edge rationales into a list of [source, target] pairs.
-    
-    Args:
-        edge_info (dict): Dictionary where keys are strings like "A->B" or "A-B".
-        
-    Returns:
-        list: A list of lists, e.g., [["A", "B"], ["C", "D"]]
+    Split a key for the edge of the form ABC -> DEF into ABC and DEF 
     """
-    edges = []
-    
-    for key in edge_info.keys():
-        # Normalize the separator: 
-        # 1. Replace '->' with a pipe '|'
-        # 2. Replace any remaining single '-' with '|' (to catch typos like "UHH-HCA")
-        normalized_key = key.replace('->', '|').replace('-', '|')
+    normalized_key = key.replace('->', '|')
         
-        parts = normalized_key.split('|')
-        
-        if len(parts) == 2:
-            # Strip whitespace just in case and append
-            edges.append([parts[0].strip(), parts[1].strip()])
-        else:
-            print(f"Warning: Could not parse edge key '{key}'")
-            
-    return edges
+    parts = normalized_key.split('|')
 
+    source = None
+    target = None
+    if len(parts) == 2:
+        # Strip whitespace just in case and append
+        source = parts[0].strip()
+        target = parts[1].strip()
+
+    return source, target
+            
 print(f"🔍 Validating {JSON_FILE_PATH}...")
 
 data = None
@@ -242,10 +231,9 @@ else:
 if isinstance(data.get('edgeInfo'), dict):
     in_degree = {node: 0 for node in valid_nodes}
         
-    for edge in data['edgeInfo']:
-        WRITE FUNCTION TO PARSE
-        if isinstance(edge, list) and len(edge) == 2:
-            _, target = edge
+    for key, rationale in data['edgeInfo'].items():
+        source, target = split_edge_key(key)
+        if target is not None:
             if target in valid_nodes:
                 in_degree[target] += 1
     mediators = [

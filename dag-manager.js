@@ -1,4 +1,5 @@
-// ── Edge rationale (parsed from edge_table.tex) ───────────────────────────────
+// ── Edge rationale (parsed from dag-data.json) ───────────────────────────────
+
 let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, EXPOSURE_NODE, OUTCOME_NODE, EXCLUDED_EDGES, PLAUSIBLE_BIDIRECTIONAL_EDGES, rawEdges, GH_OWNER, GH_REPO, GH_LABEL, CHART_PARAMS;
 
 function createNodeNameMap(data) {
@@ -44,6 +45,8 @@ function createLayersList(nodeInfo) {
 
   return layersList;
 };
+
+// ── Load the DAG (parsed from dag-data.json) ───────────────────────────────L
 
 async function loadData() {
   try {
@@ -121,7 +124,7 @@ function initVisualization() {
   // ═════════════════════════════════════════════════════════════════════════════
   // ── Expert-feedback layer (GitHub Issues integration) ────────────────────────
   // ═════════════════════════════════════════════════════════════════════════════
-  // To deploy: set GH_OWNER and GH_REPO to your GitHub username and repository.
+  // To deploy: set Owner and Repo to your GitHub username and repository in the JSON file.
   // The repo must be public, and issues must be enabled. Suggested labels (create
   // them once in the repo's Issues → Labels tab): edge, node, general,
   // add-edge, remove-edge, reverse-edge.

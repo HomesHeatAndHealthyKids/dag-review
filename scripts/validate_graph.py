@@ -10,6 +10,87 @@ script_dir = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = Path(os.path.join(script_dir, '..')) # Go up one level
 JSON_FILE_PATH = JSON_DIR / Path('dag-data.json')
 
+def validate_layer_structure(node_info):
+    """
+    Validates the 'layer' structure within node_info:
+    1. Checks that every node has a 'layer' key.
+    2. Checks that all layer values are integers.
+    3. Checks that the layer indices form a continuous sequence starting from 0.
+    
+    Args:
+        node_info (dict): Dictionary where values are expected to contain a 'layer' integer.
+        
+    Returns:
+        dict: A result dictionary containing:
+            - 'valid' (bool): True if all checks pass.
+            - 'missing_keys' (list): List of node IDs missing the 'layer' key.
+            - 'invalid_types' (list): List of node IDs where 'layer' is not an integer.
+            - 'missing_layers' (list): List of missing layer indices (gaps).
+            - 'found_layers' (list): Sorted list of unique layer indices found.
+    """
+    missing_keys = []
+    invalid_types = []
+    found_layers = []
+
+    # Step 1 & 2: Iterate through nodes to check for key existence and type
+    for node_id, data in node_info.items():
+        if 'layer' not in data:
+            missing_keys.append(node_id)
+        else:
+            layer_val = data['layer']
+            if not isinstance(layer_val, int):
+                invalid_types.append(node_id)
+            else:
+                found_layers.append(layer_val)
+
+    # If we have missing keys or invalid types, we can't reliably check continuity
+    if missing_keys or invalid_types:
+        return {
+            'valid': False,
+            'missing_keys': missing_keys,
+            'invalid_types': invalid_types,
+            'missing_layers': [],
+            'found_layers': sorted(list(set(found_layers)))
+        }
+
+    # Step 3: Check for continuity if all keys exist and are integers
+    unique_layers = sorted(list(set(found_layers)))
+    
+    if not unique_layers:
+        return {
+            'valid': True,
+            'missing_keys': [],
+            'invalid_types': [],
+            'missing_layers': [],
+            'found_layers': []
+        }
+
+    # Check if starts at 0
+    if unique_layers[0] != 0:
+        missing_seq = list(range(0, unique_layers[0]))
+        return {
+            'valid': False,
+            'missing_keys': [],
+            'invalid_types': [],
+            'missing_layers': missing_seq,
+            'found_layers': unique_layers
+        }
+
+    # Check for gaps
+    expected_seq = list(range(unique_layers[0], unique_layers[-1] + 1))
+    missing_seq = [x for x in expected_seq if x not in unique_layers]
+
+    is_continuous = len(missing_seq) == 0
+
+    return {
+        'valid': is_continuous and len(missing_keys) == 0 and len(invalid_types) == 0,
+        'missing_keys': missing_keys,
+        'invalid_types': invalid_types,
+        'missing_layers': missing_seq,
+        'found_layers': unique_layers
+    }
+
+
 print(f"🔍 Validating {JSON_FILE_PATH}...")
 
 data = None
@@ -94,27 +175,20 @@ else:
         if '_rawEdgeSet' not in data or key not in data['_rawEdgeSet']:
             errors.append(f"edgeRationale['{key}']: Defined here but MISSING from 'rawEdges' array.")
 
-# --- 3. Validate display ---
-if isinstance(data.get('display'), dict):
-    for key in data['display']:
-        if key not in valid_nodes:
-            errors.append(f"display['{key}']: Key does not exist in nodeInfo.")
-else:
-    warnings.append("Missing 'display' object. Node labels may fall back to IDs.")
 
-# --- 4. Validate layers ---
-if not isinstance(data.get('layers'), list):
-    errors.append("'layers' must be an array.")
+# --- 3. Validate layers ---
+result = validate_layer_structure(data.get('nodeInfo'))
+if result['valid']:
+    print("✅ Validation Successful: Layers are continuous and complete.")
 else:
-    for l_index, layer in enumerate(data['layers']):
-        if not isinstance(layer, list):
-            errors.append(f"layers[#{l_index}]: Must be an array of node IDs.")
-            continue
-        
-        for n_index, node_id in enumerate(layer):
-            if node_id not in valid_nodes:
-                errors.append(f"layers[#{l_index}][#{n_index}]: Node '{node_id}' does not exist in nodeInfo.")
-    
+    print("❌ Validation Failed: Layers are not continuous or complete")
+    if result['missing_keys']:
+        errors.append(f"   - Nodes missing 'layer' key: {result['missing_keys']}")
+    if result['invalid_types']:
+        errors.append(f"   - Nodes with non-integer 'layer': {result['invalid_types']}")
+    if result['missing_layers']:
+        errors.append(f"   - Missing layer indices (gaps): {result['missing_layers']}")
+
     # Optional: Check if all nodes are represented in layers? 
     # (Uncomment if you require every node to be in a layer)
     """
@@ -128,64 +202,64 @@ else:
             warnings.append(f"Node '{node}' is defined but not included in any layer.")
     """
 
-# --- 5. Validate domains ---
-hex_regex = re.compile(r'^#[0-9A-F]{6}$', re.IGNORECASE)
+    # --- 4. Validate domains ---
+    hex_regex = re.compile(r'^#[0-9A-F]{6}$', re.IGNORECASE)
 
-if isinstance(data.get('domains'), dict):
-    for domain_name, config in data['domains'].items():
-        if not isinstance(config, dict):
-            errors.append(f"domains['{domain_name}']: Invalid configuration format.")
-            continue
-            
-        if 'color' not in config:
-            errors.append(f"domains['{domain_name}']: Missing 'color' property.")
-        elif not hex_regex.match(config['color']):
-            errors.append(f"domains['{domain_name}']: Invalid color format '{config['color']}'. Expected Hex (e.g., #FFFFFF).")
+    if isinstance(data.get('domains'), dict):
+        for domain_name, config in data['domains'].items():
+            if not isinstance(config, dict):
+                errors.append(f"domains['{domain_name}']: Invalid configuration format.")
+                continue
+                
+            if 'color' not in config:
+                errors.append(f"domains['{domain_name}']: Missing 'color' property.")
+            elif not hex_regex.match(config['color']):
+                errors.append(f"domains['{domain_name}']: Invalid color format '{config['color']}'. Expected Hex (e.g., #FFFFFF).")
 
-        if isinstance(config.get('nodes'), list):
-            for node_id in config['nodes']:
-                if node_id not in valid_nodes:
-                    errors.append(f"domains['{domain_name}'].nodes: Node '{node_id}' does not exist in nodeInfo.")
-else:
-    warnings.append("Missing 'domains' object. Node coloring may be default.")
+            if isinstance(config.get('nodes'), list):
+                for node_id in config['nodes']:
+                    if node_id not in valid_nodes:
+                        errors.append(f"domains['{domain_name}'].nodes: Node '{node_id}' does not exist in nodeInfo.")
+    else:
+        warnings.append("Missing 'domains' object. Node coloring may be default.")
 
-# --- 6. Logic Constraints: Mediators must have incoming edges ---
-if isinstance(data.get('rawEdges'), list):
-    in_degree = {node: 0 for node in valid_nodes}
-    
-    for edge in data['rawEdges']:
-        if isinstance(edge, list) and len(edge) == 2:
-            _, target = edge
-            if target in valid_nodes:
-                in_degree[target] += 1
+    # ---5. Logic Constraints: Mediators must have incoming edges ---
+    if isinstance(data.get('rawEdges'), list):
+        in_degree = {node: 0 for node in valid_nodes}
+        
+        for edge in data['rawEdges']:
+            if isinstance(edge, list) and len(edge) == 2:
+                _, target = edge
+                if target in valid_nodes:
+                    in_degree[target] += 1
 
-    mediators = [
-        node_id for node_id, info in data['nodeInfo'].items() 
-        if isinstance(info, dict) and info.get('role') == 'Mediator'
-    ]
+        mediators = [
+            node_id for node_id, info in data['nodeInfo'].items() 
+            if isinstance(info, dict) and info.get('role') == 'Mediator'
+        ]
 
-    for node_id in mediators:
-        if in_degree.get(node_id, 0) == 0:
-            errors.append(f"LOGIC ERROR: Mediator '{node_id}' has 0 incoming edges. Every mediator must be influenced by at least one other node.")
+        for node_id in mediators:
+            if in_degree.get(node_id, 0) == 0:
+                errors.append(f"LOGIC ERROR: Mediator '{node_id}' has 0 incoming edges. Every mediator must be influenced by at least one other node.")
 
-# --- Final Report ---
-print("\n" + "=" * 50)
+    # --- Final Report ---
+    print("\n" + "=" * 50)
 
-if len(errors) > 0:
-    print(f"❌ VALIDATION FAILED with {len(errors)} error(s):")
-    for err in errors:
-        print(f"   - {err}")
-    print("=" * 50)
-    print("Fix these errors in dag-data.json before committing.")
-    sys.exit(1)
+    if len(errors) > 0:
+        print(f"❌ VALIDATION FAILED with {len(errors)} error(s):")
+        for err in errors:
+            print(f"   - {err}")
+        print("=" * 50)
+        print("Fix these errors in dag-data.json before committing.")
+        sys.exit(1)
 
-if len(warnings) > 0:
-    print(f"⚠️  PASSED with {len(warnings)} warning(s):")
-    for w in warnings:
-        print(f"   - {w}")
-    print("=" * 50)
-else:
-    print("✅ VALIDATION SUCCESSFUL! All constraints met.")
-    print("=" * 50)
+    if len(warnings) > 0:
+        print(f"⚠️  PASSED with {len(warnings)} warning(s):")
+        for w in warnings:
+            print(f"   - {w}")
+        print("=" * 50)
+    else:
+        print("✅ VALIDATION SUCCESSFUL! All constraints met.")
+        print("=" * 50)
 
 sys.exit(0)

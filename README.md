@@ -102,7 +102,7 @@ Getting started requires data to be entered in `dag-data.json`. If you already h
 
 ### GitHub Permissions
 
-The code uses GitHub Actions to convert a file from Daggity format to the JSON format required by the visualisation. It also uses GitHub Actions to generate static documentation of the Causal Graph. The GitHub Actions require a fine-grain access token to be setup which has read and write access to the Contents of the repository. The repository should allow pull and push requests so that updates to the static documentation can be created. The token should be setup as a secret with the name GH_PAT for the actions to work (see validate-data.yml in the .github\workflows folder). 
+The code uses GitHub Actions to convert a file from Daggity format to the JSON format required by the visualisation. It also uses GitHub Actions to generate static documentation of the Causal Graph. The GitHub Actions require a fine-grain access token to be setup which has read and write access to the Contents of the repository. The repository should allow pull and push requests so that updates to the static documentation can be created. The token should be setup as a repository secret with the name GH_PAT for the actions to work (see validate-data.yml in the .github\workflows folder). 
 
 ### How feedback is recorded for the paper
 

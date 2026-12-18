@@ -1,179 +1,249 @@
 {
-  "edgeRationale": { 
-    "CIF-HCA": "Rationale: Child immune function impacts healthcare seeking for ARI.",
-    "CLR-DAM": "Rationale: Climate influences damp and mould prevalence.",
-    "CLR-HCA": "Rationale: Climate correlates with seasonal disease patterns.",
-    "CLR-UHH": "Rationale: Climate dictates heating demand.",
-    "DAM-CIF": "Rationale: Damp/mould exposure compromises immune function.",
-    "DAM-HCA": "Rationale: Damp/mould are risk factors for respiratory issues.",
-    "EEH-IAQ": "Rationale: Efficiency measures (sealing) impact ventilation/IAQ.",
-    "EEH-UHH": "Rationale: Higher efficiency reduces heat loss.",
-    "HCO-DAM": "Rationale: Household size affects moisture generation.",
-    "HCO-HTR": "Rationale: Composition influences disease transmission.",
-    "HCO-UHH": "Rationale: Composition affects heating needs/budget.",
-    "HTR-HCA": "Rationale: Transmission leads to symptoms requiring care.",
-    "HAT-EEH": "Rationale: Age/tenure determine efficiency ratings.",
-    "IAQ-HCA": "Rationale: Poor IAQ drives respiratory infections.",
-    "ITE-CIF": "Rationale: Temperature extremes stress the immune system.",
-    "ITE-DAM": "Rationale: Low temps contribute to condensation/mould.",
-    "OAP-HCA": "Rationale: Outdoor pollution exacerbates respiratory conditions.",
-    "UHH-HCA": "Rationale: Underheating increases infection susceptibility.",
-    "UHH-IAQ": "Rationale: Underheating leads to dampness/poor air quality.",
-    "UHH-ITE": "Rationale: Definitionally linked to low indoor temps.",
-    "URB-EEH": "Rationale: Urban/rural stock differs in efficiency.",
-    "URB-HCA": "Rationale: Healthcare access varies by location.",
-    "URB-OAP": "Rationale: Pollution levels differ by location.",
-    "ETH-EEH": "Rationale: Inequalities affect housing efficiency.",
-    "ETH-HCA": "Rationale: Ethnicity correlates with access/cultural factors.",
-    "ETH-IAQ": "Rationale: Housing conditions linked to ethnicity affect IAQ.",
-    "ETH-UHH": "Rationale: Disparities influence heating adequacy.",
-    "ETH-URB": "Rationale: Demographic distribution varies by location.",
-    "ETH-SES": "Rationale: Structural factors link ethnicity and SES.",
-    "SES-HCA": "Rationale: SES is a determinant of health/access.",
-    "SES-HAT": "Rationale: SES determines ability to afford housing types.",
-    "SES-UHH": "Rationale: Low SES drives fuel poverty."
+  "edgeRationale": {
+    "CHI-IND": "Rationale: Young children increase indoor humidity through respiration, bathing, and cooking activities.",
+    "CHI-UND": "Rationale: Households with young children may alter heating behaviors, either increasing heat for comfort or reducing it due to financial strain from child-rearing costs.",
+    "CHI-VEN": "Rationale: Parents may modify ventilation habits (e.g., keeping windows closed for security or warmth) when young children are present.",
+    "DAM-MOU": "Rationale: Persistent dampness provides the necessary moisture substrate for mould spores to germinate and grow.",
+    "ENE-UND": "Rationale: Poor energy efficiency leads to rapid heat loss, making it difficult or costly to maintain adequate temperatures, leading to underheating.",
+    "ETH-CHI": "Rationale: Demographic patterns show varying fertility rates and age structures across different ethnic groups.",
+    "ETH-REG": "Rationale: Historical migration patterns and community networks result in the geographic clustering of specific ethnic groups.",
+    "HOU-DAM": "Rationale: Older buildings often lack modern damp-proof courses and have deteriorating fabric, increasing susceptibility to rising and penetrating damp.",
+    "HOU-ENE": "Rationale: Older housing stock typically has lower inherent energy efficiency due to outdated construction standards and materials.",
+    "HOU-INS": "Rationale: The age of a property dictates the likelihood and type of existing insulation, with older homes often being under-insulated.",
+    "IND-MOU": "Rationale: High absolute indoor humidity is a direct physical driver for condensation and subsequent mould growth on cold surfaces.",
+    "INS-DAM": "Rationale: Inadequate or improperly installed insulation can create cold bridges and trap moisture, leading to interstitial condensation and damp.",
+    "INS-ENE": "Rationale: Insulation is a primary component of a home's thermal envelope, directly determining its energy efficiency rating.",
+    "REG-HOU": "Rationale: Different regions have distinct housing profiles; e.g., urban centers may have more high-rise flats while rural areas have more detached older homes.",
+    "SES-CHI": "Rationale: Socioeconomic status influences family planning decisions, access to contraception, and average household size.",
+    "SES-ENE": "Rationale: Lower socioeconomic status is correlated with residence in cheaper, less energy-efficient housing stock.",
+    "SES-INS": "Rationale: Financial constraints limit the ability of lower SES households to retrofit insulation or move to better-insulated homes.",
+    "SES-UND": "Rationale: Fuel poverty, strongly linked to low SES, forces households to restrict heating usage, resulting in underheating.",
+    "UND-DAM": "Rationale: Underheating prevents walls and surfaces from reaching the dew point temperature, causing water vapor to condense into liquid damp.",
+    "UND-MOU": "Rationale: Cold surfaces caused by underheating promote condensation, creating the microclimate required for mould colonization.",
+    "VEN-DAM": "Rationale: Poor ventilation prevents moisture-laden air from escaping, leading to accumulation and condensation (damp).",
+    "VEN-IND": "Rationale: Ventilation behavior directly regulates the exchange of humid indoor air with drier outdoor air, controlling indoor humidity levels."
   },
-  "domains": { 
-    "Exposure": { "color": "#E08E2A", "nodes": ["UHH"] },
-    "Outcome": { "color": "#103A36", "nodes": ["HCA"] },
-    "Confounder": { "color": "#2C6E8C", "nodes": ["ETH", "SES", "CLR", "URB", "HCO", "HAT"] },
-    "Mediator": { "color": "#4FA06A", "nodes": ["DAM", "EEH", "IAQ", "ITE", "OAP", "HTR", "CIF"] },
-    "Latent": { "color": "#9AA3AD", "nodes": [] }
+  "domains": {
+    "Exposure": {
+      "color": "#E08E2A",
+      "nodes": ["CHI"]
+    },
+    "Outcome": {
+      "color": "#103A36",
+      "nodes": ["MOU"]
+    },
+    "Confounder": {
+      "color": "#2C6E8C",
+      "nodes": ["SES", "ETH", "REG", "HOU", "INS", "ENE"] 
+    },
+    "Mediator": {
+      "color": "#4FA06A",
+      "nodes": ["UND", "VEN", "IND", "DAM"]
+    }
   },
   "nodeInfo": {
+    "CHI": {
+      "name": "Children_U5",
+      "display_name": "Children_U5",
+      "desc": "Exposure: Children_U5.",
+      "role": "Exposure",
+      "layer": 0
+    },
+    "DAM": {
+      "name": "Damp",
+      "display_name": "Damp",
+      "desc": "Mediator: Damp.",
+      "role": "Mediator",
+      "layer": 2
+    },
+    "ENE": {
+      "name": "Energy_Efficiency",
+      "display_name": "Energy_Efficiency",
+      "desc": "Mediator: Energy_Efficiency.",
+      "role": "Mediator",
+      "layer": 2
+    },
     "ETH": {
       "name": "Ethnicity",
       "display_name": "Ethnicity",
-      "desc": "Baseline demographic characteristic.",
-      "role": "Confounder",
-      "layer": 0
-    },
-    "SES": {
-      "name": "Socioeconomic Status",
-      "display_name": "Socioeconomic\nStatus",
-      "desc": "Socioeconomic Status.",
-      "role": "Confounder",
-      "layer": 0
-    },
-    "CLR": {
-      "name": "Climatic Region",
-      "display_name": "Climatic\nRegion",
-      "desc": "Geographic climatic zone.",
-      "role": "Confounder",
-      "layer": 0
-    },
-    "URB": {
-      "name": "Urban/Rural",
-      "display_name": "Urban/\nRural",
-      "desc": "Geographic classification.",
-      "role": "Confounder",
-      "layer": 0
-    },
-    "HCO": {
-      "name": "Household composition",
-      "display_name": "Household\nComp.",
-      "desc": "Structure of the household.",
-      "role": "Confounder",
-      "layer": 0
-    },
-    "HAT": {
-      "name": "Housing age and tenure",
-      "display_name": "Housing\nAge/\nTenure",
-      "desc": "Age of property and ownership status.",
-      "role": "Confounder",
-      "layer": 0
-    },
-    "EEH": {
-      "name": "Energy effficiency of home",
-      "display_name": "Energy\nEfficiency\nof Home",
-      "desc": "Rating of home energy efficiency.",
-      "role": "Mediator",
-      "layer": 1
-    },
-    "UHH": {
-      "name": "Underheated home",
-      "display_name": "Under-\nheated\nHome",
-      "desc": "Exposure: Home is underheated.",
-      "role": "Exposure",
-      "layer": 1
-    },
-    "DAM": {
-      "name": "Damp & Mould",
-      "display_name": "Damp &\nMould",
-      "desc": "Presence of dampness and mould.",
-      "role": "Mediator",
-      "layer": 1
-    },
-    "OAP": {
-      "name": "Outdoor AP",
-      "display_name": "Outdoor\nAP",
-      "desc": "Outdoor Air Pollution levels.",
-      "role": "Mediator",
-      "layer": 1
-    },
-    "ITE": {
-      "name": "Indoor temp",
-      "display_name": "Indoor\nTemp",
-      "desc": "Temperature inside the home.",
-      "role": "Mediator",
-      "layer": 1
-    },
-    "HTR": {
-      "name": "Household transmission",
-      "display_name": "Household\nTrans.",
-      "desc": "Transmission of illness within the home.",
-      "role": "Mediator",
-      "layer": 1
-    },
-    "IAQ": {
-      "name": "Indoor Air Quality",
-      "display_name": "Indoor\nAir\nQuality",
-      "desc": "Quality of air inside the home.",
+      "desc": "Mediator: Ethnicity.",
       "role": "Mediator",
       "layer": 2
     },
-    "CIF": {
-      "name": "Child immune function",
-      "display_name": "Child\nImmune\nFunc.",
-      "desc": "Status of the child immune system.",
+    "HOU": {
+      "name": "House_Age",
+      "display_name": "House_Age",
+      "desc": "Mediator: House_Age.",
       "role": "Mediator",
       "layer": 2
     },
-    "HCA": {
-      "name": "Healthcare for ARI",
-      "display_name": "Healthcare\nfor ARI",
-      "desc": "Rates of Respiratory Infections for Under 5's.",
+    "IND": {
+      "name": "Indoor_Humidity",
+      "display_name": "Indoor_Humidity",
+      "desc": "Mediator: Indoor_Humidity.",
+      "role": "Mediator",
+      "layer": 2
+    },
+    "INS": {
+      "name": "Insulation",
+      "display_name": "Insulation",
+      "desc": "Mediator: Insulation.",
+      "role": "Mediator",
+      "layer": 2
+    },
+    "MOU": {
+      "name": "Mould",
+      "display_name": "Mould",
+      "desc": "Outcome: Mould.",
       "role": "Outcome",
       "layer": 3
+    },
+    "REG": {
+      "name": "Region",
+      "display_name": "Region",
+      "desc": "Mediator: Region.",
+      "role": "Mediator",
+      "layer": 2
+    },
+    "SES": {
+      "name": "SES",
+      "display_name": "SES",
+      "desc": "Mediator: SES.",
+      "role": "Mediator",
+      "layer": 2
+    },
+    "UND": {
+      "name": "Underheating",
+      "display_name": "Underheating",
+      "desc": "Mediator: Underheating.",
+      "role": "Mediator",
+      "layer": 2
+    },
+    "VEN": {
+      "name": "Ventilation_Behavior",
+      "display_name": "Ventilation_Behavior",
+      "desc": "Mediator: Ventilation_Behavior.",
+      "role": "Mediator",
+      "layer": 2
     }
   },
-  "adj": ["ETH", "SES", "CLR", "URB", "HCO", "HAT"],
+  "adj": ["HOU", "SES"],
   "rawEdges": [
-    ["CIF", "HCA"], ["CLR", "DAM"], ["CLR", "HCA"], ["CLR", "UHH"],
-    ["DAM", "CIF"], ["DAM", "HCA"], ["EEH", "IAQ"], ["EEH", "UHH"],
-    ["HCO", "DAM"], ["HCO", "HTR"], ["HCO", "UHH"], ["HTR", "HCA"],
-    ["HAT", "EEH"], ["IAQ", "HCA"], ["ITE", "CIF"], ["ITE", "DAM"],
-    ["OAP", "HCA"], ["UHH", "HCA"], ["UHH", "IAQ"], ["UHH", "ITE"],
-    ["URB", "EEH"], ["URB", "HCA"], ["URB", "OAP"], ["ETH", "EEH"],
-    ["ETH", "HCA"], ["ETH", "IAQ"], ["ETH", "UHH"], ["ETH", "URB"],
-    ["ETH", "SES"], ["SES", "HCA"], ["SES", "HAT"], ["SES", "UHH"]
+    [
+      "CHI",
+      "IND"
+    ],
+    [
+      "CHI",
+      "UND"
+    ],
+    [
+      "CHI",
+      "VEN"
+    ],
+    [
+      "DAM",
+      "MOU"
+    ],
+    [
+      "ENE",
+      "UND"
+    ],
+    [
+      "ETH",
+      "CHI"
+    ],
+    [
+      "ETH",
+      "REG"
+    ],
+    [
+      "HOU",
+      "DAM"
+    ],
+    [
+      "HOU",
+      "ENE"
+    ],
+    [
+      "HOU",
+      "INS"
+    ],
+    [
+      "IND",
+      "MOU"
+    ],
+    [
+      "INS",
+      "DAM"
+    ],
+    [
+      "INS",
+      "ENE"
+    ],
+    [
+      "REG",
+      "HOU"
+    ],
+    [
+      "SES",
+      "CHI"
+    ],
+    [
+      "SES",
+      "ENE"
+    ],
+    [
+      "SES",
+      "INS"
+    ],
+    [
+      "SES",
+      "UND"
+    ],
+    [
+      "UND",
+      "DAM"
+    ],
+    [
+      "UND",
+      "MOU"
+    ],
+    [
+      "VEN",
+      "DAM"
+    ],
+    [
+      "VEN",
+      "IND"
+    ]
   ],
   "excludedEdges": {
-    "CLR-CIF": "Rationale: Child immune function impacts healthcare seeking for ARI.",
-    "CLR-HCO": "Rationale: Climate region has no direct effect on household composition.",
-    "CLR-URB": "Rationale: Climate region has no direct effect on urban/rural settings.",
-    "SES-EEH": "Rationale: Socioeconomic status has no effect on home energy efficiency. SES may influence heating adequacy, but not efficiency ratings."
+    "CHI-HOU": "Rationale: The presence of young children does not causally alter the physical construction year of the dwelling.",
+    "CHI-SES": "Rationale: While SES affects family size, the immediate presence of a child in the household does not retroactively change the parents' socioeconomic status in this cross-sectional context.",
+    "MOU-UND": "Rationale: Mould growth is an outcome of underheating, not a cause; mould does not make the house colder.",
+    "ETH-INS": "Rationale: Ethnicity does not directly determine insulation levels; this relationship is fully mediated by SES and Housing Age."
   },
   "plausibleBidirectionalEdges": {
-    "ETH-URB": {"effect": "Rationale: Demographic distribution varies by location, but urban/rural settings also influence ethnic distribution.", "resolution":"Not resolved yet"},
-    "SES-HAT": {"effect": "Rationale: Socioeconomic status may influence housing age and tenure, but housing age and tenure can also affect socioeconomic status.", "resolution":"Not resolved yet"}
+    "SES-UND": {
+      "effect": "Rationale: Low SES causes underheating via fuel poverty, but chronic underheating can also degrade health and employability, potentially lowering SES over time.",
+      "resolution": "Not resolved yet"
+    },
+    "HOU-REG": {
+      "effect": "Rationale: Region determines the age of available housing stock, but the preservation or demolition of old houses (HOU) can also change the character of a Region over decades.",
+      "resolution": "Not resolved yet"
+    },
+    "VEN-IND": {
+      "effect": "Rationale: Ventilation behavior controls humidity, but extremely high humidity levels (e.g., from flooding) may force changes in ventilation behavior regardless of habit.",
+      "resolution": "Not resolved yet"
+    }
   },
-  "githubParams":{
-    "Owner" : "HomesHeatAndHealthyKids",
-    "Repo"  : "dag-review",             
-    "Label" : "dag-review"             
-  }, 
+  "githubParams": {
+    "Owner": "HomesHeatAndHealthyKids",
+    "Repo": "mould-dag-review",
+    "Label": "dag-review"
+  },
   "chartParams": {
-    "Title": "Children's Respiratory Infections DAG"
+    "Title": "Children U5 and Mould DAG "
   }
 }

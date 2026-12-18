@@ -66,8 +66,8 @@
     "ETH": {
       "name": "Ethnicity",
       "display_name": "Ethnicity",
-      "desc": "Mediator: Ethnicity.",
-      "role": "Mediator",
+      "desc": "Confounder: Ethnicity.",
+      "role": "Confounder",
       "layer": 2
     },
     "HOU": {
@@ -108,8 +108,8 @@
     "SES": {
       "name": "SES",
       "display_name": "SES",
-      "desc": "Mediator: SES.",
-      "role": "Mediator",
+      "desc": "Confounder: SES.",
+      "role": "Confounder",
       "layer": 2
     },
     "UND": {

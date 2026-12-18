@@ -37,7 +37,8 @@
     "Exposure": { "color": "#E08E2A", "nodes": ["UHH"] },
     "Outcome": { "color": "#103A36", "nodes": ["HCA"] },
     "Confounder": { "color": "#2C6E8C", "nodes": ["ETH", "SES", "CLR", "URB", "HCO", "HAT"] },
-    "Mediator": { "color": "#4FA06A", "nodes": ["DAM", "EEH", "IAQ", "ITE", "OAP", "HTR", "CIF"] }
+    "Mediator": { "color": "#4FA06A", "nodes": ["DAM", "EEH", "IAQ", "ITE", "OAP", "HTR", "CIF"] },
+    "Latent": { "color": "#9AA3AD", "nodes": [] }
   },
   "fullNames": {
     "UHH": "Underheated home",

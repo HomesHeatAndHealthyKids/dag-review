@@ -504,7 +504,7 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
       <h3>Legend</h3>
       <span class="collapse-icon">▾</span>
     </div>
-    <div class="legend-body">
+    <div class="legend-body" id="legend-body-text">
       <div class="li"><div class="sw" style="background:#E08E2A"></div> Exposure (Underheated Home)</div>
       <div class="li"><div class="sw" style="background:#103A36"></div> Outcome (Healthcare for ARI < 5)</div>
       <div class="li"><div class="sw" style="background:#2C6E8C"></div> Structural confounder</div>
@@ -1502,6 +1502,100 @@ function initVisualization() {
   } else {
     console.error("Button wit ID 'btn-paths' not found.");
   }})();
+
+  (function setGraphTitle(){
+    const txtElem = document.getElementById('txt_header');
+    exposure_title = FULL_NAMES[EXPOSURE_NODE];
+    outcome_title = FULL_NAMES[OUTCOME_NODE];
+    if (txtElem)
+    {
+       txtElem.innerHTML  = `${CHART_PARAMS.Title}<span class="arrow">·</span>${exposure_title}<span class="arrow">→</span>${outcome_title}`      
+    }
+    else 
+    {
+      console.error("Header text element not founds")
+    }
+    })();
+
+// -- Fill in the legend automatically
+(function setLegendText() {
+  const legendBody = document.getElementById('legend-body-text');
+  
+  if (!legendBody) {
+    console.error("Element with ID 'legend-body-text' not found.");
+    return;
+  }
+
+  let htmlContent = '';
+
+  exposure_title = FULL_NAMES[EXPOSURE_NODE];
+  outcome_title = FULL_NAMES[OUTCOME_NODE];
+
+  // 1. Generate rows for each domain in the DOMAINS constant
+  for (const [label, data] of Object.entries(DOMAINS)) {
+    if (label=="Exposure")
+     {
+      htmlContent += `
+        <div class="li">
+          <div class="sw" style="background:${data.color}"></div>
+          ${label} (${exposure_title})
+        </div>`
+
+     }
+     else{
+        if (label == "Outcome")
+        {
+          htmlContent += `
+            <div class="li">
+              <div class="sw" style="background:${data.color}"></div>
+              ${label} (${outcome_title})
+            </div>`
+        }
+        else
+        {
+          htmlContent += `
+            <div class="li">
+              <div class="sw" style="background:${data.color}"></div>
+              ${label}
+            </div>`
+        }
+     }
+
+    ;
+  }
+
+  // 2. Append the static rows for separators and arrows
+  htmlContent += `
+      <hr class="leg-hr">
+      <div class="li"><div class="sw-adj"></div> Adjustment set</div>
+      <div class="li">
+        <svg width="28" height="10" style="flex-shrink:0">
+          <line x1="0" y1="5" x2="16" y2="5" stroke="#ff7a8a" stroke-width="2"/>
+          <polygon points="16,2 24,5 16,8" fill="#ff7a8a"/>
+        </svg> Incoming
+      </div>
+      <div class="li">
+        <svg width="28" height="10" style="flex-shrink:0">
+          <line x1="0" y1="5" x2="16" y2="5" stroke="#5cf0b8" stroke-width="2"/>
+          <polygon points="16,2 24,5 16,8" fill="#5cf0b8"/>
+        </svg> Outgoing
+      </div>
+      <div class="li">
+        <svg width="28" height="10" style="flex-shrink:0">
+          <line x1="0" y1="5" x2="16" y2="5" stroke="#f5c542" stroke-width="2"/>
+          <polygon points="16,2 24,5 16,8" fill="#f5c542"/>
+        </svg> Path node
+      </div>
+      <div class="li">
+        <svg width="28" height="10" style="flex-shrink:0">
+          <line x1="0" y1="5" x2="24" y2="5" stroke="#fff" stroke-width="2.5"/>
+        </svg> Selected edge
+      </div>
+  `;
+
+  // 3. Inject the HTML into the div
+  legendBody.innerHTML = htmlContent;
+})()
 
   (function setGraphTitle(){
     const txtElem = document.getElementById('txt_header');

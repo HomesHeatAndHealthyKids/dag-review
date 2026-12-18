@@ -33,12 +33,12 @@
     "SES->HAT": "Rationale: SES determines ability to afford housing types.",
     "SES->UHH": "Rationale: Low SES drives fuel poverty."
   },
-  "domains": { 
-    "Exposure": { "color": "#E08E2A", "nodes": ["UHH"] },
-    "Outcome": { "color": "#103A36", "nodes": ["HCA"] },
-    "Confounder": { "color": "#2C6E8C", "nodes": ["ETH", "SES", "CLR", "URB", "HCO", "HAT"] },
-    "Mediator": { "color": "#4FA06A", "nodes": ["DAM", "EEH", "IAQ", "ITE", "OAP", "HTR", "CIF"] },
-    "Latent": { "color": "#9AA3AD", "nodes": [] }
+  "roles": { 
+    "Exposure": "#E08E2A",
+    "Outcome": "#103A36",
+    "Confounder": "#2C6E8C",
+    "Mediator": "#4FA06A",
+    "Latent": "#9AA3AD"
   },
   "nodeInfo": {
     "ETH": {

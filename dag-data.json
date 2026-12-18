@@ -68,7 +68,7 @@
       "display_name": "Ethnicity",
       "desc": "Confounder: Ethnicity.",
       "role": "Confounder",
-      "layer": 2
+      "layer": 1
     },
     "HOU": {
       "name": "House_Age",
@@ -110,7 +110,7 @@
       "display_name": "SES",
       "desc": "Confounder: SES.",
       "role": "Confounder",
-      "layer": 2
+      "layer": 1
     },
     "UND": {
       "name": "Underheating",

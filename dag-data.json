@@ -43,9 +43,9 @@
   },
   "nodeInfo": {
     "CHI": {
-      "name": "Children_U5",
-      "display_name": "Children_U5",
-      "desc": "Exposure: Children_U5.",
+      "name": "Household_U5",
+      "display_name": "Household\nU5's",
+      "desc": "Exposure: Household contains children under 5.",
       "role": "Exposure",
       "layer": 0
     },
@@ -58,8 +58,8 @@
     },
     "ENE": {
       "name": "Energy_Efficiency",
-      "display_name": "Energy_Efficiency",
-      "desc": "Mediator: Energy_Efficiency.",
+      "display_name": "EPC\nRating",
+      "desc": "Mediator: Energy Efficiency - EPC for house.",
       "role": "Mediator",
       "layer": 2
     },
@@ -72,57 +72,57 @@
     },
     "HOU": {
       "name": "House_Age",
-      "display_name": "House_Age",
-      "desc": "Mediator: House_Age.",
+      "display_name": "Construction\nAge\nBand",
+      "desc": "Mediator: Age house was constructed stratified into several age bands",
       "role": "Mediator",
       "layer": 2
     },
     "IND": {
       "name": "Indoor_Humidity",
-      "display_name": "Indoor_Humidity",
-      "desc": "Mediator: Indoor_Humidity.",
+      "display_name": "Indoor\nHumidity",
+      "desc": "Mediator: Indoor Humidity.",
       "role": "Mediator",
       "layer": 2
     },
     "INS": {
       "name": "Insulation",
       "display_name": "Insulation",
-      "desc": "Mediator: Insulation.",
+      "desc": "Mediator: Are the walls insulated?",
       "role": "Mediator",
       "layer": 2
     },
     "MOU": {
       "name": "Mould",
       "display_name": "Mould",
-      "desc": "Outcome: Mould.",
+      "desc": "Outcome: Presence of mould in house at some level.",
       "role": "Outcome",
       "layer": 3
     },
     "REG": {
-      "name": "Region",
-      "display_name": "Region",
-      "desc": "Mediator: Region.",
+      "name": "Local_Authority",
+      "display_name": "Local\nAuthority",
+      "desc": "Mediator: Local Authority determines climatic region to some extent.",
       "role": "Mediator",
       "layer": 2
     },
     "SES": {
       "name": "SES",
-      "display_name": "SES",
-      "desc": "Confounder: SES.",
+      "display_name": "Socioeconomic\nStatus",
+      "desc": "Confounder: Socioeconomic status measured using the SIMD quintile",
       "role": "Confounder",
       "layer": 1
     },
     "UND": {
       "name": "Underheating",
       "display_name": "Underheating",
-      "desc": "Mediator: Underheating.",
+      "desc": "Mediator: Underheating of home.",
       "role": "Mediator",
       "layer": 2
     },
     "VEN": {
       "name": "Ventilation_Behavior",
-      "display_name": "Ventilation_Behavior",
-      "desc": "Mediator: Ventilation_Behavior.",
+      "display_name": "Ventilation\nBehavior",
+      "desc": "Mediator: Ventilation Behavior - opening and closing windows, using fans, etc..",
       "role": "Mediator",
       "layer": 2
     }

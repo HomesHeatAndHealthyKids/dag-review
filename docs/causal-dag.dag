@@ -1,9 +1,9 @@
 dag {
- "Children_U5" [exposure] 
+ "Household_U5" [exposure] 
  "Mould" [outcome] 
  "SES" [adjusted] 
  "Ethnicity" [adjusted] 
- "Region" [adjusted] 
+ "Local_Authority" [adjusted] 
  "House_Age" [adjusted] 
  "Insulation" [adjusted] 
  "Energy_Efficiency" [adjusted] 
@@ -11,21 +11,21 @@ dag {
  "Ventilation_Behavior" [default] 
  "Indoor_Humidity" [default] 
  "Damp" [default] 
-  "Children_U5" -> "Indoor_Humidity"
-  "Children_U5" -> "Underheating"
-  "Children_U5" -> "Ventilation_Behavior"
+  "Household_U5" -> "Indoor_Humidity"
+  "Household_U5" -> "Underheating"
+  "Household_U5" -> "Ventilation_Behavior"
   "Damp" -> "Mould"
   "Energy_Efficiency" -> "Underheating"
-  "Ethnicity" -> "Children_U5"
-  "Ethnicity" -> "Region"
+  "Ethnicity" -> "Household_U5"
+  "Ethnicity" -> "Local_Authority"
   "House_Age" -> "Damp"
   "House_Age" -> "Energy_Efficiency"
   "House_Age" -> "Insulation"
   "Indoor_Humidity" -> "Mould"
   "Insulation" -> "Damp"
   "Insulation" -> "Energy_Efficiency"
-  "Region" -> "House_Age"
-  "SES" -> "Children_U5"
+  "Local_Authority" -> "House_Age"
+  "SES" -> "Household_U5"
   "SES" -> "Energy_Efficiency"
   "SES" -> "Insulation"
   "SES" -> "Underheating"

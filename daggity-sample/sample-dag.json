@@ -1,37 +1,37 @@
 {
-  "edgeRationale": {
-    "CIF-HFA": "Rationale: Inferred from Daggity model structure.",
-    "CLI-DAM": "Rationale: Inferred from Daggity model structure.",
-    "CLI-HFA": "Rationale: Inferred from Daggity model structure.",
-    "CLI-UND": "Rationale: Inferred from Daggity model structure.",
-    "DAM-CIF": "Rationale: Inferred from Daggity model structure.",
-    "DAM-HFA": "Rationale: Inferred from Daggity model structure.",
-    "EEO-IAQ": "Rationale: Inferred from Daggity model structure.",
-    "EEO-UND": "Rationale: Inferred from Daggity model structure.",
-    "HOU-DAM": "Rationale: Inferred from Daggity model structure.",
-    "HOU-HO1": "Rationale: Inferred from Daggity model structure.",
-    "HOU-UND": "Rationale: Inferred from Daggity model structure.",
-    "HO1-HFA": "Rationale: Inferred from Daggity model structure.",
-    "HAA-EEO": "Rationale: Inferred from Daggity model structure.",
-    "IAQ-HFA": "Rationale: Inferred from Daggity model structure.",
-    "IND-CIF": "Rationale: Inferred from Daggity model structure.",
-    "IND-DAM": "Rationale: Inferred from Daggity model structure.",
-    "OUT-HFA": "Rationale: Inferred from Daggity model structure.",
-    "UND-HFA": "Rationale: Inferred from Daggity model structure.",
-    "UND-IAQ": "Rationale: Inferred from Daggity model structure.",
-    "UND-IND": "Rationale: Inferred from Daggity model structure.",
-    "URB-EEO": "Rationale: Inferred from Daggity model structure.",
-    "URB-HFA": "Rationale: Inferred from Daggity model structure.",
-    "URB-OUT": "Rationale: Inferred from Daggity model structure.",
-    "ETH-EEO": "Rationale: Inferred from Daggity model structure.",
-    "ETH-HFA": "Rationale: Inferred from Daggity model structure.",
-    "ETH-IAQ": "Rationale: Inferred from Daggity model structure.",
-    "ETH-UND": "Rationale: Inferred from Daggity model structure.",
-    "ETH-URB": "Rationale: Inferred from Daggity model structure.",
-    "ETH-SOC": "Rationale: Inferred from Daggity model structure.",
-    "SOC-HFA": "Rationale: Inferred from Daggity model structure.",
-    "SOC-HAA": "Rationale: Inferred from Daggity model structure.",
-    "SOC-UND": "Rationale: Inferred from Daggity model structure."
+  "edgeInfo": {
+    "CIF->HFA": "Rationale: Inferred from Daggity model structure.",
+    "CLI->DAM": "Rationale: Inferred from Daggity model structure.",
+    "CLI->HFA": "Rationale: Inferred from Daggity model structure.",
+    "CLI->UND": "Rationale: Inferred from Daggity model structure.",
+    "DAM->CIF": "Rationale: Inferred from Daggity model structure.",
+    "DAM->HFA": "Rationale: Inferred from Daggity model structure.",
+    "EEO->IAQ": "Rationale: Inferred from Daggity model structure.",
+    "EEO->UND": "Rationale: Inferred from Daggity model structure.",
+    "HOU->DAM": "Rationale: Inferred from Daggity model structure.",
+    "HOU->HO1": "Rationale: Inferred from Daggity model structure.",
+    "HOU->UND": "Rationale: Inferred from Daggity model structure.",
+    "HO1->HFA": "Rationale: Inferred from Daggity model structure.",
+    "HAA->EEO": "Rationale: Inferred from Daggity model structure.",
+    "IAQ->HFA": "Rationale: Inferred from Daggity model structure.",
+    "IND->CIF": "Rationale: Inferred from Daggity model structure.",
+    "IND->DAM": "Rationale: Inferred from Daggity model structure.",
+    "OUT->HFA": "Rationale: Inferred from Daggity model structure.",
+    "UND->HFA": "Rationale: Inferred from Daggity model structure.",
+    "UND->IAQ": "Rationale: Inferred from Daggity model structure.",
+    "UND->IND": "Rationale: Inferred from Daggity model structure.",
+    "URB->EEO": "Rationale: Inferred from Daggity model structure.",
+    "URB->HFA": "Rationale: Inferred from Daggity model structure.",
+    "URB->OUT": "Rationale: Inferred from Daggity model structure.",
+    "ETH->EEO": "Rationale: Inferred from Daggity model structure.",
+    "ETH->HFA": "Rationale: Inferred from Daggity model structure.",
+    "ETH->IAQ": "Rationale: Inferred from Daggity model structure.",
+    "ETH->UND": "Rationale: Inferred from Daggity model structure.",
+    "ETH->URB": "Rationale: Inferred from Daggity model structure.",
+    "ETH->SOC": "Rationale: Inferred from Daggity model structure.",
+    "SOC->HFA": "Rationale: Inferred from Daggity model structure.",
+    "SOC->HAA": "Rationale: Inferred from Daggity model structure.",
+    "SOC->UND": "Rationale: Inferred from Daggity model structure."
   },
   "domains": {
     "Exposure": {
@@ -184,136 +184,6 @@
     "HOU",
     "SOC",
     "URB"
-  ],
-  "rawEdges": [
-    [
-      "CIF",
-      "HFA"
-    ],
-    [
-      "CLI",
-      "DAM"
-    ],
-    [
-      "CLI",
-      "HFA"
-    ],
-    [
-      "CLI",
-      "UND"
-    ],
-    [
-      "DAM",
-      "CIF"
-    ],
-    [
-      "DAM",
-      "HFA"
-    ],
-    [
-      "EEO",
-      "IAQ"
-    ],
-    [
-      "EEO",
-      "UND"
-    ],
-    [
-      "HOU",
-      "DAM"
-    ],
-    [
-      "HOU",
-      "HO1"
-    ],
-    [
-      "HOU",
-      "UND"
-    ],
-    [
-      "HO1",
-      "HFA"
-    ],
-    [
-      "HAA",
-      "EEO"
-    ],
-    [
-      "IAQ",
-      "HFA"
-    ],
-    [
-      "IND",
-      "CIF"
-    ],
-    [
-      "IND",
-      "DAM"
-    ],
-    [
-      "OUT",
-      "HFA"
-    ],
-    [
-      "UND",
-      "HFA"
-    ],
-    [
-      "UND",
-      "IAQ"
-    ],
-    [
-      "UND",
-      "IND"
-    ],
-    [
-      "URB",
-      "EEO"
-    ],
-    [
-      "URB",
-      "HFA"
-    ],
-    [
-      "URB",
-      "OUT"
-    ],
-    [
-      "ETH",
-      "EEO"
-    ],
-    [
-      "ETH",
-      "HFA"
-    ],
-    [
-      "ETH",
-      "IAQ"
-    ],
-    [
-      "ETH",
-      "UND"
-    ],
-    [
-      "ETH",
-      "URB"
-    ],
-    [
-      "ETH",
-      "SOC"
-    ],
-    [
-      "SOC",
-      "HFA"
-    ],
-    [
-      "SOC",
-      "HAA"
-    ],
-    [
-      "SOC",
-      "UND"
-    ]
   ],
   "excludedEdges": {},
   "plausibleBidirectionalEdges": {},

@@ -206,28 +206,18 @@ else:
             warnings.append(f"Node '{node}' is defined but not included in any layer.")
     """
 
-# --- 3. Validate domains ---
+# --- 3. Validate roles ---
 hex_regex = re.compile(r'^#[0-9A-F]{6}$', re.IGNORECASE)
 
-if isinstance(data.get('domains'), dict):
-    for domain_name, config in data['domains'].items():
-        if not isinstance(config, dict):
-            errors.append(f"domains['{domain_name}']: Invalid configuration format.")
-            continue
+if isinstance(data.get('roles'), dict):
+    for role_name, colour in data['roles'].items():
             
-        if 'color' not in config:
-            errors.append(f"domains['{domain_name}']: Missing 'color' property.")
-        elif not hex_regex.match(config['color']):
-            errors.append(f"domains['{domain_name}']: Invalid color format '{config['color']}'. Expected Hex (e.g., #FFFFFF).")
-
-        if isinstance(config.get('nodes'), list):
-            for node_id in config['nodes']:
-                if node_id not in valid_nodes:
-                    errors.append(f"domains['{domain_name}'].nodes: Node '{node_id}' does not exist in nodeInfo.")
+        if not hex_regex.match(colour):
+            errors.append(f"roles['{role_name}']: Invalid color format '{colour}'. Expected Hex (e.g., #FFFFFF).")
 else:
-    warnings.append("Missing 'domains' object. Node coloring may be default.")
+    errors.append("Missing 'roles' object.")
 
-# ---5. Logic Constraints: Mediators must have incoming edges ---
+# ---4. Logic Constraints: Mediators must have incoming edges ---
 if isinstance(data.get('edgeInfo'), dict):
     in_degree = {node: 0 for node in valid_nodes}
         

@@ -1,6 +1,7 @@
 dag {
- "Underheated home" [exposure] 
- "Healthcare for ARI" [outcome] 
+ "Household_U5" [exposure] 
+ "Mould" [outcome] 
+ "SES" [adjusted] 
  "Ethnicity" [adjusted] 
  "Socioeconomic Status" [adjusted] 
  "Climatic Region" [adjusted] 

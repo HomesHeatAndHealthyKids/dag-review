@@ -100,7 +100,7 @@ def convert_json_to_daggity(data, output_file):
 
 
     # Extract necessary components
-    domains = data.get('domains', {})
+    domains = build_domain_dict(data.get('roles', {}), data.get('nodeInfo', {}))
     raw_edges = get_edge_list(data.get('edgeInfo', {}))
     full_names = {node: elem['name'] for node, elem in data.get('nodeInfo', {}).items()}
     
@@ -141,14 +141,16 @@ def convert_json_to_daggity(data, output_file):
             
         daggity_lines.append(f' "{label}" [{dag_type}] ')
 
+    daggity_lines.append("")
+
     # Define edges
     # Daggity syntax: "Source" -> "Target"
     for edge in raw_edges:
         if len(edge) == 2:
             source, target = edge
-            source_label = full_names.get(source, node)
-            target_label = full_names.get(target, node)
-            daggity_lines.append(f'  "{source_label}" -> "{target_label}"')
+            source_label = full_names.get(source, source)
+            target_label = full_names.get(target, target)
+            daggity_lines.append(f' "{source_label}" -> "{target_label}"')
 
     daggity_lines.append("}")
 
@@ -331,12 +333,44 @@ def make_positions(data):
 
     return positions
 
+def build_domain_dict(roles, node_info):
+    """
+    Builds a domain dictionary grouping node IDs by their role.
+    
+    Args:
+        roles (dict): A dictionary mapping role names to color codes.
+                      e.g., {"Confounder": "#2C6E8C", "Exposure": "#E08E2A"}
+        node_info (dict): A dictionary where keys are node IDs and values 
+                          are dicts containing at least a 'role' key.
+                          
+    Returns:
+        dict: A dictionary where keys are role names, and values are dicts 
+              containing 'color' and a list of 'nodes'.
+    """
+    # Initialize the result dictionary with keys from roles
+    domain_dict = {}
+    
+    for role_name, color in roles.items():
+        domain_dict[role_name] = {
+            "color": color,
+            "nodes": []
+        }
+    
+    # Iterate over each node in node_info to populate the nodes lists
+    for node_id, data in node_info.items():
+        role = data.get("role")
+        
+        # Only add if the role exists in our roles dictionary
+        if role in domain_dict:
+            domain_dict[role]["nodes"].append(node_id)
+            
+    return domain_dict
 
 def draw_graph(data, graph):
 
     full_names = data["nodeInfo"]
     display = {node: elem['name'] for node, elem in data.get("display", {}).items()} 
-    domains = data["domains"]
+    domains = build_domain_dict(data["roles"], data["nodeInfo"])
 
     positions = make_positions(data)
 
@@ -511,6 +545,7 @@ def make_mermaid(data, edges):
 
     full_names = {node: elem['name'] for node, elem in data.get('nodeInfo', {}).items()}
     display_names = {node: elem['display_name'] for node, elem in data.get('nodeInfo', {}).items()}
+    domains = build_domain_dict(data.get('roles', {}), data.get('nodeInfo', {}))
 
     for node, name in full_names.items():
 
@@ -523,7 +558,7 @@ def make_mermaid(data, edges):
     for source, target in edges:
         lines.append(f"    {source} --> {target}")
 
-    for domain_name, domain in data["domains"].items():
+    for domain_name, domain in domains.items():
 
         class_name = domain_name.lower()
         colour = domain["color"]

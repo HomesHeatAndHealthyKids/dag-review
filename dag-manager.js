@@ -66,6 +66,31 @@ function get_edge_list(edgeInfo) {
   }).filter(item => item !== null); // Remove any nulls from failed parses
 };
 
+// build a list of domains with the nodes that satisfy that role
+function build_domain_dict(roles, nodeInfo) {
+  // Initialize the result object with keys from the roles dictionary
+  const domainDict = {};
+  
+  for (const [roleName, color] of Object.entries(roles)) {
+    domainDict[roleName] = {
+      color: color,
+      nodes: []
+    };
+  }
+
+  // Iterate over each node in nodeInfo to populate the nodes arrays
+  for (const [nodeId, nodeData] of Object.entries(nodeInfo)) {
+    const role = nodeData.role;
+    
+    // Only add if the role exists in our roles dictionary
+    if (domainDict.hasOwnProperty(role)) {
+      domainDict[role].nodes.push(nodeId);
+    }
+  }
+
+  return domainDict;
+};
+
 // ── Load the DAG (parsed from dag-data.json) ───────────────────────────────L
 
 async function loadData() {
@@ -81,7 +106,7 @@ async function loadData() {
 
     // Assign data to your global constants
     EDGE_RATIONALE = data.edgeInfo;
-    DOMAINS = data.domains;
+    DOMAINS = build_domain_dict(data.roles, data.nodeInfo);
     FULL_NAMES = createNodeNameMap(data.nodeInfo);
     NODE_INFO = data.nodeInfo;
     LAYERS = createLayersList(data.nodeInfo);
@@ -735,7 +760,8 @@ function initVisualization() {
   // Iterate over each entry in EXCLUDED_EDGES
   for (const [edgeKey, rationale] of Object.entries(EXCLUDED_EDGES)) {
     // Split the key (e.g., "CLR-CIF") into two nodes
-    const parts = edgeKey.split('-');
+    const parts = edgeKey.replace('->','|').split('|');
+
     if (parts.length !== 2) {
       console.warn(`ELM: Invalid edge format found: ${edgeKey}`);
       continue;

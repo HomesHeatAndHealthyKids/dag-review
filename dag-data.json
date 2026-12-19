@@ -149,10 +149,10 @@
   },
   "adj": ["ETH", "SES", "CLR", "URB", "HCO", "HAT"],
   "excludedEdges": {
-    "CLR-CIF": "Rationale: Child immune function impacts healthcare seeking for ARI.",
-    "CLR-HCO": "Rationale: Climate region has no direct effect on household composition.",
-    "CLR-URB": "Rationale: Climate region has no direct effect on urban/rural settings.",
-    "SES-EEH": "Rationale: Socioeconomic status has no effect on home energy efficiency. SES may influence heating adequacy, but not efficiency ratings."
+    "CLR->CIF": "Rationale: Child immune function impacts healthcare seeking for ARI.",
+    "CLR->HCO": "Rationale: Climate region has no direct effect on household composition.",
+    "CLR->URB": "Rationale: Climate region has no direct effect on urban/rural settings.",
+    "SES->EEH": "Rationale: Socioeconomic status has no effect on home energy efficiency. SES may influence heating adequacy, but not efficiency ratings."
   },
   "plausibleBidirectionalEdges": {
     "ETH-URB": {"effect": "Rationale: Demographic distribution varies by location, but urban/rural settings also influence ethnic distribution.", "resolution":"Not resolved yet"},

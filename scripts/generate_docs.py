@@ -30,6 +30,33 @@ EXAMPLE_JSON = EXAMPLE_DIR / Path(f"{SAMPLE_DAG}.json")
 # ============================================================
 # Load and validate data
 # ============================================================
+def get_edge_list(edge_info):
+    """
+    Converts a dictionary of edge rationales into a list of [source, target] pairs.
+    
+    Args:
+        edge_info (dict): Dictionary where keys are strings like "A->B" or "A-B".
+        
+    Returns:
+        list: A list of lists, e.g., [["A", "B"], ["C", "D"]]
+    """
+    edges = []
+    
+    for key in edge_info.keys():
+        # Normalize the separator: 
+        # 1. Replace '->' with a pipe '|'
+        # 2. Replace any remaining single '-' with '|' (to catch typos like "UHH-HCA")
+        normalized_key = key.replace('->', '|').replace('-', '|')
+        
+        parts = normalized_key.split('|')
+        
+        if len(parts) == 2:
+            # Strip whitespace just in case and append
+            edges.append([parts[0].strip(), parts[1].strip()])
+        else:
+            print(f"Warning: Could not parse edge key '{key}'")
+            
+    return edges
 
 def load_data():
 
@@ -49,7 +76,7 @@ def load_data():
 
     edges = [
         tuple(edge)
-        for edge in data["rawEdges"]
+        for edge in get_edge_list(data["edgeInfo"])
     ]
 
     graph = nx.DiGraph()
@@ -73,8 +100,8 @@ def convert_json_to_daggity(data, output_file):
 
 
     # Extract necessary components
-    domains = data.get('domains', {})
-    raw_edges = data.get('rawEdges', [])
+    domains = build_domain_dict(data.get('roles', {}), data.get('nodeInfo', {}))
+    raw_edges = get_edge_list(data.get('edgeInfo', {}))
     full_names = {node: elem['name'] for node, elem in data.get('nodeInfo', {}).items()}
     
     # Map nodes to their types based on the 'domains' dictionary
@@ -114,14 +141,16 @@ def convert_json_to_daggity(data, output_file):
             
         daggity_lines.append(f' "{label}" [{dag_type}] ')
 
+    daggity_lines.append("")
+
     # Define edges
     # Daggity syntax: "Source" -> "Target"
     for edge in raw_edges:
         if len(edge) == 2:
             source, target = edge
-            source_label = full_names.get(source, node)
-            target_label = full_names.get(target, node)
-            daggity_lines.append(f'  "{source_label}" -> "{target_label}"')
+            source_label = full_names.get(source, source)
+            target_label = full_names.get(target, target)
+            daggity_lines.append(f' "{source_label}" -> "{target_label}"')
 
     daggity_lines.append("}")
 
@@ -304,12 +333,44 @@ def make_positions(data):
 
     return positions
 
+def build_domain_dict(roles, node_info):
+    """
+    Builds a domain dictionary grouping node IDs by their role.
+    
+    Args:
+        roles (dict): A dictionary mapping role names to color codes.
+                      e.g., {"Confounder": "#2C6E8C", "Exposure": "#E08E2A"}
+        node_info (dict): A dictionary where keys are node IDs and values 
+                          are dicts containing at least a 'role' key.
+                          
+    Returns:
+        dict: A dictionary where keys are role names, and values are dicts 
+              containing 'color' and a list of 'nodes'.
+    """
+    # Initialize the result dictionary with keys from roles
+    domain_dict = {}
+    
+    for role_name, color in roles.items():
+        domain_dict[role_name] = {
+            "color": color,
+            "nodes": []
+        }
+    
+    # Iterate over each node in node_info to populate the nodes lists
+    for node_id, data in node_info.items():
+        role = data.get("role")
+        
+        # Only add if the role exists in our roles dictionary
+        if role in domain_dict:
+            domain_dict[role]["nodes"].append(node_id)
+            
+    return domain_dict
 
 def draw_graph(data, graph):
 
     full_names = data["nodeInfo"]
     display = {node: elem['name'] for node, elem in data.get("display", {}).items()} 
-    domains = data["domains"]
+    domains = build_domain_dict(data["roles"], data["nodeInfo"])
 
     positions = make_positions(data)
 
@@ -484,6 +545,7 @@ def make_mermaid(data, edges):
 
     full_names = {node: elem['name'] for node, elem in data.get('nodeInfo', {}).items()}
     display_names = {node: elem['display_name'] for node, elem in data.get('nodeInfo', {}).items()}
+    domains = build_domain_dict(data.get('roles', {}), data.get('nodeInfo', {}))
 
     for node, name in full_names.items():
 
@@ -496,7 +558,7 @@ def make_mermaid(data, edges):
     for source, target in edges:
         lines.append(f"    {source} --> {target}")
 
-    for domain_name, domain in data["domains"].items():
+    for domain_name, domain in domains.items():
 
         class_name = domain_name.lower()
         colour = domain["color"]
@@ -525,7 +587,7 @@ def sensitivity_analysis(data, baseline_sets, exposure, outcome):
     nodes = list(data["nodeInfo"])
     original_edges = [
         tuple(edge)
-        for edge in data["rawEdges"]
+        for edge in get_edge_list(data["edgeInfo"])
     ]
 
     possible_edges = data.get(
@@ -627,8 +689,8 @@ def generate_markdown(data, graph, exposure, outcome, baseline_sets, scenarios):
 
     for source, target in graph.edges:
 
-        rationale = data["edgeRationale"].get(
-            f"{source}-{target}",
+        rationale = data["edgeInfo"].get(
+            f"{source}->{target}",
             "No rationale supplied."
         )
 
@@ -1070,7 +1132,7 @@ def convert_daggity_to_json(input_file, output_file):
     # 5. Edges Rationale (Placeholder as we can't infer rationale from Daggity file)
     edge_rationale = {}
     for edge in raw_edges:
-        key = f"{edge[0]}-{edge[1]}"
+        key = f"{edge[0]}->{edge[1]}"
         edge_rationale[key] = "Rationale: Inferred from Daggity model structure."
 
     # 6. Adj (Adjustment set)
@@ -1078,11 +1140,10 @@ def convert_daggity_to_json(input_file, output_file):
 
     # Construct Final JSON
     output_json = {
-        "edgeRationale": edge_rationale,
+        "edgeInfo": edge_rationale,
         "domains": domains,
         "nodeInfo": node_info,
         "adj": adj,
-        "rawEdges": raw_edges,
         "excludedEdges": {}, # Cannot infer exclusions from a valid DAG file
         "plausibleBidirectionalEdges": {}, # Cannot infer ambiguity from a resolved DAG file
         "githubParams": {

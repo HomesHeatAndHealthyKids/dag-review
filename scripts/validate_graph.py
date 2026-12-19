@@ -90,7 +90,23 @@ def validate_layer_structure(node_info):
         'found_layers': unique_layers
     }
 
+def split_edge_key(key: str):
+    """
+    Split a key for the edge of the form ABC -> DEF into ABC and DEF 
+    """
+    normalized_key = key.replace('->', '|')
+        
+    parts = normalized_key.split('|')
 
+    source = None
+    target = None
+    if len(parts) == 2:
+        # Strip whitespace just in case and append
+        source = parts[0].strip()
+        target = parts[1].strip()
+
+    return source, target
+            
 print(f"🔍 Validating {JSON_FILE_PATH}...")
 
 data = None
@@ -123,60 +139,48 @@ print(f"   Found {len(valid_nodes)} valid nodes.")
 # --- 1. Validate rawEdges ---
 raw_edge_set = set()
 
-if not isinstance(data.get('rawEdges'), list):
-    errors.append("'rawEdges' must be an array.")
+if not isinstance(data.get('edgeInfo'), dict):
+    errors.append("'edgeInfo' must be a dictionary.")
 else:
-    for index, edge in enumerate(data['rawEdges']):
-        if not isinstance(edge, list) or len(edge) != 2:
-            errors.append(f"rawEdges[#{index}]: Must be an array of two strings [source, target].")
+    for key, rationale in data['edgeInfo'].items():
+
+        if not isinstance(rationale, str):
+            errors.append(f"edgeInfo[#{key}]: Must be a dictionary element key = source -> target, value = rationale.")
             continue
+
+        normalized_key = key.replace('->', '|')
         
-        source, target = edge
-        edge_key = f"{source}-{target}"
+        parts = normalized_key.split('|')
+        
+        if len(parts) == 2:
+            # Strip whitespace just in case and append
+            source = parts[0].strip()
+            target = parts[1].strip()
+        else:
+            errors.append(f"edgeRationale['{key}']: Invalid format. Expected 'SOURCE->TARGET'.")
+
+        edge_key = f"{source}->{target}"
 
         # Check for duplicates
         if edge_key in raw_edge_set:
-            warnings.append(f"rawEdges[#{index}]: Duplicate edge detected ({edge_key}).")
+            warnings.append(f"rawEdges[#{key}]: Duplicate edge detected ({edge_key}).")
         raw_edge_set.add(edge_key)
 
         # Check node existence
         if source not in valid_nodes:
-            errors.append(f"rawEdges[#{index}]: Source node '{source}' does not exist in nodeInfo.")
+            errors.append(f"rawEdges[#{key}]: Source node '{source}' does not exist in nodeInfo.")
         if target not in valid_nodes:
-            errors.append(f"rawEdges[#{index}]: Target node '{target}' does not exist in nodeInfo.")
+            errors.append(f"rawEdges[#{key}]: Target node '{target}' does not exist in nodeInfo.")
 
         # Check self-loops
         if source == target:
-            warnings.append(f"rawEdges[#{index}]: Self-loop detected ({source} -> {target}).")
+            warnings.append(f"rawEdges[#{key}]: Self-loop detected ({source} -> {target}).")
 
     # Store for cross-reference (using a private key convention similar to JS)
     data['_rawEdgeSet'] = raw_edge_set
 
-# --- 2. Validate edgeRationale ---
-if not isinstance(data.get('edgeRationale'), dict):
-    errors.append("Missing 'edgeRationale' object.")
-else:
-    for key in data['edgeRationale']:
-        parts = key.split('-')
-        
-        if len(parts) != 2:
-            errors.append(f"edgeRationale['{key}']: Invalid format. Expected 'SOURCE-TARGET'.")
-            continue
 
-        source, target = parts
-
-        # Check if nodes exist
-        if source not in valid_nodes:
-            errors.append(f"edgeRationale['{key}']: Source node '{source}' is NOT a valid node.")
-        if target not in valid_nodes:
-            errors.append(f"edgeRationale['{key}']: Target node '{target}' is NOT a valid node.")
-
-        # Check consistency: Must exist in rawEdges
-        if '_rawEdgeSet' not in data or key not in data['_rawEdgeSet']:
-            errors.append(f"edgeRationale['{key}']: Defined here but MISSING from 'rawEdges' array.")
-
-
-# --- 3. Validate layers ---
+# --- 2. Validate layers ---
 result = validate_layer_structure(data.get('nodeInfo'))
 if result['valid']:
     print("✅ Validation Successful: Layers are continuous and complete.")
@@ -202,64 +206,53 @@ else:
             warnings.append(f"Node '{node}' is defined but not included in any layer.")
     """
 
-    # --- 4. Validate domains ---
-    hex_regex = re.compile(r'^#[0-9A-F]{6}$', re.IGNORECASE)
+# --- 3. Validate roles ---
+hex_regex = re.compile(r'^#[0-9A-F]{6}$', re.IGNORECASE)
 
-    if isinstance(data.get('domains'), dict):
-        for domain_name, config in data['domains'].items():
-            if not isinstance(config, dict):
-                errors.append(f"domains['{domain_name}']: Invalid configuration format.")
-                continue
-                
-            if 'color' not in config:
-                errors.append(f"domains['{domain_name}']: Missing 'color' property.")
-            elif not hex_regex.match(config['color']):
-                errors.append(f"domains['{domain_name}']: Invalid color format '{config['color']}'. Expected Hex (e.g., #FFFFFF).")
+if isinstance(data.get('roles'), dict):
+    for role_name, colour in data['roles'].items():
+            
+        if not hex_regex.match(colour):
+            errors.append(f"roles['{role_name}']: Invalid color format '{colour}'. Expected Hex (e.g., #FFFFFF).")
+else:
+    errors.append("Missing 'roles' object.")
 
-            if isinstance(config.get('nodes'), list):
-                for node_id in config['nodes']:
-                    if node_id not in valid_nodes:
-                        errors.append(f"domains['{domain_name}'].nodes: Node '{node_id}' does not exist in nodeInfo.")
-    else:
-        warnings.append("Missing 'domains' object. Node coloring may be default.")
-
-    # ---5. Logic Constraints: Mediators must have incoming edges ---
-    if isinstance(data.get('rawEdges'), list):
-        in_degree = {node: 0 for node in valid_nodes}
+# ---4. Logic Constraints: Mediators must have incoming edges ---
+if isinstance(data.get('edgeInfo'), dict):
+    in_degree = {node: 0 for node in valid_nodes}
         
-        for edge in data['rawEdges']:
-            if isinstance(edge, list) and len(edge) == 2:
-                _, target = edge
-                if target in valid_nodes:
-                    in_degree[target] += 1
+    for key, rationale in data['edgeInfo'].items():
+        source, target = split_edge_key(key)
+        if target is not None:
+            if target in valid_nodes:
+                in_degree[target] += 1
+    mediators = [
+        node_id for node_id, info in data['nodeInfo'].items() 
+        if isinstance(info, dict) and info.get('role') == 'Mediator'
+    ]
 
-        mediators = [
-            node_id for node_id, info in data['nodeInfo'].items() 
-            if isinstance(info, dict) and info.get('role') == 'Mediator'
-        ]
-
-        for node_id in mediators:
-            if in_degree.get(node_id, 0) == 0:
-                errors.append(f"LOGIC ERROR: Mediator '{node_id}' has 0 incoming edges. Every mediator must be influenced by at least one other node.")
+    for node_id in mediators:
+        if in_degree.get(node_id, 0) == 0:
+            errors.append(f"LOGIC ERROR: Mediator '{node_id}' has 0 incoming edges. Every mediator must be influenced by at least one other node.")
 
     # --- Final Report ---
-    print("\n" + "=" * 50)
+print("\n" + "=" * 50)
 
-    if len(errors) > 0:
-        print(f"❌ VALIDATION FAILED with {len(errors)} error(s):")
-        for err in errors:
-            print(f"   - {err}")
-        print("=" * 50)
-        print("Fix these errors in dag-data.json before committing.")
-        sys.exit(1)
+if len(errors) > 0:
+    print(f"❌ VALIDATION FAILED with {len(errors)} error(s):")
+    for err in errors:
+        print(f"   - {err}")
+    print("=" * 50)
+    print("Fix these errors in dag-data.json before committing.")
+    sys.exit(1)
 
-    if len(warnings) > 0:
-        print(f"⚠️  PASSED with {len(warnings)} warning(s):")
-        for w in warnings:
-            print(f"   - {w}")
-        print("=" * 50)
-    else:
-        print("✅ VALIDATION SUCCESSFUL! All constraints met.")
-        print("=" * 50)
+if len(warnings) > 0:
+    print(f"⚠️  PASSED with {len(warnings)} warning(s):")
+    for w in warnings:
+        print(f"   - {w}")
+    print("=" * 50)
+else:
+    print("✅ VALIDATION SUCCESSFUL! All constraints met.")
+    print("=" * 50)
 
 sys.exit(0)

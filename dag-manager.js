@@ -422,7 +422,7 @@ function initVisualization() {
   const defs = svg.append('defs');
   const mkArrow = (id, col) =>
     defs.append('marker').attr('id', id)
-      .attr('viewBox','0 -4 10 8').attr('refX', 24).attr('refY', 0)
+      .attr('viewBox','0 -4 10 8').attr('refX', 10).attr('refY', 0)
       .attr('markerWidth', 6).attr('markerHeight', 6).attr('orient', 'auto')
       .append('path').attr('d','M0,-4L10,0L0,4').attr('fill', col);
   mkArrow('ar-def',  '#656d9a');
@@ -433,7 +433,13 @@ function initVisualization() {
 
   // ── Force simulation ──────────────────────────────────────────────────────────
   const sim = d3.forceSimulation(nodes)
-    .force('link',    d3.forceLink(links).id(d => d.id).distance(110).strength(0.4))
+    .force('link',    d3.forceLink(links).id(d => d.id).distance(d => {
+      // Helper to get radius based on your existing logic
+      const getR = (node) => (node.id === EXPOSURE_NODE || node.id === OUTCOME_NODE) ? 31 : 25;
+      
+      // Calculate distance: Radius Source + Radius Target + Desired Gap (e.g., 20px)
+      return getR(d.source) + getR(d.target) + 160; 
+    }).strength(0.4))
     .force('charge',  d3.forceManyBody().strength(-380))
     .force('collide', d3.forceCollide(44))
     .force('x', d3.forceX(d => {
@@ -456,7 +462,7 @@ function initVisualization() {
     .on('mouseout',  hideTip);
 
   // ── Nodes ─────────────────────────────────────────────────────────────────────
-  const R = d => (d.id === 'HEE' || d.id === 'MH') ? 31 : 25;
+  const R = d => (d.id === EXPOSURE_NODE || d.id === OUTCOME_NODE) ? 31 : 25;
 
   const nodeSel = root.append('g').selectAll('g').data(nodes).join('g')
     .attr('class', 'node')
@@ -483,7 +489,7 @@ function initVisualization() {
       txt.append('tspan')
         .attr('x', 0)
         .attr('dy', i === 0 ? (lines.length === 1 ? '0.35em' : '-0.3em') : '1.15em')
-        .attr('font-size', d.id==='HEE'||d.id==='MH' ? '11px' : '9px')
+        .attr('font-size', d.id===EXPOSURE_NODE||d.id===OUTCOME_NODE ? '14px' : '10px')
         .text(ln)
     );
   });
@@ -495,13 +501,50 @@ function initVisualization() {
 
   // ── Tick ──────────────────────────────────────────────────────────────────────
   sim.on('tick', () => {
-    const updateLine = sel => sel
-      .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
-      .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
-    updateLine(linkSel);
-    updateLine(hitSel);
-    nodeSel.attr('transform', d => `translate(${d.x},${d.y})`);
-  });
+  // Helper to get node radius based on your logic
+  const getR = (d) => (d.id === EXPOSURE_NODE || d.id === OUTCOME_NODE) ? 31 : 25;
+
+  const updateLine = sel => sel
+    .attr('x1', d => {
+      // Calculate source edge
+      const dx = d.target.x - d.source.x;
+      const dy = d.target.y - d.source.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1; // Avoid divide by zero
+      const rSource = getR(d.source);
+      return d.source.x + (dx / dist) * rSource;
+    })
+    .attr('y1', d => {
+      const dx = d.target.x - d.source.x;
+      const dy = d.target.y - d.source.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const rSource = getR(d.source);
+      return d.source.y + (dy / dist) * rSource;
+    })
+    .attr('x2', d => {
+      // Calculate target edge (where arrow should point)
+      const dx = d.target.x - d.source.x;
+      const dy = d.target.y - d.source.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const rTarget = getR(d.target);
+      
+      // Subtract radius so line stops at edge. 
+      // Optional: Subtract extra pixels (e.g., -2) if you want a tiny gap before the edge.
+      return d.target.x - (dx / dist) * (rTarget); 
+    })
+    .attr('y2', d => {
+      const dx = d.target.x - d.source.x;
+      const dy = d.target.y - d.source.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const rTarget = getR(d.target);
+      return d.target.y - (dy / dist) * (rTarget);
+    });
+
+  updateLine(linkSel);
+  updateLine(hitSel);
+  
+  // Nodes remain centered at x,y
+  nodeSel.attr('transform', d => `translate(${d.x},${d.y})`);
+});
 
   // ── Tooltip ───────────────────────────────────────────────────────────────────
   const tip = document.getElementById('tooltip');

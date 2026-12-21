@@ -138,7 +138,9 @@ def convert_json_to_daggity(data, output_file):
             dag_type = "adjusted" 
         elif role == "Mediator":
             dag_type = "default" # Mediators are usually just nodes in the path
-            
+        elif role == "Latent":
+             dag_type = "Latent" # Mediators are usually just nodes in the path
+              
         daggity_lines.append(f' "{label}" [{dag_type}] ')
 
     daggity_lines.append("")
@@ -1012,6 +1014,8 @@ def convert_daggity_to_json(input_file, output_file):
                 node_type = "Outcome"
             elif "adjusted" in attrs:
                 node_type = "Confounder"
+            elif "latent" in attrs:
+                node_type = "Latent"
             else:
                 node_type = "Mediator" # Defaulting mediators based on your schema logic
             

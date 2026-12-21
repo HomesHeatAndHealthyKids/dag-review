@@ -479,9 +479,8 @@ function initVisualization() {
   nodeSel.append('circle')
     .attr('r', R)
     .attr('fill',         d => d.color)
-    .attr('stroke',       d => d.inAdj ? '#ffffff' : 'rgba(255,255,255,0.35)')
-    .attr('stroke-width', d => d.inAdj ? 4 : 1.2);
-
+    .attr('class',       d => d.inAdj ? 'adj-node' : 'std-node')
+  
   nodeSel.each(function(d) {
     const lines = DISPLAY[d.id].split('\n');
     const txt   = d3.select(this).append('text').attr('text-anchor','middle');
@@ -1048,10 +1047,20 @@ function initVisualization() {
   legendBody.innerHTML = htmlContent;
 })();
 
-  (function setGraphTitle(){
+  (function setGithubLinks(){
+    const txtElem = document.getElementById('about_txt');
+    if (txtElem)
+    {
+       txtElem.innerHTML  = `This version of their DAG code uses a JSON file to store all elements of the DAG. Updating the JSON will update the DAG.  DAG source code is available at <a href="https://github.com/${GH_OWNER}/${GH_REPO}" target="_blank">GitHub</a>. A static version of the documentation can be found at <a href="https://github.com/${GH_OWNER}/${GH_REPO}/blob/main/docs/graph-documentation.md" target="_blank">Graph Documentation</a>`
+    }
+    else 
+    {
+      console.error("Header text element not found")
+    }
+    })();
+
+    (function setGraphTitle(){
     const txtElem = document.getElementById('txt_header');
-    exposure_title = FULL_NAMES[EXPOSURE_NODE];
-    outcome_title = FULL_NAMES[OUTCOME_NODE];
     if (txtElem)
     {
        txtElem.innerHTML  = `${CHART_PARAMS.Title}<span class="arrow">·</span>${exposure_title}<span class="arrow">→</span>${outcome_title}`      
@@ -1061,7 +1070,6 @@ function initVisualization() {
       console.error("Header text element not founds")
     }
     })();
-
   // ── Tab switching (DAG / Definitions / Assumptions) ───────────────────────────
   const tabBtns = document.querySelectorAll('#tabs .tab');
   const dagView = document.getElementById('svg-container');

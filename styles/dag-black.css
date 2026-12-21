@@ -81,6 +81,17 @@ svg { width: 100%; height: 100%; display: block; }
   stroke: #ffd54a !important; stroke-width: 4 !important;
   filter: drop-shadow(0 0 8px rgba(255, 213, 74, 0.65));
 }
+/* Default style for standard nodes */
+.node circle.std-node {
+  stroke: rgba(255, 255, 255, 0.35) !important;
+  stroke-width: 1.2px !important;
+}
+
+/* Style for adjustment nodes */
+.node circle.adj-node {
+  stroke: #ffffff !important;
+  stroke-width: 4px !important;
+}
 .node.dimmed circle { opacity: 0.13; }
 .node.dimmed text { opacity: 0.13; }
 .node text {

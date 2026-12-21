@@ -58,6 +58,94 @@ def get_edge_list(edge_info):
             
     return edges
 
+def get_testable_assumptions(nodes, edges, exposure=None, outcome=None):
+    """
+    Identifies testable conditional independence assumptions (d-separation statements)
+    in a causal DAG using NetworkX.
+    
+    Args:
+        nodes (list): List of node identifiers (strings).
+        edges (list): List of tuples representing directed edges [(u, v), ...].
+        exposure (str, optional): Identifier for the exposure node. If provided, 
+                                  prioritizes assumptions involving the exposure.
+        outcome (str, optional): Identifier for the outcome node. If provided, 
+                                 prioritizes assumptions involving the outcome.
+        
+    Returns:
+        list: A list of dictionaries containing:
+              - 'node_a': First variable
+              - 'node_b': Second variable
+              - 'conditioning_set': Tuple of variables that d-separates A and B
+              - 'statement': Human-readable string (e.g., "A ⊥ B | C, D")
+    """
+    
+    # 1. Build the Directed Graph
+    G = nx.DiGraph()
+    G.add_nodes_from(nodes)
+    G.add_edges_from(edges)
+    
+    # Validate DAG
+    if not nx.is_directed_acyclic_graph(G):
+        raise ValueError("The provided graph contains cycles. A causal DAG must be acyclic.")
+
+    assumptions = []
+    all_nodes = set(nodes)
+    
+    # 2. Iterate over all unique pairs of nodes (A, B)
+    # We only test pairs that are NOT directly connected (no edge A->B or B->A).
+    # If they are connected, they are not independent by definition in the graph.
+    for u, v in itertools.combinations(nodes, 2):
+        if G.has_edge(u, v) or G.has_edge(v, u):
+            continue
+        
+        # Potential conditioning sets are subsets of all other nodes
+        other_nodes = list(all_nodes - {u, v})
+        
+        found_separator = False
+        
+        # Check conditioning sets of increasing size (0, 1, 2, ...)
+        # We stop at the first minimal set we find for this pair to keep it simple
+        for r in range(len(other_nodes) + 1):
+            if found_separator:
+                break
+                
+            for subset in itertools.combinations(other_nodes, r):
+                # Check d-separation
+                if d_separated(G, u, v, subset):
+                    
+                    # Optional: Filter for relevance if exposure/outcome provided
+                    # E.g., only show assumptions involving Exposure or Outcome to reduce noise
+                    if exposure or outcome:
+                        if exposure and exposure not in [u, v] and not any(x in subset for x in [exposure]):
+                             # Skip if neither node is exposure and exposure isn't in conditioning set? 
+                             # Actually, usually we want ANY testable implication, but for presentations
+                             # we often care most about: Exposure ⊥ Confounder | Other Confounders
+                             pass 
+                        
+                    assumptions.append({
+                        'node_a': u,
+                        'node_b': v,
+                        'conditioning_set': subset,
+                        'statement': f"{u} ⊥ {v} | {', '.join(subset) if subset else '∅'}"
+                    })
+                    found_separator = True
+                    break # Found a minimal set for this pair, move to next pair
+    
+    # Sort results: 
+    # 1. Prioritize pairs involving Exposure or Outcome if specified
+    # 2. Then by size of conditioning set (simpler is better)
+    def sort_key(item):
+        score = 0
+        if exposure and (exposure in [item['node_a'], item['node_b']] or exposure in item['conditioning_set']):
+            score -= 1
+        if outcome and (outcome in [item['node_a'], item['node_b']] or outcome in item['conditioning_set']):
+            score -= 1
+        return (score, len(item['conditioning_set']), item['statement'])
+
+    assumptions.sort(key=sort_key)
+    
+    return assumptions
+
 def load_data():
 
     with INPUT_FILE.open(encoding="utf-8") as f:
@@ -666,7 +754,7 @@ def sensitivity_analysis(data, baseline_sets, exposure, outcome):
 # Generate Markdown report
 # ============================================================
 
-def generate_markdown(data, graph, exposure, outcome, baseline_sets, scenarios):
+def generate_markdown(data, graph, exposure, outcome, baseline_sets, scenarios, testable_assumptions):
 
     node_info = data["nodeInfo"]
 
@@ -776,14 +864,17 @@ def generate_markdown(data, graph, exposure, outcome, baseline_sets, scenarios):
         data,
         list(graph.edges)
     )
-
+    testable_assumptions_md = "\n".join([x['statement'] for x in testable_assumptions])
     report = f""" 
 # Causal DAG Review - {data['chartParams']['Title']}
 ## Owner: {data['githubParams']['Owner']} 
 ## Date: {datetime.today().strftime('%Y-%m-%d')}
 
 
-Automatically generated from `dag-data.json`. Do not edit this file manually. Changes to `dag-data.json1` will generate changes to this file automatically.
+Automatically generated from `dag-data.json`. Do not edit this file manually. Changes to `dag-data.json` will generate changes to this file automatically.
+
+A causal graph is useful for causal inference and helps to identify which variables to control for. The causal graph tells us which variables are independent, dependent, or conditionally independent, and can be used to derive non-parametric causal effect estimators.
+The causal graph makes these assumptions about the data explicit.
 
 ## 1. Overview
 
@@ -812,7 +903,13 @@ Edges: {graph.number_of_edges()}
 
 ## 5. Minimal Adjustment Sets
 
-Calculated using `minimal_adjustment_sets` function.
+Calculated using the 'minimal_adjustment_sets' function. This identifies the smallest set of variables (*X*) required to satisfy the [Ignorability Assumption](https://en.wikipedia.org/wiki/Ignorability) (also known as Conditional Exchangeability).
+
+This assumption posits that within strata of *X*, the assignment of the exposure is 'as good as random.' Mathematically, this means the potential outcomes ($Y^a$) are independent of the actual treatment ($A$) conditional on $X$: 
+
+$Y^a ⊥ A∣X$.
+
+By adjusting for this minimal set, we block all non-causal 'backdoor' paths between the exposure and the outcome, allowing us to interpret the remaining association as the causal effect."
 
 {format_sets(baseline_sets)}
 
@@ -834,7 +931,12 @@ The original graph is used as the baseline.
 
 { sensitivity_md }
 
-## 9. Interpretation
+## 9. Testable Assumptions
+
+These are sets of variables that are conditionally independent. So, regressing one of the variables against the other should result in a regression coefficient of 0 for the conditionally independent variable.
+{ testable_assumptions_md }
+
+## 10. Interpretation
 
 Adjustment sets are inclusion-minimal sets satisfying
 the back-door criterion. Different minimal sets may
@@ -890,6 +992,13 @@ def main():
         outcome
     )
 
+    print("Getting Testable Assumptions...")
+    testable_assumptions = get_testable_assumptions(
+        nodes, 
+        edges, 
+        exposure, 
+        outcome
+    )
     print("Generating Markdown report...")
 
     generate_markdown(
@@ -898,7 +1007,8 @@ def main():
         exposure,
         outcome,
         baseline_sets,
-        scenarios
+        scenarios,
+        testable_assumptions
     )
 
     print("Generating Daggity file from JSON...")

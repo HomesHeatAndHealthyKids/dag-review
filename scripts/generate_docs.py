@@ -58,7 +58,7 @@ def get_edge_list(edge_info):
             
     return edges
 
-def get_testable_assumptions(nodes, edges, exposure=None, outcome=None):
+def get_testable_assumptions(nodes, edges, exposure=None, outcome=None, node_info=None):
     """
     Identifies testable conditional independence assumptions (d-separation statements)
     in a causal DAG using NetworkX.
@@ -121,14 +121,22 @@ def get_testable_assumptions(nodes, edges, exposure=None, outcome=None):
                              # Actually, usually we want ANY testable implication, but for presentations
                              # we often care most about: Exposure ⊥ Confounder | Other Confounders
                              pass 
-                        
-                    assumptions.append({
-                        'node_a': u,
-                        'node_b': v,
-                        'conditioning_set': subset,
-                        'statement': f"{u} ⊥ {v} | {', '.join(subset) if subset else '∅'}"
-                    })
-                    found_separator = True
+                    if node_info is not None:    
+                        subset_names = [node_info[x]['name'] for x in subset]
+                        assumptions.append({
+                            'node_a': u,
+                            'node_b': v,
+                            'conditioning_set': subset_names,
+                            'statement': f"{ node_info[u]['name']} ⊥ {node_info[v]['name']} | {', '.join(subset_names) if subset else '∅'}"
+                        })                    
+                    else:
+                        assumptions.append({
+                            'node_a': u,
+                            'node_b': v,
+                            'conditioning_set': subset,
+                            'statement': f"{u} ⊥ {v} | {', '.join(subset) if subset else '∅'}"
+                        })
+                        found_separator = True
                     break # Found a minimal set for this pair, move to next pair
     
     # Sort results: 
@@ -595,7 +603,7 @@ def md_table(headers, rows):
     return "\n".join(result)
 
 
-def format_sets(sets):
+def format_sets(sets, node_info):
 
     if not sets:
         return "*No valid adjustment sets found.*"
@@ -605,7 +613,8 @@ def format_sets(sets):
     for i, s in enumerate(sets, 1):
 
         if s:
-            contents = ", ".join(sorted(s))
+            s_list = [node_info[x]['name'] for x in s]
+            contents = ", ".join(sorted(s_list))
         else:
             contents = "Empty set"
 
@@ -844,7 +853,7 @@ def generate_markdown(data, graph, exposure, outcome, baseline_sets, scenarios, 
         if result["sets"] is None:
             sets_md = "*Not calculated: graph contains a cycle.*"
         else:
-            sets_md = format_sets(result["sets"])
+            sets_md = format_sets(result["sets"], node_info)
 
         sensitivity_sections.append(
             f"""
@@ -864,7 +873,10 @@ def generate_markdown(data, graph, exposure, outcome, baseline_sets, scenarios, 
         data,
         list(graph.edges)
     )
-    testable_assumptions_md = "\n".join([x['statement'] for x in testable_assumptions])
+    testable_sections = []
+    for i, result in enumerate(testable_assumptions, 1):
+        testable_sections.append(f"{i}. {result['statement']}")
+    testable_assumptions_md = "\n".join(testable_sections)
     report = f""" 
 # Causal DAG Review - {data['chartParams']['Title']}
 ## Owner: {data['githubParams']['Owner']} 
@@ -911,7 +923,7 @@ $Y^a ⊥ A∣X$.
 
 By adjusting for this minimal set, we block all non-causal 'backdoor' paths between the exposure and the outcome, allowing us to interpret the remaining association as the causal effect."
 
-{format_sets(baseline_sets)}
+{format_sets(baseline_sets, node_info)}
 
 Number of minimal adjustment sets: **{len(baseline_sets)}**
 
@@ -997,7 +1009,8 @@ def main():
         nodes, 
         edges, 
         exposure, 
-        outcome
+        outcome,
+        data["nodeInfo"]
     )
     print("Generating Markdown report...")
 

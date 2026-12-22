@@ -1,10 +1,20 @@
 export class GitHubParams {
-// Class that manages the GitHub Repo and the list of issues stored on GitHub  
-// GitHub Repo Parameters
+  // ═════════════════════════════════════════════════════════════════════════════
+  // ── Expert-feedback layer (GitHub Issues integration) ────────────────────────
+  // ═════════════════════════════════════════════════════════════════════════════
+  // To deploy: set Owner and Repo to your GitHub username and repository in the JSON file.
+  // The repo must be public, and issues must be enabled. Suggested labels (create
+  // them once in the repo's Issues → Labels tab): edge, node, general,
+  // add-edge, remove-edge, reverse-edge.
+
+  // This class manages the GitHub Repo and the list of issues stored on GitHub  
+ 
+  // GitHub Repo Parameters
   Owner = 'GH_Owner';
   Repo = 'GH_Repo';
   Label = 'GH_Label';
-// GitHub List of issues
+ 
+  // GitHub List of issues
   edges = {}      // keyed by 'S-T'  → { issues: [{number,title,url,up,down,state}], up, down }
   nodes = {}      // keyed by node id
   general = []   // issues with no edge/node target
@@ -43,6 +53,17 @@ export class GitHubParams {
     return `https://github.com/${this.Owner}/${this.Repo}`
   };
 
+  // Parse an issue title like "[edge] EC -> HEE: ..." or "[node] HEE: ..."
+  // Returns { kind, key } or null.
+  #parseIssueTitle(title) {
+    const edgeMatch = title.match(/^\s*\[edge\]\s*([A-Za-z_]+)\s*(?:->|→)\s*([A-Za-z_]+)/);
+    if (edgeMatch) return { kind: 'edge', key: `${edgeMatch[1]}-${edgeMatch[2]}` };
+    const nodeMatch = title.match(/^\s*\[node\]\s*([A-Za-z_]+)/);
+    if (nodeMatch) return { kind: 'node', key: nodeMatch[1] };
+    if (/^\s*\[general\]/i.test(title)) return { kind: 'general', key: null };
+    return null;
+  }
+
   setFbStatus(state, text) {
     const el = document.getElementById('fb-status');
     if (!el) return;
@@ -70,7 +91,7 @@ export class GitHubParams {
 
       for (const issue of issues) {
         if (issue.pull_request) continue;  // skip PRs
-        const parsed = parseIssueTitle(issue.title);
+        const parsed = this.#parseIssueTitle(issue.title);
         if (!parsed) continue;
         const up   = (issue.reactions && issue.reactions['+1'])   || 0;
         const down = (issue.reactions && issue.reactions['-1'])   || 0;

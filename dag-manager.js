@@ -40,43 +40,14 @@ loadData();
 
 function initVisualization() {
   // Your existing D3 code goes here, now using the loaded variables
-    // ── Node / link objects ───────────────────────────────────────────────────────
   
-
+  
+  // ── Node / link objects ───────────────────────────────────────────────────────
   const nodes = CAUSAL_DAG.getD3Nodes()
   const nodeById = Object.fromEntries(nodes.map(node => [node.id, node]));
 
   const links = CAUSAL_DAG.getEdgeList().map(([s, t]) => ({ source: s, target: t }));
 
-  // ═════════════════════════════════════════════════════════════════════════════
-  // ── Expert-feedback layer (GitHub Issues integration) ────────────────────────
-  // ═════════════════════════════════════════════════════════════════════════════
-  // To deploy: set Owner and Repo to your GitHub username and repository in the JSON file.
-  // The repo must be public, and issues must be enabled. Suggested labels (create
-  // them once in the repo's Issues → Labels tab): edge, node, general,
-  // add-edge, remove-edge, reverse-edge.
-
-  // Parse an issue title like "[edge] EC -> HEE: ..." or "[node] HEE: ..."
-  // Returns { kind, key } or null.
-  function parseIssueTitle(title) {
-    const edgeMatch = title.match(/^\s*\[edge\]\s*([A-Za-z_]+)\s*(?:->|→)\s*([A-Za-z_]+)/);
-    if (edgeMatch) return { kind: 'edge', key: `${edgeMatch[1]}-${edgeMatch[2]}` };
-    const nodeMatch = title.match(/^\s*\[node\]\s*([A-Za-z_]+)/);
-    if (nodeMatch) return { kind: 'node', key: nodeMatch[1] };
-    if (/^\s*\[general\]/i.test(title)) return { kind: 'general', key: null };
-    return null;
-  }
-
- 
-
-  // HTML for the feedback section of an edge panel.
-
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, c => ({
-      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-    }[c]));
-  }
 
   
   // Kick off the fetch as soon as the DOM is ready (the rest of the script

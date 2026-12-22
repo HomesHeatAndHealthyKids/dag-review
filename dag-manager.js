@@ -56,14 +56,6 @@ function initVisualization() {
   // them once in the repo's Issues → Labels tab): edge, node, general,
   // add-edge, remove-edge, reverse-edge.
 
-  const FEEDBACK = {
-    edges: {},      // keyed by 'S-T'  → { issues: [{number,title,url,up,down,state}], up, down }
-    nodes: {},      // keyed by node id
-    general: [],    // issues with no edge/node target
-    loaded: false,
-    error: null,
-  };
-
   // Parse an issue title like "[edge] EC -> HEE: ..." or "[node] HEE: ..."
   // Returns { kind, key } or null.
   function parseIssueTitle(title) {
@@ -75,167 +67,10 @@ function initVisualization() {
     return null;
   }
 
-  function setFbStatus(state, text) {
-    const el = document.getElementById('fb-status');
-    if (!el) return;
-    el.classList.remove('ok', 'err');
-    if (state === 'ok')  el.classList.add('ok');
-    if (state === 'err') el.classList.add('err');
-    el.querySelector('.txt').textContent = text;
-  }
-
-  async function fetchFeedback() {
-    if (GH_PARAMS.Owner === 'YOUR_GITHUB_USERNAME') {
-      setFbStatus('err', 'feedback: not configured');
-      FEEDBACK.error = 'GH_OWNER not configured';
-      return;
-    }
-    setFbStatus('', 'feedback: loading…');
-    try {
-      // GitHub REST API: list all issues with our label, paginated up to 100/page.
-      // Closed issues are included so resolved discussions remain visible.
-      const url = GH_PARAMS.issueUrl();
-      const res = await fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const issues = await res.json();
-
-      for (const issue of issues) {
-        if (issue.pull_request) continue;  // skip PRs
-        const parsed = parseIssueTitle(issue.title);
-        if (!parsed) continue;
-        const up   = (issue.reactions && issue.reactions['+1'])   || 0;
-        const down = (issue.reactions && issue.reactions['-1'])   || 0;
-        const entry = {
-          number: issue.number,
-          title:  issue.title,
-          url:    issue.html_url,
-          state:  issue.state,
-          up, down,
-          labels: (issue.labels || []).map(l => l.name),
-        };
-        if (parsed.kind === 'edge') {
-          if (!FEEDBACK.edges[parsed.key]) FEEDBACK.edges[parsed.key] = { issues: [], up: 0, down: 0 };
-          FEEDBACK.edges[parsed.key].issues.push(entry);
-          FEEDBACK.edges[parsed.key].up   += up;
-          FEEDBACK.edges[parsed.key].down += down;
-        } else if (parsed.kind === 'node') {
-          if (!FEEDBACK.nodes[parsed.key]) FEEDBACK.nodes[parsed.key] = { issues: [], up: 0, down: 0 };
-          FEEDBACK.nodes[parsed.key].issues.push(entry);
-          FEEDBACK.nodes[parsed.key].up   += up;
-          FEEDBACK.nodes[parsed.key].down += down;
-        } else {
-          FEEDBACK.general.push(entry);
-        }
-      }
-      FEEDBACK.loaded = true;
-      const total = issues.filter(i => !i.pull_request).length;
-      setFbStatus('ok', `feedback: ${total} issue${total === 1 ? '' : 's'}`);
-      renderIssueBadges();
-    } catch (e) {
-      FEEDBACK.error = e.message;
-      setFbStatus('err', 'feedback: offline');
-      console.warn('Could not fetch GitHub issues:', e);
-    }
-  }
-
  
-  // HTML for the feedback section of a node panel.
-  function renderNodeFeedback(nodeId) {
-    if (!FEEDBACK.loaded && !FEEDBACK.error) {
-      return `<div class="fb-sec">Expert feedback</div><div class="fb-loading">Loading…</div>`;
-    }
-    if (FEEDBACK.error) {
-      return `<div class="fb-sec">Expert feedback</div>
-              <div class="fb-error">Cannot reach GitHub. Try again later.</div>`;
-    }
-    const data = FEEDBACK.nodes[nodeId];
-    const issueList = data ? data.issues : [];
-    const up = data ? data.up : 0, down = data ? data.down : 0;
-    const summary = issueList.length
-      ? `<span class="up">👍 ${up}</span><span class="down">👎 ${down}</span>
-        <span style="color:#8a92b8">· ${issueList.length} thread${issueList.length === 1 ? '' : 's'}</span>`
-      : `<span class="none">No feedback yet on this node.</span>`;
-    const list = issueList.slice(0, 5).map(i => `
-      <a class="fb-issue" href="${i.url}" target="_blank" rel="noopener">
-        <span class="ttl">#${i.number} · ${escapeHtml(i.title)}</span>
-        <span class="meta"><span class="u">👍 ${i.up}</span><span class="d">👎 ${i.down}</span>${i.state === 'closed' ? '<span style="color:#8a92b8">closed</span>' : ''}</span>
-      </a>`).join('');
-    const fullName = CAUSAL_DAG.getName(nodeId);
-    const commentBody = `**Node:** ${fullName} (\`${nodeId}\`)\n\n**Your comment:**\n\n\n---\n*Please react with 👍 to support, 👎 to decline once the discussion has settled.*\n`;
-    const proposeEdgeBody = `**Propose a new edge involving:** ${fullName} (\`${nodeId}\`)\n\n**Direction (X → Y):**\n\n**Justification (mechanism, citation if any):**\n\n\n---\n*Please react with 👍 to support, 👎 to decline once the discussion has settled.*\n`;
-    return `
-      <div class="fb-sec">Expert feedback</div>
-      <div class="fb-summary">${summary}</div>
-      ${list}
-      <div class="fb-actions">
-        <a class="fb-btn primary" target="_blank" rel="noopener"
-          href="${GH_PARAMS.newIssueUrl({
-            title: `[node] ${nodeId}: `,
-            body: commentBody,
-            labels: ['node']
-          })}">Comment on node</a>
-        <a class="fb-btn" target="_blank" rel="noopener"
-          href="${GH_PARAMS.newIssueUrl({
-            title: `[node] ${nodeId}: propose new edge involving this node`,
-            body: proposeEdgeBody,
-            labels: ['node', 'add-edge']
-          })}">Propose new edge</a>
-      </div>
-    `;
-  }
 
   // HTML for the feedback section of an edge panel.
-  function renderEdgeFeedback(s, t) {
-    if (!FEEDBACK.loaded && !FEEDBACK.error) {
-      return `<div class="fb-sec">Expert feedback</div><div class="fb-loading">Loading…</div>`;
-    }
-    if (FEEDBACK.error) {
-      return `<div class="fb-sec">Expert feedback</div>
-              <div class="fb-error">Cannot reach GitHub. Try again later.</div>`;
-    }
-    const key = `${s}-${t}`;
-    const data = FEEDBACK.edges[key];
-    const issueList = data ? data.issues : [];
-    const up = data ? data.up : 0, down = data ? data.down : 0;
-    const summary = issueList.length
-      ? `<span class="up">👍 ${up}</span><span class="down">👎 ${down}</span>
-        <span style="color:#8a92b8">· ${issueList.length} thread${issueList.length === 1 ? '' : 's'}</span>`
-      : `<span class="none">No feedback yet on this edge.</span>`;
-    const list = issueList.slice(0, 5).map(i => `
-      <a class="fb-issue" href="${i.url}" target="_blank" rel="noopener">
-        <span class="ttl">#${i.number} · ${escapeHtml(i.title)}</span>
-        <span class="meta"><span class="u">👍 ${i.up}</span><span class="d">👎 ${i.down}</span>${i.state === 'closed' ? '<span style="color:#8a92b8">closed</span>' : ''}</span>
-      </a>`).join('');
-    const sName = CAUSAL_DAG.getName(s), tName = CAUSAL_DAG.getName(t);
-    const commentBody = `**Edge:** ${sName} → ${tName} (\`${s} → ${t}\`)\n\n**Your comment:**\n\n\n---\n*Please react with 👍 to support, 👎 to decline once the discussion has settled.*\n`;
-    const removeBody = `**Edge proposed for removal:** ${sName} → ${tName} (\`${s} → ${t}\`)\n\n**Reason this edge should be removed (no causal mechanism, weak evidence, confounding by a node already in the DAG, etc.):**\n\n\n---\n*Please react with 👍 to support removal, 👎 to keep the edge.*\n`;
-    const reverseBody = `**Edge proposed for reversal:** currently ${sName} → ${tName}; propose ${tName} → ${sName} (\`${t} → ${s}\`)\n\n**Reason the direction should be reversed (temporal ordering, mechanism, etc.):**\n\n\n---\n*Please react with 👍 to support reversal, 👎 to keep the current direction.*\n`;
-    return `
-      <div class="fb-sec">Expert feedback</div>
-      <div class="fb-summary">${summary}</div>
-      ${list}
-      <div class="fb-actions">
-        <a class="fb-btn primary" target="_blank" rel="noopener"
-          href="${newIssueUrl({
-            title: `[edge] ${s} -> ${t}: `,
-            body: commentBody,
-            labels: ['edge']
-          })}">Comment</a>
-        <a class="fb-btn" target="_blank" rel="noopener"
-          href="${newIssueUrl({
-            title: `[edge] ${s} -> ${t}: propose removal`,
-            body: removeBody,
-            labels: ['edge', 'remove-edge']
-          })}">Propose removal</a>
-        <a class="fb-btn" target="_blank" rel="noopener"
-          href="${newIssueUrl({
-            title: `[edge] ${s} -> ${t}: propose reversal`,
-            body: reverseBody,
-            labels: ['edge', 'reverse-edge']
-          })}">Propose reversal</a>
-      </div>
-    `;
-  }
+
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, c => ({
@@ -243,28 +78,10 @@ function initVisualization() {
     }[c]));
   }
 
-  // Draw small yellow badges on nodes that have open feedback. Edge badges
-  // are intentionally omitted because the force simulation moves edge midpoints
-  // every tick, which would require expensive per-tick badge repositioning and
-  // add visual noise. Edges surface their feedback when clicked instead.
-  function renderIssueBadges() {
-    if (!window.__nodeSel) return;  // SVG not ready
-    // Remove existing badges first (this function is idempotent)
-    window.__nodeSel.selectAll('.issue-badge-group').remove();
-
-    window.__nodeSel.each(function(d) {
-      const data = FEEDBACK.nodes[d.id];
-      if (!data || data.issues.length === 0) return;
-      const g = d3.select(this).append('g').attr('class', 'issue-badge-group')
-        .attr('transform', `translate(20, -20)`);
-      g.append('circle').attr('class', 'issue-badge').attr('r', 8);
-      g.append('text').attr('class', 'issue-badge-text').text(data.issues.length);
-    });
-  }
-
+  
   // Kick off the fetch as soon as the DOM is ready (the rest of the script
   // runs immediately after this; the fetch resolves asynchronously).
-  fetchFeedback();
+  GH_PARAMS.fetchFeedback(window.__nodeSel, this);
   // ═════════════════════════════════════════════════════════════════════════════
 
   // ── Domain toggle buttons ─────────────────────────────────────────────────────
@@ -371,7 +188,8 @@ function initVisualization() {
   // Expose the node selection so the feedback layer can attach badges.
   // If feedback has already loaded before this point, render badges now.
   window.__nodeSel = nodeSel;
-  if (FEEDBACK.loaded) renderIssueBadges();
+  
+  GH_PARAMS.renderIssueBadges(window.__nodeSel, this);
 
   // ── Tick ──────────────────────────────────────────────────────────────────────
   sim.on('tick', () => {
@@ -485,7 +303,7 @@ function initVisualization() {
       <div>${[...parents].map(id => `<span class="badge">${CAUSAL_DAG.Nodes[id].display_name.replace('\n',' ')}</span>`).join('') || '<span style="color:#444">—</span>'}</div>
       <div class="sec">Direct effects (${children.size})</div>
       <div>${[...children].map(id => `<span class="badge">${CAUSAL_DAG.Nodes[id].display_name.replace('\n',' ')}</span>`).join('') || '<span style="color:#444">—</span>'}</div>
-      ${renderNodeFeedback(d.id)}`;
+      ${GH_PARAMS.getNodeFeedback(d.id, CAUSAL_DAG)}`;
     document.getElementById('panel').classList.add('on');
   }
 
@@ -507,10 +325,10 @@ function initVisualization() {
     const rationale = CAUSAL_DAG.Edges[key] || 'No rationale recorded for this edge.';
     const pnl = document.getElementById('panel-content');
     pnl.innerHTML = `
-      <div class="edge-arrow">${CAUSAL_DAG.getNam(s)} → ${CAUSAL_DAG.getName(t)}</div>
-      <div class="sub">${nodeDomain[s]} → ${nodeDomain[t]}</div>
+      <div class="edge-arrow">${CAUSAL_DAG.getName(s)} → ${CAUSAL_DAG.getName(t)}</div>
+      <div class="sub">${CAUSAL_DAG.Nodes[s].role} → ${CAUSAL_DAG.Nodes[t].role}</div>
       <div class="edge-body">${rationale}</div>
-      ${renderEdgeFeedback(s, t)}`;
+      ${GH_PARAMS.getEdgeFeedback(s, t,  CAUSAL_DAG)}`;
     document.getElementById('panel').classList.add('on');
   }
 
@@ -642,19 +460,8 @@ function initVisualization() {
 
   // -- Fill in the legend automatically
   CAUSAL_DAG.setLegendText();
-
-
-  (function setGithubLinks(){
-    const txtElem = document.getElementById('about_txt');
-    if (txtElem)
-    {
-       txtElem.innerHTML  = `This version of their DAG code uses a JSON file to store all elements of the DAG. Updating the JSON will update the DAG.  DAG source code is available at <a href="${GH_PARAMS.repoUrl()}" target="_blank">GitHub</a>. A static version of the documentation can be found at <a href="${GH_PARAMS.graphDocUrl("graph-documentation.md")}" target="_blank">Graph Documentation</a>`
-    }
-    else 
-    {
-      console.error("Header text element not found")
-    }
-    })();
+  
+  GH_PARAMS.setGithubLinks();
 
 
   // ── Tab switching (DAG / Definitions / Assumptions) ───────────────────────────

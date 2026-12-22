@@ -1,97 +1,12 @@
 // ── Edge rationale (parsed from dag-data.json) ───────────────────────────────
 
 import { GitHubParams } from "./github-params.js";
-
-let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, EXPOSURE_NODE, OUTCOME_NODE, EXCLUDED_EDGES, PLAUSIBLE_BIDIRECTIONAL_EDGES, rawEdges, GH_PARAMS, CHART_PARAMS;
-
-function createNodeNameMap(data) {
-  return Object.entries(data).reduce((accumulator, [nodeKey, nodeValue]) => {
-    accumulator[nodeKey] = nodeValue.name;
-    return accumulator;
-  }, {});
-};
-
-function createNodeDisplayMap(data) {
-  return Object.entries(data).reduce((accumulator, [nodeKey, nodeValue]) => {
-    accumulator[nodeKey] = nodeValue.display_name;
-    return accumulator;
-  }, {});
-};
-
-function createLayersList(nodeInfo) {
-  // Create an object to hold arrays for each layer index
-  const layersMap = {};
-
-  // Iterate over each node in the nodeInfo dictionary
-  for (const [nodeId, data] of Object.entries(nodeInfo)) {
-    const layerIndex = data.layer;
-    
-    // Initialize the array for this layer if it doesn't exist
-    if (!layersMap[layerIndex]) {
-      layersMap[layerIndex] = [];
-    }
-    
-    // Add the node ID to the corresponding layer array
-    layersMap[layerIndex].push(nodeId);
-  }
-
-  // Get the maximum layer index to ensure we create a contiguous array
-  const maxLayer = Math.max(...Object.keys(layersMap).map(Number));
-  
-  // Convert the map object into a sorted array of arrays
-  const layersList = [];
-  for (let i = 0; i <= maxLayer; i++) {
-    // If a layer has no nodes (gap in data), push an empty array or skip as needed
-    layersList.push(layersMap[i] || []);
-  }
-
-  return layersList;
-};
+import { CausalDAG } from "./causal-dag.js";
 
 
-function get_edge_list(edgeInfo) {
-  return Object.keys(edgeInfo).map(key => {
-    // Normalize the separator: replace any single dash or arrow variation with a standard splitter
-    // This handles both "A->B" and the potential "A-B" typo in your data
-    const normalizedKey = key.replace(/->|–|—/, '|').replace('-', '|');
-    
-    const parts = normalizedKey.split('|');
-    
-    // Ensure we only return valid pairs if the split worked correctly
-    if (parts.length === 2) {
-      return [parts[0].trim(), parts[1].trim()];
-    }
-    
-    // Fallback or error handling if a key doesn't match expected format
-    console.warn(`Could not parse edge key: ${key}`);
-    return null;
-  }).filter(item => item !== null); // Remove any nulls from failed parses
-};
 
-// build a list of domains with the nodes that satisfy that role
-function build_domain_dict(roles, nodeInfo) {
-  // Initialize the result object with keys from the roles dictionary
-  const domainDict = {};
-  
-  for (const [roleName, color] of Object.entries(roles)) {
-    domainDict[roleName] = {
-      color: color,
-      nodes: []
-    };
-  }
+let CAUSAL_DAG, GH_PARAMS;
 
-  // Iterate over each node in nodeInfo to populate the nodes arrays
-  for (const [nodeId, nodeData] of Object.entries(nodeInfo)) {
-    const role = nodeData.role;
-    
-    // Only add if the role exists in our roles dictionary
-    if (domainDict.hasOwnProperty(role)) {
-      domainDict[role].nodes.push(nodeId);
-    }
-  }
-
-  return domainDict;
-};
 
 // ── Load the DAG (parsed from dag-data.json) ───────────────────────────────L
 
@@ -106,26 +21,11 @@ async function loadData() {
     
     const data = await response.json();
 
-    // Assign data to your global constants
-    EDGE_RATIONALE = data.edgeInfo;
-    DOMAINS = build_domain_dict(data.roles, data.nodeInfo);
-    FULL_NAMES = createNodeNameMap(data.nodeInfo);
-    NODE_INFO = data.nodeInfo;
-    LAYERS = createLayersList(data.nodeInfo);
-    DISPLAY = createNodeDisplayMap(data.nodeInfo);
-    EXCLUDED_EDGES = data.excludedEdges;
-    PLAUSIBLE_BIDIRECTIONAL_EDGES = data.plausibleBidirectionalEdges;
-    EXPOSURE_NODE = DOMAINS.Exposure.nodes[0];  // Assuming there's only one exposure node
-    OUTCOME_NODE = DOMAINS.Outcome.nodes[0];  // Assuming there's only one outcome node
-    
-    // Convert the array back to a Set if your logic depends on it being a Set
-    ADJ = new Set(data.adj); 
-    
-    rawEdges = get_edge_list(EDGE_RATIONALE);
+    CAUSAL_DAG = new CausalDAG(data);
 
     GH_PARAMS = new GitHubParams(data);
 
-    CHART_PARAMS = data.chartParams;      
+      
 
     // Initialize your visualization only after data is loaded
     initVisualization(); 
@@ -141,30 +41,12 @@ loadData();
 function initVisualization() {
   // Your existing D3 code goes here, now using the loaded variables
     // ── Node / link objects ───────────────────────────────────────────────────────
-  const nodeColor  = {};
-  const nodeDomain = {};
-  for (const [dom, info] of Object.entries(DOMAINS))
-    for (const n of info.nodes) { nodeColor[n] = info.color; nodeDomain[n] = dom; }
+  
 
-  const W    = document.getElementById('svg-container').clientWidth;
-  const HSVG = document.getElementById('svg-container').clientHeight;
-  const XS   = W    / (LAYERS.length + 1);
-  const YS   = HSVG / 8;
+  const nodes = CAUSAL_DAG.getD3Nodes()
+  const nodeById = Object.fromEntries(nodes.map(node => [node.id, node]));
 
-  const nodeById = {};
-  const nodes = Object.keys(FULL_NAMES).map(id => {
-    let lx = 0, lyRel = 0;
-    for (let i = 0; i < LAYERS.length; i++) {
-      const idx = LAYERS[i].indexOf(id);
-      if (idx !== -1) { lx = i; lyRel = idx - (LAYERS[i].length - 1) / 2; break; }
-    }
-    const obj = { id, x: (lx + 1) * XS, y: HSVG / 2 + lyRel * YS,
-                  color: nodeColor[id], domain: nodeDomain[id], inAdj: ADJ.has(id) };
-    nodeById[id] = obj;
-    return obj;
-  });
-
-  const links = rawEdges.map(([s, t]) => ({ source: s, target: t }));
+  const links = CAUSAL_DAG.getEdgeList().map(([s, t]) => ({ source: s, target: t }));
 
   // ═════════════════════════════════════════════════════════════════════════════
   // ── Expert-feedback layer (GitHub Issues integration) ────────────────────────
@@ -278,7 +160,7 @@ function initVisualization() {
         <span class="ttl">#${i.number} · ${escapeHtml(i.title)}</span>
         <span class="meta"><span class="u">👍 ${i.up}</span><span class="d">👎 ${i.down}</span>${i.state === 'closed' ? '<span style="color:#8a92b8">closed</span>' : ''}</span>
       </a>`).join('');
-    const fullName = FULL_NAMES[nodeId];
+    const fullName = CAUSAL_DAG.getName(nodeId);
     const commentBody = `**Node:** ${fullName} (\`${nodeId}\`)\n\n**Your comment:**\n\n\n---\n*Please react with 👍 to support, 👎 to decline once the discussion has settled.*\n`;
     const proposeEdgeBody = `**Propose a new edge involving:** ${fullName} (\`${nodeId}\`)\n\n**Direction (X → Y):**\n\n**Justification (mechanism, citation if any):**\n\n\n---\n*Please react with 👍 to support, 👎 to decline once the discussion has settled.*\n`;
     return `
@@ -324,7 +206,7 @@ function initVisualization() {
         <span class="ttl">#${i.number} · ${escapeHtml(i.title)}</span>
         <span class="meta"><span class="u">👍 ${i.up}</span><span class="d">👎 ${i.down}</span>${i.state === 'closed' ? '<span style="color:#8a92b8">closed</span>' : ''}</span>
       </a>`).join('');
-    const sName = FULL_NAMES[s], tName = FULL_NAMES[t];
+    const sName = CAUSAL_DAG.getName(s), tName = CAUSAL_DAG.getName(t);
     const commentBody = `**Edge:** ${sName} → ${tName} (\`${s} → ${t}\`)\n\n**Your comment:**\n\n\n---\n*Please react with 👍 to support, 👎 to decline once the discussion has settled.*\n`;
     const removeBody = `**Edge proposed for removal:** ${sName} → ${tName} (\`${s} → ${t}\`)\n\n**Reason this edge should be removed (no causal mechanism, weak evidence, confounding by a node already in the DAG, etc.):**\n\n\n---\n*Please react with 👍 to support removal, 👎 to keep the edge.*\n`;
     const reverseBody = `**Edge proposed for reversal:** currently ${sName} → ${tName}; propose ${tName} → ${sName} (\`${t} → ${s}\`)\n\n**Reason the direction should be reversed (temporal ordering, mechanism, etc.):**\n\n\n---\n*Please react with 👍 to support reversal, 👎 to keep the current direction.*\n`;
@@ -386,12 +268,13 @@ function initVisualization() {
   // ═════════════════════════════════════════════════════════════════════════════
 
   // ── Domain toggle buttons ─────────────────────────────────────────────────────
+   // ── Domain toggle buttons ─────────────────────────────────────────────────────
   const hiddenDomains = new Set();
   const ctrlBar = document.getElementById('toolbar');
-  for (const [dom, info] of Object.entries(DOMAINS)) {
+  for (const [dom, dom_color] of Object.entries(CAUSAL_DAG.Roles)) {
     const btn = document.createElement('button');
     btn.className   = 'btn domain-btn active';
-    btn.style.borderLeftColor = info.color;
+    btn.style.borderLeftColor = dom_color;
     btn.textContent = dom;
     btn.dataset.dom = dom;
     btn.addEventListener('click', () => {
@@ -401,6 +284,7 @@ function initVisualization() {
     });
     ctrlBar.appendChild(btn);
   }
+
 
   // ── SVG / zoom ────────────────────────────────────────────────────────────────
   const svg  = d3.select('#dag');
@@ -426,7 +310,7 @@ function initVisualization() {
   const sim = d3.forceSimulation(nodes)
     .force('link',    d3.forceLink(links).id(d => d.id).distance(d => {
       // Helper to get radius based on your existing logic
-      const getR = (node) => (node.id === EXPOSURE_NODE || node.id === OUTCOME_NODE) ? 31 : 25;
+      const getR = (node) => CAUSAL_DAG.isNodeExposureOrOutcome(node.id) ? 31 : 25;
       
       // Calculate distance: Radius Source + Radius Target + Desired Gap (e.g., 20px)
       return getR(d.source) + getR(d.target) + 160; 
@@ -434,10 +318,10 @@ function initVisualization() {
     .force('charge',  d3.forceManyBody().strength(-380))
     .force('collide', d3.forceCollide(44))
     .force('x', d3.forceX(d => {
-      const lx = LAYERS.findIndex(l => l.includes(d.id));
-      return (lx + 1) * XS;
+      const lx = CAUSAL_DAG.Nodes[d.id].layer;
+      return (lx + 1) * CAUSAL_DAG.XS;
     }).strength(0.55))
-    .force('y', d3.forceY(HSVG / 2).strength(0.05));
+    .force('y', d3.forceY(CAUSAL_DAG.HSVG / 2).strength(0.05));
 
   // ── Visual links ──────────────────────────────────────────────────────────────
   const linkSel = root.append('g').selectAll('line').data(links).join('line')
@@ -453,7 +337,7 @@ function initVisualization() {
     .on('mouseout',  hideTip);
 
   // ── Nodes ─────────────────────────────────────────────────────────────────────
-  const R = d => (d.id === EXPOSURE_NODE || d.id === OUTCOME_NODE) ? 31 : 25;
+  const R = d => CAUSAL_DAG.isNodeExposureOrOutcome(d.id) ? 31 : 25;
 
   const nodeSel = root.append('g').selectAll('g').data(nodes).join('g')
     .attr('class', 'node')
@@ -473,13 +357,13 @@ function initVisualization() {
     .attr('class',       d => d.inAdj ? 'adj-node' : 'std-node')
   
   nodeSel.each(function(d) {
-    const lines = DISPLAY[d.id].split('\n');
+    const lines = CAUSAL_DAG.Nodes[d.id].display_name.split('\n');
     const txt   = d3.select(this).append('text').attr('text-anchor','middle');
     lines.forEach((ln, i) =>
       txt.append('tspan')
         .attr('x', 0)
         .attr('dy', i === 0 ? (lines.length === 1 ? '0.35em' : '-0.3em') : '1.15em')
-        .attr('font-size', d.id===EXPOSURE_NODE||d.id===OUTCOME_NODE ? '14px' : '10px')
+        .attr('font-size', CAUSAL_DAG.isNodeExposureOrOutcome(d.id) ? '14px' : '10px')
         .text(ln)
     );
   });
@@ -492,7 +376,7 @@ function initVisualization() {
   // ── Tick ──────────────────────────────────────────────────────────────────────
   sim.on('tick', () => {
   // Helper to get node radius based on your logic
-  const getR = (d) => (d.id === EXPOSURE_NODE || d.id === OUTCOME_NODE) ? 31 : 25;
+  const getR = (d) =>  CAUSAL_DAG.isNodeExposureOrOutcome(d.id) ? 31 : 25;
 
   const updateLine = sel => sel
     .attr('x1', d => {
@@ -542,8 +426,8 @@ function initVisualization() {
   function showNodeTip(e, d) {
     const inn = links.filter(l => sid(l.target) === d.id).length;
     const out = links.filter(l => sid(l.source) === d.id).length;
-    const info = NODE_INFO[d.id];
-    tip.innerHTML = `<div class="name">${FULL_NAMES[d.id]}</div>
+    const info = CAUSAL_DAG.Nodes[d.id];
+    tip.innerHTML = `<div class="name">${info.name}</div>
       <div class="domain">${d.domain}${info ? ` &nbsp;·&nbsp; <i>${info.role}</i>` : ''}</div>
       ${info ? `<div class="node-tip-def">${info.desc.split(/:\s/).slice(1).join(': ') || info.desc}</div>` : ''}
       <div class="stats">In: ${inn} &nbsp;·&nbsp; Out: ${out}${d.inAdj ? ' &nbsp;·&nbsp; <b style="color:#8effa0">Adjustment set</b>' : ''}</div>`;
@@ -553,10 +437,10 @@ function initVisualization() {
   function showEdgeTip(e, d) {
     const s = sid(d.source), t = sid(d.target);
     const key = `${s}->${t}`;
-    const rationale = EDGE_RATIONALE[key];
+    const rationale = CAUSAL_DAG.Edges[key];
     const blurb = rationale ? rationale.split(/\.\s+/)[0] + '.' : 'No rationale recorded.';
     tip.innerHTML = `
-      <div class="edge-label">${FULL_NAMES[s]} → ${FULL_NAMES[t]}</div>
+      <div class="edge-label">${CAUSAL_DAG.getName(s)} → ${CAUSAL_DAG.getName(t)}</div>
       <div class="edge-blurb">${blurb}</div>
       <div class="edge-hint">Click for full rationale</div>`;
     tip.classList.add('on');
@@ -592,15 +476,15 @@ function initVisualization() {
     // panel
     const pnl = document.getElementById('panel-content');
     pnl.innerHTML = `
-      <h3 style="color:${d.color}">${FULL_NAMES[d.id]}</h3>
+      <h3 style="color:${d.color}">${CAUSAL_DAG.getName(d.id)}</h3>
       <div class="sub">${d.domain}</div>
       ${d.inAdj ? '<span class="adj-tag">✓ Adjustment set</span>' : ''}
-      ${NODE_INFO[d.id] ? `<div class="node-def">${NODE_INFO[d.id].desc}</div>
-      <div class="node-role"><span class="node-role-label">Hypothesised role</span> ${NODE_INFO[d.id].role}</div>` : ''}
+      ${CAUSAL_DAG.Nodes[d.id] ? `<div class="node-def">${CAUSAL_DAG.Nodes[d.id].desc}</div>
+      <div class="node-role"><span class="node-role-label">Hypothesised role</span> ${CAUSAL_DAG.Nodes[d.id].role}</div>` : ''}
       <div class="sec">Direct causes (${parents.size})</div>
-      <div>${[...parents].map(id => `<span class="badge">${DISPLAY[id].replace('\n',' ')}</span>`).join('') || '<span style="color:#444">—</span>'}</div>
+      <div>${[...parents].map(id => `<span class="badge">${CAUSAL_DAG.Nodes[id].display_name.replace('\n',' ')}</span>`).join('') || '<span style="color:#444">—</span>'}</div>
       <div class="sec">Direct effects (${children.size})</div>
-      <div>${[...children].map(id => `<span class="badge">${DISPLAY[id].replace('\n',' ')}</span>`).join('') || '<span style="color:#444">—</span>'}</div>
+      <div>${[...children].map(id => `<span class="badge">${CAUSAL_DAG.Nodes[id].display_name.replace('\n',' ')}</span>`).join('') || '<span style="color:#444">—</span>'}</div>
       ${renderNodeFeedback(d.id)}`;
     document.getElementById('panel').classList.add('on');
   }
@@ -620,10 +504,10 @@ function initVisualization() {
       .attr('marker-end', l =>
         (sid(l.source) === s && sid(l.target) === t) ? 'url(#ar-edge)' : 'url(#ar-def)');
 
-    const rationale = EDGE_RATIONALE[key] || 'No rationale recorded for this edge.';
+    const rationale = CAUSAL_DAG.Edges[key] || 'No rationale recorded for this edge.';
     const pnl = document.getElementById('panel-content');
     pnl.innerHTML = `
-      <div class="edge-arrow">${FULL_NAMES[s]} → ${FULL_NAMES[t]}</div>
+      <div class="edge-arrow">${CAUSAL_DAG.getNam(s)} → ${CAUSAL_DAG.getName(t)}</div>
       <div class="sub">${nodeDomain[s]} → ${nodeDomain[t]}</div>
       <div class="edge-body">${rationale}</div>
       ${renderEdgeFeedback(s, t)}`;
@@ -647,11 +531,11 @@ function initVisualization() {
     this.classList.toggle('active');
     if (this.classList.contains('active')) {
       clearSel();
-      nodeSel.classed('dimmed', d => !d.inAdj && d.id !== EXPOSURE_NODE && d.id !== OUTCOME_NODE);
+      nodeSel.classed('dimmed', d => !d.inAdj && !CAUSAL_DAG.isNodeExposureOrOutcome(d.id));
       linkSel.classed('dimmed', l => {
         const s = sid(l.source), t = sid(l.target);
-        return !(ADJ.has(s) || ADJ.has(t) || s === EXPOSURE_NODE || t === OUTCOME_NODE);
-      }).attr('marker-end', l => ADJ.has(sid(l.source)) ? 'url(#ar-out)' : 'url(#ar-def)');
+        return !(CAUSAL_DAG.AdjustmentSet.has(s) || CAUSAL_DAG.AdjustmentSet.has(t) || s === CAUSAL_DAG.ExposureNode || t === CAUSAL_DAG.OutcomeNode);
+      }).attr('marker-end', l => CAUSAL_DAG.AdjustmentSet.has(sid(l.source)) ? 'url(#ar-out)' : 'url(#ar-def)');
     } else {
       clearSel();
     }
@@ -662,10 +546,10 @@ function initVisualization() {
     this.classList.toggle('active');
     if (this.classList.contains('active')) {
       clearSel();
-      const fwd = new Set([EXPOSURE_NODE]);
+      const fwd = new Set([CAUSAL_DAG.ExposureNode]);
       let changed = true;
       while (changed) { changed = false; for (const l of links) { const s=sid(l.source),t=sid(l.target); if(fwd.has(s)&&!fwd.has(t)){fwd.add(t);changed=true;} } }
-      const bwd = new Set([OUTCOME_NODE]);
+      const bwd = new Set([CAUSAL_DAG.OutcomeNode]);
       changed = true;
       while (changed) { changed = false; for (const l of links) { const s=sid(l.source),t=sid(l.target); if(bwd.has(t)&&!bwd.has(s)){bwd.add(s);changed=true;} } }
       const onPath = new Set([...fwd].filter(n => bwd.has(n)));
@@ -714,7 +598,7 @@ function initVisualization() {
     const q = this.value.trim().toLowerCase();
     if (!q) { nodeSel.classed('search-match', false); return; }
     nodeSel.classed('search-match', d =>
-      FULL_NAMES[d.id].toLowerCase().includes(q) ||
+      CAUSAL_DAG.GETNAME(d.id).toLowerCase().includes(q) ||
       d.id.toLowerCase().includes(q)
     );
   });
@@ -745,298 +629,20 @@ function initVisualization() {
     document.getElementById('legend').classList.toggle('collapsed');
   });
 
-  // ── Definitions view (built from NODE_INFO, grouped by domain) ────────────────
-  (function buildDefinitions() {
-    const groups = document.getElementById('def-groups');
-    if (!groups) return;
-    for (const [dom, info] of Object.entries(DOMAINS)) {
-      const cards = info.nodes.map(id => {
-        const ni = NODE_INFO[id];
-        if (!ni) return '';
-        // Description text drops the leading "Name: " prefix already shown as the heading.
-        const desc = ni.desc.replace(/^[^:]+:\s*/, '');
-        return `<div class="def-card" style="--accent:${info.color}">
-          <div class="def-head">
-            <span class="def-name">${FULL_NAMES[id]}</span>
-            <span class="def-abbr">${id}</span>
-            <span class="def-role">${ni.role}</span>
-          </div>
-          <div class="def-desc">${desc.charAt(0).toUpperCase() + desc.slice(1)}</div>
-        </div>`;
-      }).join('');
-      groups.insertAdjacentHTML('beforeend',
-        `<div class="def-group" style="--accent:${info.color}">
-          <h2><span class="dot"></span>${dom}</h2>
-          <div class="def-list">${cards}</div>
-        </div>`);
-    }
-  })();
+  // ── Definitions view (built from CAUSAL_DAG.Nodes, grouped by domain) ────────────────
+  CAUSAL_DAG.buildDefinitions();
 
-  // ── Excluded Edges view (built from EXCLUDED_EDGES, grouped by domain) ────────────────
-(function buildExcludedEdges() {
-  // Ensure the target container exists
-  const container = document.getElementById('edg-excluded-group');
-  if (!container) {
-    console.warn("ELM: Target div 'edg-excluded-group' not found.");
-    return;
-  }
+  // ── Excluded Edges and PlausibleBidirectionalEdges view (built from EXCLUDED_EDGES, grouped by domain) ────────────────
+  CAUSAL_DAG.buildEdgeDecisions();
 
-  // Clear existing content if any
-  container.innerHTML = '';
+ 
+  // -- Set the name of the button and the ttitle of the chart
+  CAUSAL_DAG.setExposureOutcomePaths()
 
-  // Check if global variables are available
-  if (typeof EXCLUDED_EDGES === 'undefined' || typeof NODE_INFO === 'undefined') {
-    console.error("ELM: EXCLUDED_EDGES or NODE_INFO is not defined in the global scope.");
-    return;
-  }
 
-  // Iterate over each entry in EXCLUDED_EDGES
-  for (const [edgeKey, rationale] of Object.entries(EXCLUDED_EDGES)) {
-    // Split the key (e.g., "CLR-CIF") into two nodes
-    const parts = edgeKey.replace('->','|').split('|');
+  // -- Fill in the legend automatically
+  CAUSAL_DAG.setLegendText();
 
-    if (parts.length !== 2) {
-      console.warn(`ELM: Invalid edge format found: ${edgeKey}`);
-      continue;
-    }
-
-    const node1Code = parts[0];
-    const node2Code = parts[1];
-
-    // Retrieve node details for display (optional enhancement for clarity)
-    const node1Info = NODE_INFO[node1Code];
-    const node2Info = NODE_INFO[node2Code];
-
-    // Construct the label: "CODE1 → CODE2" 
-    // You can also include descriptions if preferred, e.g., `${node1Code} (${node1Info?.desc || ''})`
-    const edgeLabel = `${node1Info.desc} (${node1Code}) <span class="arr">→</span>${node2Info.desc} (${node2Code})`;
-
-    // Clean the rationale string (remove "Rationale: " prefix if present for cleaner display)
-    let cleanReason = rationale;
-    if (cleanReason.startsWith("Rationale: ")) {
-      cleanReason = cleanReason.substring(11);
-    }
-
-    // Create the card container
-    const cardDiv = document.createElement('div');
-    cardDiv.className = 'edg-card';
-
-    // Create the name/title div
-    const nameDiv = document.createElement('div');
-    nameDiv.className = 'edg-name';
-    nameDiv.innerHTML = edgeLabel; // Using innerHTML to render the arrow span safely
-
-    // Create the description/reason div
-    const descDiv = document.createElement('div');
-    descDiv.className = 'edg-desc';
-    descDiv.textContent = cleanReason; // Using textContent to prevent XSS
-
-    // Assemble the card
-    cardDiv.appendChild(nameDiv);
-    cardDiv.appendChild(descDiv);
-
-    // Append to the main container
-    container.appendChild(cardDiv);
-  }
-})();
-
-  // ── Bidirectional Edges view (built from PLAUSIBLE_BIDIRECTIONAL_EDGES, grouped by domain) ────────────────
-(function buildBidirectionalEdges() {
-  // Target the tbody specifically inside the .edg-table
-  const tableBody = document.querySelector('table.edg-table tbody');
-  
-  if (!tableBody) {
-    console.warn("ELM: Could not find <tbody> inside <table class='edg-table'>.");
-    return;
-  }
-
-  // Validate global data existence
-  if (typeof PLAUSIBLE_BIDIRECTIONAL_EDGES === 'undefined' || typeof NODE_INFO === 'undefined') {
-    console.error("ELM: Required data objects (PLAUSIBLE_BIDIRECTIONAL_EDGES or NODE_INFO) are missing.");
-    return;
-  }
-
-  // Clear existing content in the tbody
-  tableBody.innerHTML = '';
-
-  // Iterate over each edge entry
-  for (const [edgeKey, edgeData] of Object.entries(PLAUSIBLE_BIDIRECTIONAL_EDGES)) {
-    const parts = edgeKey.split('-');
-    
-    if (parts.length !== 2) {
-      console.warn(`ELM: Invalid edge format found: ${edgeKey}`);
-      continue;
-    }
-
-    const node1 = parts[0];
-    const node2 = parts[1];
-
-    // Retrieve node information
-    const info1 = NODE_INFO[node1] || {};
-    const info2 = NODE_INFO[node2] || {};
-
-    // Determine which node is the confounder for the "Class" column
-    let confounderCode = info1.role;
-
-    // Clean the effect string (remove "Rationale: " prefix)
-    let effectText = edgeData.effect;
-    if (effectText && effectText.startsWith("Rationale: ")) {
-      effectText = effectText.substring(11);
-    }
-    const full_name1 = FULL_NAMES[node1] || {}
-    const full_name2 = FULL_NAMES[node2] || {}
-
-    // Create the table row
-    const tr = document.createElement('tr');
-
-    // Column 1: Edge (Node1 — Node2)
-    const tdEdge = document.createElement('td');
-    const spanEdge = document.createElement('span');
-    spanEdge.className = 'edg-edge';
-    spanEdge.textContent = `${full_name1} — ${full_name2}`;
-    tdEdge.appendChild(spanEdge);
-
-    // Column 2: Committed orientation (Node1 → Node2)
-    const tdOrient = document.createElement('td');
-    const spanOrient = document.createElement('span');
-    spanOrient.className = 'edg-orient';
-    spanOrient.textContent = `${node1} → ${node2}`;
-    tdOrient.appendChild(spanOrient);
-
-    // Column 3: Class (Confounder Pill)
-    const tdPill = document.createElement('td');
-    const spanPill = document.createElement('span');
-    spanPill.className = 'edg-pill conf';
-    spanPill.textContent = confounderCode;
-    tdPill.appendChild(spanPill);
-
-    // Column 4: Effect on identification
-    const tdEffect = document.createElement('td');
-    tdEffect.textContent = effectText || '';
-
-    // Column 5: Resolution
-    const tdResolution = document.createElement('td');
-    tdResolution.textContent = edgeData.resolution || '';
-
-    // Assemble the row
-    tr.appendChild(tdEdge);
-    tr.appendChild(tdOrient);
-    tr.appendChild(tdPill);
-    tr.appendChild(tdEffect);
-    tr.appendChild(tdResolution);
-
-    // Append row to the tbody
-    tableBody.appendChild(tr);
-  }
-})();
-
-// -- Set the name of the button
-(function setButtonText() { 
-   // 2. Select the button element
-  const btn = document.getElementById('btn-paths');
-
-  // 3. Update the text content
-  if (btn) {
-    btn.textContent = `${EXPOSURE_NODE} → ${OUTCOME_NODE} paths`;
-    // Optional: Add a title tooltip
-    btn.title = `Show all causal paths from ${EXPOSURE_NODE} to ${OUTCOME_NODE}`;
-  } else {
-    console.error("Button wit ID 'btn-paths' not found.");
-  }})();
-
-  (function setGraphTitle(){
-    const txtElem = document.getElementById('txt_header');
-    exposure_title = FULL_NAMES[EXPOSURE_NODE];
-    outcome_title = FULL_NAMES[OUTCOME_NODE];
-    if (txtElem)
-    {
-       txtElem.innerHTML  = `${CHART_PARAMS.Title}<span class="arrow">·</span>${exposure_title}<span class="arrow">→</span>${outcome_title}`      
-    }
-    else 
-    {
-      console.error("Header text element not founds")
-    }
-    })();
-
-// -- Fill in the legend automatically
-(function setLegendText() {
-  const legendBody = document.getElementById('legend-body-text');
-  
-  if (!legendBody) {
-    console.error("Element with ID 'legend-body-text' not found.");
-    return;
-  }
-
-  let htmlContent = '';
-
-  exposure_title = FULL_NAMES[EXPOSURE_NODE];
-  outcome_title = FULL_NAMES[OUTCOME_NODE];
-
-  // 1. Generate rows for each domain in the DOMAINS constant
-  for (const [label, data] of Object.entries(DOMAINS)) {
-    if (label=="Exposure")
-     {
-      htmlContent += `
-        <div class="li">
-          <div class="sw" style="background:${data.color}"></div>
-          ${label} (${exposure_title})
-        </div>`
-
-     }
-     else{
-        if (label == "Outcome")
-        {
-          htmlContent += `
-            <div class="li">
-              <div class="sw" style="background:${data.color}"></div>
-              ${label} (${outcome_title})
-            </div>`
-        }
-        else
-        {
-          htmlContent += `
-            <div class="li">
-              <div class="sw" style="background:${data.color}"></div>
-              ${label}
-            </div>`
-        }
-     }
-
-    ;
-  }
-
-  // 2. Append the static rows for separators and arrows
-  htmlContent += `
-      <hr class="leg-hr">
-      <div class="li"><div class="sw-adj"></div> Adjustment set</div>
-      <div class="li">
-        <svg width="28" height="10" style="flex-shrink:0">
-          <line x1="0" y1="5" x2="16" y2="5" stroke="#ff7a8a" stroke-width="2"/>
-          <polygon points="16,2 24,5 16,8" fill="#ff7a8a"/>
-        </svg> Incoming
-      </div>
-      <div class="li">
-        <svg width="28" height="10" style="flex-shrink:0">
-          <line x1="0" y1="5" x2="16" y2="5" stroke="#5cf0b8" stroke-width="2"/>
-          <polygon points="16,2 24,5 16,8" fill="#5cf0b8"/>
-        </svg> Outgoing
-      </div>
-      <div class="li">
-        <svg width="28" height="10" style="flex-shrink:0">
-          <line x1="0" y1="5" x2="16" y2="5" stroke="#f5c542" stroke-width="2"/>
-          <polygon points="16,2 24,5 16,8" fill="#f5c542"/>
-        </svg> Path node
-      </div>
-      <div class="li">
-        <svg width="28" height="10" style="flex-shrink:0">
-          <line x1="0" y1="5" x2="24" y2="5" stroke="#fff" stroke-width="2.5"/>
-        </svg> Selected edge
-      </div>
-  `;
-
-  // 3. Inject the HTML into the div
-  legendBody.innerHTML = htmlContent;
-})();
 
   (function setGithubLinks(){
     const txtElem = document.getElementById('about_txt');
@@ -1050,17 +656,7 @@ function initVisualization() {
     }
     })();
 
-    (function setGraphTitle(){
-    const txtElem = document.getElementById('txt_header');
-    if (txtElem)
-    {
-       txtElem.innerHTML  = `${CHART_PARAMS.Title}<span class="arrow">·</span>${exposure_title}<span class="arrow">→</span>${outcome_title}`      
-    }
-    else 
-    {
-      console.error("Header text element not founds")
-    }
-    })();
+
   // ── Tab switching (DAG / Definitions / Assumptions) ───────────────────────────
   const tabBtns = document.querySelectorAll('#tabs .tab');
   const dagView = document.getElementById('svg-container');
@@ -1097,7 +693,7 @@ function initVisualization() {
       }
     }
   });
-  console.log("Data loaded successfully", EDGE_RATIONALE);
+  console.log("Data loaded successfully", CAUSAL_DAG.Edges);
 }
 
 

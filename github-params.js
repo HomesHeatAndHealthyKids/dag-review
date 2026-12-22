@@ -74,7 +74,7 @@ export class GitHubParams {
   }
 
   // Fetch the list of issues from Github
-  async fetchFeedback(nodeSel, doc) {
+  async fetchFeedback(renderBadges) {
    if (this.Owner === 'YOUR_GITHUB_USERNAME') {
       this.setFbStatus('err', 'feedback: not configured');
       this.error = 'GH_OWNER not configured';
@@ -120,7 +120,7 @@ export class GitHubParams {
       this.loaded = true;
       const total = issues.filter(i => !i.pull_request).length;
       this.setFbStatus('ok', `feedback: ${total} issue${total === 1 ? '' : 's'}`);
-      this.renderIssueBadges(nodeSel, doc);
+      renderBadges();
     } catch (e) {
       this.error = e.message;
       this.setFbStatus('err', 'feedback: offline');
@@ -230,10 +230,6 @@ export class GitHubParams {
     `;
   };
 
-  // Draw small yellow badges on nodes that have open feedback. Edge badges
-  // are intentionally omitted because the force simulation moves edge midpoints
-  // every tick, which would require expensive per-tick badge repositioning and
-  // add visual noise. Edges surface their feedback when clicked instead.
   renderIssueBadges(nodeSel, doc) {
     if (!this.loaded) return;
     if (!nodeSel) return;  // SVG not ready

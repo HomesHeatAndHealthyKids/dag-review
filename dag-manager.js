@@ -48,11 +48,30 @@ function initVisualization() {
 
   const links = CAUSAL_DAG.getEdgeList().map(([s, t]) => ({ source: s, target: t }));
 
+ 
+  // Draw small yellow badges on nodes that have open feedback. Edge badges
+  // are intentionally omitted because the force simulation moves edge midpoints
+  // every tick, which would require expensive per-tick badge repositioning and
+  // add visual noise. Edges surface their feedback when clicked instead.
+  function renderIssueBadges() {
+    if (!window.__nodeSel) return;  // SVG not ready
+    // Remove existing badges first (this function is idempotent)
+    window.__nodeSel.selectAll('.issue-badge-group').remove();
+
+    window.__nodeSel.each(function(d) {
+      const data = GH_PARAMS.nodes[d.id];
+      if (!data || data.issues.length === 0) return;
+      const g = d3.select(this).append('g').attr('class', 'issue-badge-group')
+        .attr('transform', `translate(20, -20)`);
+      g.append('circle').attr('class', 'issue-badge').attr('r', 8);
+      g.append('text').attr('class', 'issue-badge-text').text(data.issues.length);
+    });
+  }
 
   
   // Kick off the fetch as soon as the DOM is ready (the rest of the script
   // runs immediately after this; the fetch resolves asynchronously).
-  GH_PARAMS.fetchFeedback(window.__nodeSel, this);
+  GH_PARAMS.fetchFeedback(renderIssueBadges);
   // ═════════════════════════════════════════════════════════════════════════════
 
   // ── Domain toggle buttons ─────────────────────────────────────────────────────
@@ -160,7 +179,7 @@ function initVisualization() {
   // If feedback has already loaded before this point, render badges now.
   window.__nodeSel = nodeSel;
   
-  GH_PARAMS.renderIssueBadges(window.__nodeSel, this);
+  if (GH_PARAMS.loaded) renderIssueBadges();
 
   // ── Tick ──────────────────────────────────────────────────────────────────────
   sim.on('tick', () => {

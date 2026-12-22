@@ -1,5 +1,5 @@
 export class CausalDAG {
- 
+ // Class for managing a Causal Dag
   Nodes = null;
   Roles = null;
   ExcludedEdges = null;
@@ -154,6 +154,7 @@ export class CausalDAG {
     this.buildBidirectionalEdges();
   }
 
+  // Build the text on the Excluded Edges part of the "Edge Decisions" page
   buildExcludedEdges() {
     // Ensure the target container exists
     const container = document.getElementById('edg-excluded-group');

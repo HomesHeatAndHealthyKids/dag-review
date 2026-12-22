@@ -1,8 +1,10 @@
 export class GitHubParams {
-  
+// Class that manages the GitHub Repo and the list of issues stored on GitHub  
+// GitHub Repo Parameters
   Owner = 'GH_Owner';
   Repo = 'GH_Repo';
   Label = 'GH_Label';
+// GitHub List of issues
   edges = {}      // keyed by 'S-T'  → { issues: [{number,title,url,up,down,state}], up, down }
   nodes = {}      // keyed by node id
   general = []   // issues with no edge/node target
@@ -50,6 +52,7 @@ export class GitHubParams {
     el.querySelector('.txt').textContent = text;
   }
 
+  // Fetch the list of issues from Github
   async fetchFeedback(nodeSel, doc) {
    if (this.Owner === 'YOUR_GITHUB_USERNAME') {
       this.setFbStatus('err', 'feedback: not configured');
@@ -225,19 +228,20 @@ export class GitHubParams {
       g.append('text').attr('class', 'issue-badge-text').text(data.issues.length);
     });
   }
-
+  
+  // Set the list of links for GitHub on the About page
   setGithubLinks(){
-    const txtElem = document.getElementById('about_txt');
-    if (txtElem)
-    {
-       txtElem.innerHTML  = `This version of their DAG code uses a JSON file to store all elements of the DAG. Updating the JSON will update the DAG.  
-                             DAG source code is available at <a href="${this.repoUrl()}" target="_blank">GitHub</a>. 
-                             A static version of the documentation can be found at <a href="${this.graphDocUrl("graph-documentation.md")}" target="_blank">Graph Documentation</a>`
-    }
-    else 
-    {
-      console.error("Header text element not found")
-    }
+      const txtElem = document.getElementById('about_txt');
+      if (txtElem)
+      {
+        txtElem.innerHTML  = `This version of their DAG code uses a JSON file to store all elements of the DAG. Updating the JSON will update the DAG.  
+                              DAG source code is available at <a href="${this.repoUrl()}" target="_blank">GitHub</a>. 
+                              A static version of the documentation can be found at <a href="${this.graphDocUrl("graph-documentation.md")}" target="_blank">Graph Documentation</a>`
+      }
+      else 
+      {
+        console.error("Header text element not found")
+      }
     };
 
 

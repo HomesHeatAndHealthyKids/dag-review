@@ -1,6 +1,8 @@
 // ── Edge rationale (parsed from dag-data.json) ───────────────────────────────
 
-let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, EXPOSURE_NODE, OUTCOME_NODE, EXCLUDED_EDGES, PLAUSIBLE_BIDIRECTIONAL_EDGES, rawEdges, GH_OWNER, GH_REPO, GH_LABEL, CHART_PARAMS;
+import { GitHubParams } from "./github-params.js";
+
+let EDGE_RATIONALE, DOMAINS, FULL_NAMES, NODE_INFO, LAYERS, DISPLAY, ADJ, EXPOSURE_NODE, OUTCOME_NODE, EXCLUDED_EDGES, PLAUSIBLE_BIDIRECTIONAL_EDGES, rawEdges, GH_PARAMS, CHART_PARAMS;
 
 function createNodeNameMap(data) {
   return Object.entries(data).reduce((accumulator, [nodeKey, nodeValue]) => {
@@ -121,9 +123,7 @@ async function loadData() {
     
     rawEdges = get_edge_list(EDGE_RATIONALE);
 
-    GH_OWNER = data.githubParams.Owner;   
-    GH_REPO  = data.githubParams.Repo;             
-    GH_LABEL = data.githubParams.Label;    
+    GH_PARAMS = new GitHubParams(data);
 
     CHART_PARAMS = data.chartParams;      
 
@@ -203,7 +203,7 @@ function initVisualization() {
   }
 
   async function fetchFeedback() {
-    if (GH_OWNER === 'YOUR_GITHUB_USERNAME') {
+    if (GH_PARAMS.Owner === 'YOUR_GITHUB_USERNAME') {
       setFbStatus('err', 'feedback: not configured');
       FEEDBACK.error = 'GH_OWNER not configured';
       return;
@@ -212,8 +212,7 @@ function initVisualization() {
     try {
       // GitHub REST API: list all issues with our label, paginated up to 100/page.
       // Closed issues are included so resolved discussions remain visible.
-      const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/issues`
-                + `?state=all&labels=${encodeURIComponent(GH_LABEL)}&per_page=100`;
+      const url = GH_PARAMS.issueUrl();
       const res = await fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const issues = await res.json();
@@ -257,15 +256,7 @@ function initVisualization() {
     }
   }
 
-  // Build a pre-filled GitHub issue URL.
-  function newIssueUrl({ title, body, labels }) {
-    const params = new URLSearchParams();
-    params.set('title', title);
-    if (body)   params.set('body', body);
-    if (labels) params.set('labels', [GH_LABEL, ...labels].join(','));
-    return `https://github.com/${GH_OWNER}/${GH_REPO}/issues/new?${params.toString()}`;
-  }
-
+ 
   // HTML for the feedback section of a node panel.
   function renderNodeFeedback(nodeId) {
     if (!FEEDBACK.loaded && !FEEDBACK.error) {
@@ -296,13 +287,13 @@ function initVisualization() {
       ${list}
       <div class="fb-actions">
         <a class="fb-btn primary" target="_blank" rel="noopener"
-          href="${newIssueUrl({
+          href="${GH_PARAMS.newIssueUrl({
             title: `[node] ${nodeId}: `,
             body: commentBody,
             labels: ['node']
           })}">Comment on node</a>
         <a class="fb-btn" target="_blank" rel="noopener"
-          href="${newIssueUrl({
+          href="${GH_PARAMS.newIssueUrl({
             title: `[node] ${nodeId}: propose new edge involving this node`,
             body: proposeEdgeBody,
             labels: ['node', 'add-edge']
@@ -1051,7 +1042,7 @@ function initVisualization() {
     const txtElem = document.getElementById('about_txt');
     if (txtElem)
     {
-       txtElem.innerHTML  = `This version of their DAG code uses a JSON file to store all elements of the DAG. Updating the JSON will update the DAG.  DAG source code is available at <a href="https://github.com/${GH_OWNER}/${GH_REPO}" target="_blank">GitHub</a>. A static version of the documentation can be found at <a href="https://github.com/${GH_OWNER}/${GH_REPO}/blob/main/docs/graph-documentation.md" target="_blank">Graph Documentation</a>`
+       txtElem.innerHTML  = `This version of their DAG code uses a JSON file to store all elements of the DAG. Updating the JSON will update the DAG.  DAG source code is available at <a href="${GH_PARAMS.repoUrl()}" target="_blank">GitHub</a>. A static version of the documentation can be found at <a href="${GH_PARAMS.graphDocUrl("graph-documentation.md")}" target="_blank">Graph Documentation</a>`
     }
     else 
     {

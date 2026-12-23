@@ -50,6 +50,8 @@
   <button class="btn" id="btn-reset">Reset layout</button>
   <button class="btn" id="btn-adj">Adjustment set</button>
   <button class="btn" id="btn-paths">HEE → ARI paths</button>
+  <button class="btn" id="btn-edit-mode" type="button" aria-pressed="false">Edit mode</button>
+  <button class="btn" id="btn-export">Export DAG JSON</button>
   <span class="hint">Click node or edge · Drag to reposition · Scroll to zoom · <kbd style="background:#262c54;border:1px solid #3a4478;border-radius:3px;padding:1px 5px;font-family:inherit;font-size:10px;color:#c4cce5;">/</kbd> to search · <kbd style="background:#262c54;border:1px solid #3a4478;border-radius:3px;padding:1px 5px;font-family:inherit;font-size:10px;color:#c4cce5;">Esc</kbd> to reset</span>
   <div class="row-break"></div>
   <span class="label">Domains</span>
@@ -92,6 +94,24 @@
     <button id="zoom-fit" title="Fit to view">⊡</button>
   </div>
 </div>
+
+<dialog id="new-node-dialog" aria-labelledby="new-node-title">
+  <form id="new-node-form">
+    <h2 id="new-node-title">Create a DAG node</h2>
+    <label for="new-node-name">Name</label>
+    <input id="new-node-name" name="name" type="text" required maxlength="120">
+    <label for="new-node-display-name">Display Name</label>
+    <input id="new-node-display-name" name="display-name" type="text" required maxlength="80">
+    <label for="new-node-role">Role</label>
+    <select id="new-node-role" name="role" required></select>
+    <p class="node-id-preview">Automatic three-letter ID: <strong id="new-node-id">—</strong></p>
+    <p id="new-node-error" role="alert"></p>
+    <div class="node-form-actions">
+      <button class="btn" id="cancel-new-node" type="button">Cancel</button>
+      <button class="btn active" type="submit">Create node</button>
+    </div>
+  </form>
+</dialog>
 
 <div id="assumptions-view">
  <div class="asm-wrap">

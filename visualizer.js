@@ -6,6 +6,7 @@ export class Visualizer {
     this.hiddenDomains = new Set();
     this.activeNode = null;
     this.activeEdge = null;
+    this.editMode = false;
   }
 
   draw(github) {
@@ -15,6 +16,8 @@ export class Visualizer {
     const height = container.clientHeight;
     const layers = dag.getLayers();
     const layerWidth = width / (layers.length + 1);
+    this.layerWidth = layerWidth;
+    this.layerCount = layers.length;
     const nodes = dag.getNodes().map(node => {
       const layer = Math.max(0, dag.Nodes[node.id].layer || 0);
       const index = layers[layer].indexOf(node.id);
@@ -25,7 +28,6 @@ export class Visualizer {
       };
     });
     const links = dag.getEdges();
-    const nodeById = new Map(nodes.map(node => [node.id, node]));
     const svg = d3.select(this.svgSelector);
     svg.selectAll('*').remove();
     const root = svg.append('g');
@@ -34,10 +36,12 @@ export class Visualizer {
     this.nodes = nodes;
     this.links = links;
     this.github = github;
+    this.pendingEdgeSource = null;
 
     this.zoomBehavior = d3.zoom().scaleExtent([0.15, 4])
       .on('zoom', event => root.attr('transform', event.transform));
     svg.call(this.zoomBehavior);
+    svg.on('dblclick.zoom', null);
 
     const defs = svg.append('defs');
     const marker = (id, color) => defs.append('marker').attr('id', id)
@@ -82,7 +86,7 @@ export class Visualizer {
           node.fx = null;
           node.fy = null;
         }))
-      .on('click', (event, node) => { event.stopPropagation(); this.selectNode(node); })
+      .on('click', (event, node) => this.#handleNodeClick(event, node))
       .on('mouseover', (event, node) => this.showNodeTip(event, node))
       .on('mousemove', event => this.moveTip(event))
       .on('mouseout', () => this.hideTip());
@@ -113,9 +117,35 @@ export class Visualizer {
     });
 
     this.tip = document.getElementById('tooltip');
-    svg.on('click', () => this.clearSelection());
-    document.getElementById('close-panel').addEventListener('click', () => this.clearSelection());
-    this.#bindControls(nodeById);
+    document.body.classList.remove('edit-mode');
+    document.getElementById('btn-edit-mode').setAttribute('aria-pressed', 'false');
+    svg.on('click', event => {
+      this.clearSelection();
+      if (event.target === svg.node() && this.pendingEdgeSource) this.#cancelEdgeCreation();
+    });
+    svg.on('dblclick', event => {
+      if (!this.editMode || event.target !== svg.node()) return;
+      event.preventDefault();
+      if (this.pendingEdgeSource) this.#cancelEdgeCreation();
+      else this.#openNodeDialog(event);
+    });
+    document.getElementById('close-panel').addEventListener('click', () => {
+      if (this.pendingEdgeSource) this.#cancelEdgeCreation();
+      this.clearSelection();
+    });
+    document.getElementById('panel-content').addEventListener('click', event => {
+      const button = event.target.closest('[data-create-edge-from]');
+      if (button) this.#startEdgeCreation(button.dataset.createEdgeFrom);
+      const deleteButton = event.target.closest('[data-delete-node]');
+      if (deleteButton) this.#deleteNode(deleteButton.dataset.deleteNode);
+      const removeEdgeButton = event.target.closest('[data-remove-edge-source]');
+      if (removeEdgeButton) this.#removeEdge(
+        removeEdgeButton.dataset.removeEdgeSource,
+        removeEdgeButton.dataset.removeEdgeTarget
+      );
+    });
+    this.#bindNodeCreation();
+    this.#bindControls();
     this.renderIssueBadges(github);
   }
 
@@ -128,6 +158,217 @@ export class Visualizer {
     return { x: from.x + dx / distance * radius(from), y: from.y + dy / distance * radius(from) };
   }
 
+  #bindNodeCreation() {
+    const dialog = document.getElementById('new-node-dialog');
+    const form = document.getElementById('new-node-form');
+    const nameInput = document.getElementById('new-node-name');
+    const roleSelect = document.getElementById('new-node-role');
+    const idPreview = document.getElementById('new-node-id');
+    const error = document.getElementById('new-node-error');
+
+    document.getElementById('cancel-new-node').addEventListener('click', () => dialog.close());
+    roleSelect.replaceChildren(...Object.keys(this.dag.Roles)
+      .filter(role => role !== 'Exposure' && role !== 'Outcome')
+      .map(role => new Option(role, role)));
+    const updatePreview = () => {
+      try {
+        idPreview.textContent = nameInput.value.trim()
+          ? this.dag.generateNodeId(nameInput.value.trim()) : '—';
+        error.textContent = '';
+      } catch {
+        idPreview.textContent = '—';
+        error.textContent = 'Enter a name containing letters or numbers.';
+      }
+    };
+    nameInput.addEventListener('input', updatePreview);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!this.editMode) return;
+      error.textContent = '';
+      try {
+        const name = nameInput.value.trim();
+        const id = this.dag.generateNodeId(name);
+        const [x, y] = this.pendingNodePosition;
+        const layer = Math.max(0, Math.min(this.layerCount - 1, Math.round(x / this.layerWidth) - 1));
+        this.dag.addNode(id, {
+          name,
+          display_name: document.getElementById('new-node-display-name').value.trim(),
+          role: roleSelect.value,
+          layer
+        });
+        const node = {
+          ...this.dag.getNodes().find(item => item.id === id),
+          x,
+          y
+        };
+        this.nodes.push(node);
+        this.#appendNode(node);
+        this.nodeSelection = this.root.selectAll('.node');
+        this.simulation.nodes(this.nodes).alpha(0.7).restart();
+        this.#applyDomainFilter();
+        this.ui.renderDefinitions(this.dag);
+        this.renderIssueBadges(this.github);
+        dialog.close();
+        form.reset();
+        updatePreview();
+      } catch (creationError) {
+        error.textContent = creationError.message;
+      }
+    });
+  }
+
+  #openNodeDialog(event) {
+    const transform = d3.zoomTransform(this.svg.node());
+    this.pendingNodePosition = transform.invert(d3.pointer(event, this.svg.node()));
+    const form = document.getElementById('new-node-form');
+    form.reset();
+    document.getElementById('new-node-error').textContent = '';
+    document.getElementById('new-node-id').textContent = '—';
+    document.getElementById('new-node-dialog').showModal();
+    document.getElementById('new-node-name').focus();
+  }
+
+  #appendNode(node) {
+    const radius = item => this.dag.isNodeExposureOrOutcome(item.id) ? 31 : 25;
+    const selection = this.root.append('g').datum(node).attr('class', 'node')
+      .call(d3.drag()
+        .on('start', (event, item) => {
+          if (!event.active) this.simulation.alphaTarget(0.3).restart();
+          item.fx = item.x;
+          item.fy = item.y;
+        })
+        .on('drag', (event, item) => { item.fx = event.x; item.fy = event.y; })
+        .on('end', (event, item) => {
+          if (!event.active) this.simulation.alphaTarget(0);
+          item.fx = null;
+          item.fy = null;
+        }))
+      .on('click', (event, item) => this.#handleNodeClick(event, item))
+      .on('mouseover', (event, item) => this.showNodeTip(event, item))
+      .on('mousemove', event => this.moveTip(event))
+      .on('mouseout', () => this.hideTip());
+    selection.append('circle')
+      .attr('r', radius)
+      .attr('fill', item => item.color)
+      .attr('class', item => item.inAdj ? 'adj-node' : 'std-node');
+    const lines = this.dag.Nodes[node.id].display_name.split('\n');
+    const text = selection.append('text').attr('text-anchor', 'middle');
+    lines.forEach((line, index) => text.append('tspan')
+      .attr('x', 0)
+      .attr('dy', index === 0 ? (lines.length === 1 ? '0.35em' : '-0.3em') : '1.15em')
+      .attr('font-size', '10px')
+      .text(line));
+  }
+
+  #handleNodeClick(event, node) {
+    event.stopPropagation();
+    if (this.pendingEdgeSource) {
+      this.#completeEdgeCreation(node.id);
+      return;
+    }
+    this.selectNode(node);
+  }
+
+  #startEdgeCreation(source) {
+    if (!this.editMode) return;
+    this.pendingEdgeSource = source;
+    const status = document.getElementById('node-action-status');
+    if (status) status.textContent = `Click another node to create ${source} → target. Press Esc to cancel.`;
+    document.querySelector(`[data-create-edge-from="${source}"]`)?.classList.add('active');
+  }
+
+  #completeEdgeCreation(target) {
+    const source = this.pendingEdgeSource;
+    try {
+      const edge = this.dag.addEdge(source, target);
+      this.pendingEdgeSource = null;
+      this.#refreshLinks();
+      this.nodes.forEach(node => {
+        node.inAdj = this.dag.Nodes[node.id].inAdjustmentSet;
+        node.inAdjustmentSet = node.inAdj;
+      });
+      this.nodeSelection.select('circle').attr('class', node => node.inAdj ? 'adj-node' : 'std-node');
+      this.#applyDomainFilter();
+      this.simulation.alpha(0.7).restart();
+      this.clearSelection();
+      this.selectEdge(edge);
+    } catch (error) {
+      const status = document.getElementById('node-action-status');
+      if (status) status.textContent = error.message;
+    }
+  }
+
+  #deleteNode(id) {
+    if (!this.editMode) return;
+    const node = this.dag.Nodes[id];
+    if (!node || this.dag.isNodeExposureOrOutcome(id)) return;
+    if (this.pendingEdgeSource) this.#cancelEdgeCreation();
+    if (!window.confirm(`Delete "${node.name}" and all of its connected edges?`)) return;
+
+    try {
+      this.dag.removeNode(id);
+      this.nodes = this.nodes.filter(item => item.id !== id);
+      this.#refreshLinks();
+      this.simulation.nodes(this.nodes);
+      this.nodeSelection = this.root.selectAll('g.node')
+        .data(this.nodes, item => item.id)
+        .join(enter => enter, update => update, exit => exit.remove());
+      this.nodes.forEach(item => {
+        item.inAdj = this.dag.Nodes[item.id].inAdjustmentSet;
+        item.inAdjustmentSet = item.inAdj;
+      });
+      this.nodeSelection.select('circle').attr('class', item => item.inAdj ? 'adj-node' : 'std-node');
+      this.#applyDomainFilter();
+      this.simulation.alpha(0.7).restart();
+      this.ui.renderDefinitions(this.dag);
+      this.clearSelection();
+    } catch (error) {
+      const status = document.getElementById('node-action-status');
+      if (status) status.textContent = error.message;
+    }
+  }
+
+  #removeEdge(source, target) {
+    if (!this.editMode) return;
+    if (!window.confirm(`Remove the edge ${source} → ${target}?`)) return;
+
+    try {
+      this.dag.removeEdge(source, target);
+      this.#refreshLinks();
+      this.nodes.forEach(node => {
+        node.inAdj = this.dag.Nodes[node.id].inAdjustmentSet;
+        node.inAdjustmentSet = node.inAdj;
+      });
+      this.nodeSelection.select('circle').attr('class', node => node.inAdj ? 'adj-node' : 'std-node');
+      this.#applyDomainFilter();
+      this.simulation.alpha(0.7).restart();
+      this.clearSelection();
+    } catch (error) {
+      const status = document.getElementById('node-action-status');
+      if (status) status.textContent = error.message;
+    }
+  }
+
+  #refreshLinks() {
+    this.links = this.dag.getEdges();
+    this.simulation.force('link').links(this.links);
+    this.linkSelection = this.linkSelection.data(this.links).join('line')
+      .attr('class', 'link').attr('marker-end', 'url(#ar-def)');
+    this.hitSelection = this.hitSelection.data(this.links).join('line')
+      .attr('class', 'link-hit')
+      .on('click', (event, link) => { event.stopPropagation(); this.selectEdge(link); })
+      .on('mouseover', (event, link) => this.showEdgeTip(event, link))
+      .on('mousemove', event => this.moveTip(event))
+      .on('mouseout', () => this.hideTip());
+  }
+
+  #cancelEdgeCreation() {
+    this.pendingEdgeSource = null;
+    document.querySelectorAll('[data-create-edge-from]').forEach(button => button.classList.remove('active'));
+    const status = document.getElementById('node-action-status');
+    if (status) status.textContent = 'Edge creation cancelled.';
+  }
+
   #id(node) {
     return typeof node === 'string' ? node : node.id;
   }
@@ -138,7 +379,15 @@ export class Visualizer {
     })[character]);
   }
 
-  #bindControls(nodeById) {
+  #bindControls() {
+    document.getElementById('btn-edit-mode').addEventListener('click', event => {
+      this.editMode = !this.editMode;
+      document.body.classList.toggle('edit-mode', this.editMode);
+      event.currentTarget.classList.toggle('active', this.editMode);
+      event.currentTarget.setAttribute('aria-pressed', String(this.editMode));
+      event.currentTarget.textContent = this.editMode ? 'Exit edit mode' : 'Edit mode';
+      if (!this.editMode && this.pendingEdgeSource) this.#cancelEdgeCreation();
+    });
     document.getElementById('btn-adj').addEventListener('click', event => {
       const active = event.currentTarget.classList.toggle('active');
       document.getElementById('btn-paths').classList.remove('active');
@@ -172,7 +421,7 @@ export class Visualizer {
     this.ui.renderDomainButtons(this.dag, (domain, active) => {
       if (active) this.hiddenDomains.delete(domain);
       else this.hiddenDomains.add(domain);
-      this.#applyDomainFilter(nodeById);
+      this.#applyDomainFilter();
     });
     document.getElementById('btn-reset').addEventListener('click', () => {
       this.clearSelection();
@@ -196,6 +445,7 @@ export class Visualizer {
     document.getElementById('zoom-out').addEventListener('click', () =>
       this.svg.transition().duration(200).call(this.zoomBehavior.scaleBy, 1 / 1.3));
     document.getElementById('zoom-fit').addEventListener('click', () => this.#fitToView());
+    document.getElementById('btn-export').addEventListener('click', () => this.#exportDAG());
     document.getElementById('legend-header').addEventListener('click', () =>
       document.getElementById('legend').classList.toggle('collapsed'));
     document.addEventListener('keydown', event => {
@@ -209,10 +459,24 @@ export class Visualizer {
           this.nodeSelection.classed('search-match', false);
           search.blur();
         } else {
+          if (this.pendingEdgeSource) this.#cancelEdgeCreation();
           this.clearSelection();
         }
       }
     });
+  }
+
+  #exportDAG() {
+    const data = this.dag.toExportData();
+    const blob = new Blob([`${JSON.stringify(data, null, 2)}\n`], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'dag-data.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   }
 
   #reachable(start, links, reverse) {
@@ -234,7 +498,8 @@ export class Visualizer {
     return visited;
   }
 
-  #applyDomainFilter(nodeById) {
+  #applyDomainFilter() {
+    const nodeById = new Map(this.nodes.map(node => [node.id, node]));
     this.nodeSelection.style('display', node => this.hiddenDomains.has(node.domain) ? 'none' : null);
     for (const selection of [this.linkSelection, this.hitSelection]) {
       selection.style('display', link => {

@@ -7,6 +7,7 @@ export class CausalDAG {
     this.Roles = { ...rawData.roles };
     this.ExcludedEdges = { ...rawData.excludedEdges };
     this.PlausibleBidirectionalEdges = { ...rawData.plausibleBidirectionalEdges };
+    this.GitHubParams = { ...(rawData.githubParams || {}) };
     this.ChartParams = { ...rawData.chartParams };
     this.AdjustmentSet = new Set();
 
@@ -162,6 +163,183 @@ export class CausalDAG {
 
   getName(id) {
     return this.Nodes[id]?.name;
+  }
+
+  generateNodeId(name) {
+    const words = String(name).toUpperCase().match(/[A-Z0-9]+/g) || [];
+    if (!words.length) throw new Error('Node name must contain at least one letter or number.');
+
+    const initials = words.map(word => word[0]).join('');
+    let base = initials;
+    for (const character of words.join('')) {
+      if (base.length === 3) break;
+      if (!base.includes(character)) base += character;
+    }
+    base = base.slice(0, 3).padEnd(3, 'X');
+
+    const toNumber = id => [...id].reduce((value, character) => value * 26 + character.charCodeAt(0) - 65, 0);
+    const toId = value => String.fromCharCode(
+      65 + Math.floor(value / 676) % 26,
+      65 + Math.floor(value / 26) % 26,
+      65 + value % 26
+    );
+    const start = toNumber(base);
+    for (let offset = 0; offset < 26 ** 3; offset++) {
+      const candidate = toId((start + offset) % (26 ** 3));
+      if (!this.Nodes[candidate]) return candidate;
+    }
+    throw new Error('No unused three-letter node IDs remain.');
+  }
+
+  addNode(id, { name, display_name, role, layer = 0 }) {
+    if (!/^[A-Z]{3}$/.test(id) || this.Nodes[id]) {
+      throw new Error(`Invalid or duplicate node ID: ${id}`);
+    }
+    if (!name?.trim() || !display_name?.trim()) {
+      throw new Error('Node name and display name are required.');
+    }
+    if (!this.Roles[role] || role === 'Exposure' || role === 'Outcome') {
+      throw new Error(`Invalid node role: ${role}`);
+    }
+
+    this.Nodes[id] = {
+      name: name.trim(),
+      display_name: display_name.trim(),
+      desc: name.trim(),
+      role,
+      layer,
+      inAdjustmentSet: false
+    };
+    this.#domains[role].nodes.push(id);
+    this.calculateAdjustmentSet(this.ExposureNode, this.OutcomeNode);
+    return this.Nodes[id];
+  }
+
+  addEdge(source, target) {
+    if (!this.Nodes[source] || !this.Nodes[target]) {
+      throw new Error('Both edge endpoints must be existing nodes.');
+    }
+    if (source === target) throw new Error('A node cannot cause itself.');
+
+    const key = `${source}->${target}`;
+    if (Object.hasOwn(this.Edges, key)) throw new Error(`The edge ${source} → ${target} already exists.`);
+
+    const children = this.#childrenMap(this.#parseEdges());
+    const visited = new Set();
+    const stack = [target];
+    while (stack.length) {
+      const current = stack.pop();
+      if (current === source) {
+        throw new Error(`The edge ${source} → ${target} would create a cycle.`);
+      }
+      if (visited.has(current)) continue;
+      visited.add(current);
+      stack.push(...children.get(current));
+    }
+
+    const previousAdjustment = new Set(this.AdjustmentSet);
+    this.Edges[key] = '';
+    try {
+      this.calculateAdjustmentSet(this.ExposureNode, this.OutcomeNode);
+    } catch (error) {
+      delete this.Edges[key];
+      this.AdjustmentSet = previousAdjustment;
+      for (const [id, node] of Object.entries(this.Nodes)) {
+        node.inAdjustmentSet = previousAdjustment.has(id);
+      }
+      throw error;
+    }
+    return { source, target };
+  }
+
+  removeEdge(source, target) {
+    const key = `${source}->${target}`;
+    if (!Object.hasOwn(this.Edges, key)) throw new Error(`Unknown edge: ${source} → ${target}`);
+
+    const rationale = this.Edges[key];
+    const previousAdjustment = new Set(this.AdjustmentSet);
+    delete this.Edges[key];
+    try {
+      this.calculateAdjustmentSet(this.ExposureNode, this.OutcomeNode);
+    } catch (error) {
+      this.Edges[key] = rationale;
+      this.AdjustmentSet = previousAdjustment;
+      for (const [id, node] of Object.entries(this.Nodes)) {
+        node.inAdjustmentSet = previousAdjustment.has(id);
+      }
+      throw error;
+    }
+    return { source, target };
+  }
+
+  removeNode(id) {
+    const node = this.Nodes[id];
+    if (!node) throw new Error(`Unknown node: ${id}`);
+    if (this.isNodeExposureOrOutcome(id)) {
+      throw new Error('The Exposure and Outcome nodes cannot be deleted.');
+    }
+
+    const previousNodes = this.Nodes;
+    const previousEdges = this.Edges;
+    const previousExcludedEdges = this.ExcludedEdges;
+    const previousBidirectionalEdges = this.PlausibleBidirectionalEdges;
+    const previousRoleNodes = [...this.#domains[node.role].nodes];
+    const previousAdjustment = new Set(this.AdjustmentSet);
+    const edgeEntries = Object.entries(this.Edges);
+    const withoutNode = entries => Object.fromEntries(entries.filter(([key]) => {
+      const match = key.match(/^(.+?)(?:->|[–—-])(.+)$/);
+      return !match || (match[1] !== id && match[2] !== id);
+    }));
+
+    this.Nodes = { ...this.Nodes };
+    delete this.Nodes[id];
+    this.Edges = withoutNode(edgeEntries);
+    this.ExcludedEdges = withoutNode(Object.entries(this.ExcludedEdges));
+    this.PlausibleBidirectionalEdges = withoutNode(Object.entries(this.PlausibleBidirectionalEdges));
+    this.#domains[node.role].nodes = previousRoleNodes.filter(nodeId => nodeId !== id);
+
+    try {
+      this.calculateAdjustmentSet(this.ExposureNode, this.OutcomeNode);
+    } catch (error) {
+      this.Nodes = previousNodes;
+      this.Edges = previousEdges;
+      this.ExcludedEdges = previousExcludedEdges;
+      this.PlausibleBidirectionalEdges = previousBidirectionalEdges;
+      this.#domains[node.role].nodes = previousRoleNodes;
+      this.AdjustmentSet = previousAdjustment;
+      for (const [nodeId, existingNode] of Object.entries(this.Nodes)) {
+        existingNode.inAdjustmentSet = previousAdjustment.has(nodeId);
+      }
+      throw error;
+    }
+
+    return node;
+  }
+
+  toExportData() {
+    const edgeInfo = Object.fromEntries(
+      this.#parseEdges().map(([source, target]) => [`${source}->${target}`, 'Rationale: To be determined'])
+    );
+    const nodeInfo = Object.fromEntries(
+      Object.entries(this.Nodes).map(([id, node]) => [id, {
+        name: node.name,
+        display_name: node.display_name,
+        desc: node.desc,
+        role: node.role,
+        layer: node.layer
+      }])
+    );
+
+    return {
+      edgeInfo,
+      roles: { ...this.Roles },
+      nodeInfo,
+      adj: [...this.AdjustmentSet],
+      excludedEdges: { ...this.ExcludedEdges },
+      plausibleBidirectionalEdges: { ...this.PlausibleBidirectionalEdges },
+      githubParams: { ...this.GitHubParams },
+      chartParams: { ...this.ChartParams }
+    };
   }
 
   getNodes() {

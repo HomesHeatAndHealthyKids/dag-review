@@ -13,6 +13,10 @@ export class UIRenderer {
     this.#renderAbout(github);
   }
 
+  renderDefinitions(dag) {
+    this.#renderDefinitions(dag);
+  }
+
   renderNodePanel(dag, github, nodeId, parents, children) {
     const node = dag.Nodes[nodeId];
     const parentBadges = parents.map(id => `<span class="badge">${this.#escape(dag.Nodes[id].display_name.replace('\n', ' '))}</span>`).join('');
@@ -177,23 +181,34 @@ export class UIRenderer {
   }
 
   #feedback(github, data, actions) {
-    if (!github.loaded && !github.error) {
-      return '<div class="fb-sec">Expert feedback</div><div class="fb-loading">Loading…</div>';
-    }
-    if (github.error) {
-      return '<div class="fb-sec">Expert feedback</div><div class="fb-error">Cannot reach GitHub. Try again later.</div>';
-    }
     const issues = data?.issues || [];
-    const summary = issues.length
-      ? `<span class="up">👍 ${data.up}</span><span class="down">👎 ${data.down}</span><span style="color:#8a92b8">· ${issues.length} thread${issues.length === 1 ? '' : 's'}</span>`
-      : '<span class="none">No feedback yet.</span>';
-    const issueLinks = issues.slice(0, 5).map(issue =>
+    let summary;
+    if (!github.loaded && !github.error) {
+      summary = '<span class="fb-loading">Loading…</span>';
+    } else if (github.error) {
+      summary = '<span class="fb-error">Cannot reach GitHub. Try again later.</span>';
+    } else if (issues.length) {
+      summary = `<span class="up">👍 ${data.up}</span><span class="down">👎 ${data.down}</span><span style="color:#8a92b8">· ${issues.length} thread${issues.length === 1 ? '' : 's'}</span>`;
+    } else {
+      summary = '<span class="none">No feedback yet.</span>';
+    }
+    const issueLinks = (github.loaded ? issues : []).slice(0, 5).map(issue =>
       `<a class="fb-issue" href="${this.#escape(issue.url)}" target="_blank" rel="noopener"><span class="ttl">#${issue.number} · ${this.#escape(issue.title)}</span><span class="meta"><span class="u">👍 ${issue.up}</span><span class="d">👎 ${issue.down}</span>${issue.state === 'closed' ? '<span style="color:#8a92b8">closed</span>' : ''}</span></a>`
     ).join('');
-    const actionLinks = actions.map(({ title, body, labels, text, primary }) =>
-      `<a class="fb-btn${primary ? ' primary' : ''}" target="_blank" rel="noopener" href="${this.#escape(github.newIssueUrl({ title, body, labels }))}">${this.#escape(text)}</a>`
-    ).join('');
-    return `<div class="fb-sec">Expert feedback</div><div class="fb-summary">${summary}</div>${issueLinks}<div class="fb-actions">${actionLinks}</div>`;
+    const actionLinks = actions.map(action => {
+      if (action.type === 'create-edge') {
+        return `<button class="fb-btn dag-edit-action" type="button" data-create-edge-from="${this.#escape(action.nodeId)}">${this.#escape(action.text)}</button>`;
+      }
+      if (action.type === 'delete-node') {
+        const disabled = action.disabled ? ' disabled title="Exposure and Outcome nodes cannot be deleted."' : '';
+        return `<button class="fb-btn dag-edit-action" type="button" data-delete-node="${this.#escape(action.nodeId)}"${disabled}>${this.#escape(action.text)}</button>`;
+      }
+      if (action.type === 'remove-edge') {
+        return `<button class="fb-btn dag-edit-action" type="button" data-remove-edge-source="${this.#escape(action.source)}" data-remove-edge-target="${this.#escape(action.target)}">${this.#escape(action.text)}</button>`;
+      }
+      return `<a class="fb-btn${action.primary ? ' primary' : ''}" target="_blank" rel="noopener" href="${this.#escape(github.newIssueUrl(action))}">${this.#escape(action.text)}</a>`;
+    }).join('');
+    return `<div class="fb-sec">Expert feedback</div><div class="fb-summary">${summary}</div>${issueLinks}<div class="fb-actions">${actionLinks}</div><div id="node-action-status" role="status" aria-live="polite"></div>`;
   }
 
   #nodeActions(dag, id) {
@@ -201,7 +216,14 @@ export class UIRenderer {
     const footer = '\n\n---\n*Please react with 👍 to support, 👎 to decline once the discussion has settled.*\n';
     return [
       { title: `[node] ${id}: `, body: `**Node:** ${name} (\`${id}\`)\n\n**Your comment:**\n\n${footer}`, labels: ['node'], text: 'Comment on node', primary: true },
-      { title: `[node] ${id}: propose new edge involving this node`, body: `**Propose a new edge involving:** ${name} (\`${id}\`)\n\n**Direction (X → Y):**\n\n**Justification (mechanism, citation if any):**\n\n${footer}`, labels: ['node', 'add-edge'], text: 'Propose new edge' }
+      { title: `[node] ${id}: propose new edge involving this node`, body: `**Propose a new edge involving:** ${name} (\`${id}\`)\n\n**Direction (X → Y):**\n\n**Justification (mechanism, citation if any):**\n\n${footer}`, labels: ['node', 'add-edge'], text: 'Propose new edge' },
+      { type: 'create-edge', nodeId: id, text: 'Create new edge' },
+      {
+        type: 'delete-node',
+        nodeId: id,
+        text: 'Delete node',
+        disabled: dag.isNodeExposureOrOutcome(id)
+      }
     ];
   }
 
@@ -213,7 +235,8 @@ export class UIRenderer {
     return [
       { title: `[edge] ${source} -> ${target}: `, body: `**Edge:** ${sourceName} → ${targetName} (${signature})\n\n**Your comment:**\n\n${footer}`, labels: ['edge'], text: 'Comment', primary: true },
       { title: `[edge] ${source} -> ${target}: propose removal`, body: `**Edge proposed for removal:** ${sourceName} → ${targetName} (${signature})\n\n**Reason this edge should be removed:**\n\n${footer}`, labels: ['edge', 'remove-edge'], text: 'Propose removal' },
-      { title: `[edge] ${source} -> ${target}: propose reversal`, body: `**Edge proposed for reversal:** currently ${sourceName} → ${targetName}; propose ${targetName} → ${sourceName}\n\n**Reason the direction should be reversed:**\n\n${footer}`, labels: ['edge', 'reverse-edge'], text: 'Propose reversal' }
+      { title: `[edge] ${source} -> ${target}: propose reversal`, body: `**Edge proposed for reversal:** currently ${sourceName} → ${targetName}; propose ${targetName} → ${sourceName}\n\n**Reason the direction should be reversed:**\n\n${footer}`, labels: ['edge', 'reverse-edge'], text: 'Propose reversal' },
+      { type: 'remove-edge', source, target, text: 'Remove edge' }
     ];
   }
 }

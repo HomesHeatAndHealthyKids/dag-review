@@ -200,6 +200,9 @@ svg { width: 100%; height: 100%; display: block; }
 #panel .fb-btn.primary:hover { background: #ff5722; border-color: #ffab91; }
 #panel .fb-loading { color: #bcaaa4; font-size: 11px; font-style: italic; }
 #panel .fb-error { color: #ff8a80; font-size: 10.5px; }
+#panel #node-action-status { color: #bcaaa4; font-size: 10.5px; margin-top: 7px; }
+#panel .fb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+body:not(.edit-mode) #panel .dag-edit-action { display: none; }
 
 /* Inline issue-count badges on the SVG */
 .issue-badge {
@@ -471,4 +474,122 @@ table.edg-table td em { color: #ffab91; font-style: italic; }
 .about-section > h2 {
   font-size: 15px; font-weight: 600; color: #fff0f5; margin-bottom: 4px;
   display: flex; align-items: baseline; gap: 9px;
+}
+#new-node-dialog {
+  width: min(360px, calc(100% - 32px)); 
+  margin: auto;
+  padding: 20px; 
+  /* Match toolbar/header border color */
+  border: 1px solid #4a3b3b; 
+  border-radius: 9px;
+  /* Match toolbar background slightly lighter than deepest header gradient */
+  background: #241c1c; 
+  /* Match header h1 text color */
+  color: #fff0f5; 
+  /* Warm shadow to complement the brown tones */
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6); 
+  font: 13px -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+}
+
+#new-node-dialog::backdrop { 
+  /* Warm dark backdrop */
+  background: rgba(26, 21, 21, 0.75); 
+  backdrop-filter: blur(4px);
+}
+
+#new-node-dialog h2 { 
+  font-size: 16px; 
+  margin-bottom: 16px; 
+  color: #fff0f5; 
+}
+
+#new-node-dialog label { 
+  display: block; 
+  margin: 11px 0 5px; 
+  /* Match hint color */
+  color: #bcaaa4; 
+  font-size: 11px; 
+}
+
+#new-node-dialog input, 
+#new-node-dialog select {
+  width: 100%; 
+  padding: 8px; 
+  border: 1px solid #4a3b3b; 
+  border-radius: 5px;
+  /* Slightly darker than dialog bg for depth, or same as toolbar */
+  background: #1a1515; 
+  color: #fff0f5; 
+  font: inherit;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+#new-node-dialog input:focus, 
+#new-node-dialog select:focus { 
+  outline: none;
+  /* Highlight with the accent coral color */
+  border-color: #ff8a80; 
+  background: #2d2424;
+  /* Soft coral glow */
+  box-shadow: 0 0 0 3px rgba(255, 138, 128, 0.2); 
+}
+
+#new-node-dialog .node-id-preview { 
+  margin-top: 12px; 
+  color: #bcaaa4; 
+  font-size: 11px; 
+}
+
+#new-node-dialog .node-id-preview strong { 
+  color: #fff0f5; 
+  letter-spacing: 1px; 
+}
+
+#new-node-error { 
+  min-height: 16px; 
+  margin-top: 5px; 
+  /* A brighter red/pink to stand out against the warm dark bg, 
+     distinct from the accent but harmonious */
+  color: #ffadad; 
+  font-size: 11px; 
+  font-weight: 500;
+}
+
+#new-node-dialog .node-form-actions { 
+  display: flex; 
+  justify-content: flex-end; 
+  gap: 7px; 
+  margin-top: 8px; 
+}
+
+#new-node-dialog .btn {
+  padding: 5px 10px; 
+  border-radius: 5px; 
+  border: 1px solid #4a3b3b;
+  /* Match input background */
+  background: #1a1515; 
+  color: #bcaaa4; 
+  cursor: pointer; 
+  font-size: 11.5px;
+  transition: all 0.15s ease;
+}
+
+#new-node-dialog .btn:hover {
+  background: #2d2424;
+  border-color: #5c4a4a;
+  color: #fff0f5;
+}
+
+/* Active state using the accent coral from the header arrow */
+#new-node-dialog .btn.active { 
+  background: #ff8a80; 
+  border-color: #ff8a80; 
+  color: #241c1c; /* Dark text on light button for contrast */
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+#new-node-dialog .btn.active:hover {
+  background: #ff9c93; /* Slightly lighter on hover */
+  border-color: #ff9c93;
 }

@@ -199,6 +199,9 @@ svg { width: 100%; height: 100%; display: block; }
 #panel .fb-btn.primary:hover { background: #444444; border-color: #666666; }
 #panel .fb-loading { color: #666666; font-size: 11px; font-style: italic; }
 #panel .fb-error { color: #ff8a9a; font-size: 10.5px; }
+#panel #node-action-status { color: #999999; font-size: 10.5px; margin-top: 7px; }
+#panel .fb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+body:not(.edit-mode) #panel .dag-edit-action { display: none; }
 
 /* Inline issue-count badges on the SVG */
 .issue-badge {
@@ -469,4 +472,108 @@ table.edg-table td em { color: #aaaaaa; font-style: italic; }
 .about-section > h2 {
   font-size: 15px; font-weight: 600; color: #f4f6ff; margin-bottom: 4px;
   display: flex; align-items: baseline; gap: 9px;
+}
+#new-node-dialog {
+  width: min(360px, calc(100% - 32px)); 
+  margin: auto;
+  padding: 20px; 
+  /* Updated border to match theme */
+  border: 1px solid #333333; 
+  border-radius: 9px;
+  /* Updated background to match #panel and toolbar */
+  background: #0a0a0a; 
+  color: #e6eaf5; 
+  box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+  font: 13px -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+}
+
+#new-node-dialog::backdrop { 
+  /* Slightly adjusted backdrop to fit the darker theme */
+  background: rgba(0, 0, 0, 0.75); 
+}
+
+#new-node-dialog h2 { 
+  font-size: 16px; 
+  margin-bottom: 16px; 
+  color: #f4f6ff; 
+}
+
+#new-node-dialog label { 
+  display: block; 
+  margin: 11px 0 5px; 
+  color: #999999; /* Muted to match other labels like .sub or .hint */
+  font-size: 11px; 
+}
+
+#new-node-dialog input, 
+#new-node-dialog select {
+  width: 100%; 
+  padding: 8px; 
+  /* Updated border to match inputs elsewhere */
+  border: 1px solid #333333; 
+  border-radius: 5px;
+  /* Updated background to match #search and .btn */
+  background: #111111; 
+  color: #e6eaf5; 
+  font: inherit;
+}
+
+#new-node-dialog input:focus, 
+#new-node-dialog select:focus { 
+  /* Changed from blue outline to a bright gray border/highlight consistent with .btn:hover or #search:focus */
+  outline: none;
+  border-color: #666666; 
+  background: #1a1a1a;
+}
+
+#new-node-dialog .node-id-preview { 
+  margin-top: 12px; 
+  color: #666666; 
+  font-size: 11px; 
+}
+
+#new-node-dialog .node-id-preview strong { 
+  color: #cccccc; 
+  letter-spacing: 1px; 
+}
+
+#new-node-error { 
+  min-height: 16px; 
+  margin-top: 5px; 
+  color: #ff8a9a; 
+  font-size: 11px; 
+}
+
+#new-node-dialog .node-form-actions { 
+  display: flex; 
+  justify-content: flex-end; 
+  gap: 7px; 
+  margin-top: 8px; 
+}
+
+#new-node-dialog .btn {
+  padding: 5px 10px; 
+  border-radius: 5px; 
+  /* Updated border to match global .btn */
+  border: 1px solid #333333;
+  /* Updated background to match global .btn */
+  background: #111111; 
+  color: #cccccc; 
+  cursor: pointer; 
+  font-size: 11.5px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+#new-node-dialog .btn:hover {
+  background: #222222;
+  border-color: #444444;
+  color: #fff;
+}
+
+/* Updated active state to match the gray theme instead of blue */
+#new-node-dialog .btn.active { 
+  background: #333333; 
+  border-color: #555555; 
+  color: #fff; 
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); 
 }

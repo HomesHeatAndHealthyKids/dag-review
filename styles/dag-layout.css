@@ -194,6 +194,9 @@ svg { width: 100%; height: 100%; display: block; }
 #panel .fb-btn.primary:hover { background: #3d55b0; border-color: #6079d6; }
 #panel .fb-loading { color: #6b7296; font-size: 11px; font-style: italic; }
 #panel .fb-error { color: #ff8a9a; font-size: 10.5px; }
+#panel #node-action-status { color: #8a92b8; font-size: 10.5px; margin-top: 7px; }
+#panel .fb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+body:not(.edit-mode) #panel .dag-edit-action { display: none; }
 
 /* Inline issue-count badges on the SVG */
 .issue-badge {
@@ -465,3 +468,26 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
   font-size: 15px; font-weight: 600; color: #f4f6ff; margin-bottom: 4px;
   display: flex; align-items: baseline; gap: 9px;
 }
+#new-node-dialog {
+  width: min(360px, calc(100% - 32px)); margin: auto;
+  padding: 20px; border: 1px solid #3a4478; border-radius: 9px;
+  background: #111630; color: #e6eaf5; box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+  font: 13px -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+}
+#new-node-dialog::backdrop { background: rgba(5, 7, 18, 0.72); }
+#new-node-dialog h2 { font-size: 16px; margin-bottom: 16px; color: #fff; }
+#new-node-dialog label { display: block; margin: 11px 0 5px; color: #c4cce5; font-size: 11px; }
+#new-node-dialog input, #new-node-dialog select {
+  width: 100%; padding: 8px; border: 1px solid #353c7a; border-radius: 5px;
+  background: #171b38; color: #e6eaf5; font: inherit;
+}
+#new-node-dialog input:focus, #new-node-dialog select:focus { outline: 1px solid #6079d6; }
+#new-node-dialog .node-id-preview { margin-top: 12px; color: #8a92b8; font-size: 11px; }
+#new-node-dialog .node-id-preview strong { color: #fff; letter-spacing: 1px; }
+#new-node-error { min-height: 16px; margin-top: 5px; color: #ff8a9a; font-size: 11px; }
+#new-node-dialog .node-form-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 8px; }
+#new-node-dialog .btn {
+  padding: 5px 10px; border-radius: 5px; border: 1px solid #262c54;
+  background: #171b38; color: #c4cce5; cursor: pointer; font-size: 11.5px;
+}
+#new-node-dialog .btn.active { background: #3d55b0; border-color: #6079d6; color: #fff; }

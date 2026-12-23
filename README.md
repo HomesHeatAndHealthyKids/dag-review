@@ -21,6 +21,14 @@ The browser application uses ES modules with separate responsibilities:
 
 The adjustment-set result is calculated from `edgeInfo`; the legacy `adj` array in `dag-data.json` is not used for visualization.
 
+Clicking blank space on the DAG opens a form to add a node to the current browser session. Its three-letter ID is generated from the name, and its role, name, and display name are included in the live graph and Definitions view. The static site does not write changes back to `dag-data.json`, so these additions are not shared or retained after reloading.
+
+Switch on **Edit mode** in the toolbar to enable graph editing. With editing enabled, double-click blank space to add a node; click a node and choose **Create new edge**, then click the target node to add a directed edge. Self-edges, duplicates, and edges that create a cycle are rejected. Select an edge and choose **Remove edge** to delete it. Added and removed graph data is temporary and is not written back to `dag-data.json`.
+
+The node panel's **Delete node** button removes that node and its connected edges after confirmation. Exposure and Outcome nodes cannot be deleted. Edge creation, edge removal, and node deletion recalculate the adjustment set and update its highlighting. Edits that would leave no valid adjustment set are rolled back.
+
+Choose **Export DAG JSON** to download the current graph, including session additions. The exported `edgeInfo` uses `Rationale: To be determined` for every edge.
+
 ## For expert reviewers
 
 You can leave feedback in two ways, depending on the type of contribution.

@@ -1,4 +1,4 @@
-# DAG Review — Energy Efficiency and Mental Health
+# DAG Review 
 
 This repository hosts an interactive Directed Acyclic Graph (DAG) for expert review of the assumed causal structure linking home energy efficiency (HEE) to Childhood (<5>) Respiratory Infections at the Household level in Scotland.
 

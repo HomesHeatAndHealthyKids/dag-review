@@ -40,6 +40,7 @@ export class Visualizer {
     this.zoomBehavior = d3.zoom().scaleExtent([0.15, 4])
       .on('zoom', event => root.attr('transform', event.transform));
     svg.call(this.zoomBehavior);
+    svg.on('dblclick.zoom', null);
 
     const defs = svg.append('defs');
     const marker = (id, color) => defs.append('marker').attr('id', id)
@@ -117,10 +118,13 @@ export class Visualizer {
     this.tip = document.getElementById('tooltip');
     svg.on('click', event => {
       this.clearSelection();
-      if (event.target === svg.node()) {
-        if (this.pendingEdgeSource) this.#cancelEdgeCreation();
-        else this.#openNodeDialog(event);
-      }
+      if (event.target === svg.node() && this.pendingEdgeSource) this.#cancelEdgeCreation();
+    });
+    svg.on('dblclick', event => {
+      if (event.target !== svg.node()) return;
+      event.preventDefault();
+      if (this.pendingEdgeSource) this.#cancelEdgeCreation();
+      else this.#openNodeDialog(event);
     });
     document.getElementById('close-panel').addEventListener('click', () => {
       if (this.pendingEdgeSource) this.#cancelEdgeCreation();

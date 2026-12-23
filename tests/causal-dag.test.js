@@ -80,3 +80,31 @@ test('adds a node with its selected role to the DAG domains', () => {
   assert.ok(dag.getDomains().Mediator.nodes.includes(nodeId));
   assert.equal(dag.getEdges().length, 1);
 });
+
+test('adds directed edges and recalculates the adjustment set', () => {
+  const dag = graph(['X', 'Y', 'C'], [['X', 'Y']]);
+
+  dag.addEdge('C', 'X');
+  dag.addEdge('C', 'Y');
+
+  assert.ok(dag.Edges['C->Y'] === '');
+  assert.deepEqual([...dag.AdjustmentSet], ['C']);
+  assert.throws(() => dag.addEdge('C', 'Y'), /already exists/);
+});
+
+test('rejects self edges and edges that would introduce a cycle', () => {
+  const dag = graph(['X', 'Y', 'C'], [['X', 'Y'], ['Y', 'C']]);
+
+  assert.throws(() => dag.addEdge('X', 'X'), /cannot cause itself/);
+  assert.throws(() => dag.addEdge('C', 'X'), /create a cycle/);
+  assert.equal(Object.hasOwn(dag.Edges, 'C->X'), false);
+});
+
+test('rolls back an edge if no valid adjustment set remains', () => {
+  const dag = graph(['X', 'Y', 'C'], [['X', 'Y'], ['C', 'Y']]);
+  dag.Nodes.C.role = 'Latent';
+
+  assert.throws(() => dag.addEdge('C', 'X'), /No valid backdoor adjustment set/);
+  assert.equal(Object.hasOwn(dag.Edges, 'C->X'), false);
+  assert.deepEqual([...dag.AdjustmentSet], []);
+});

@@ -214,6 +214,43 @@ export class CausalDAG {
     return this.Nodes[id];
   }
 
+  addEdge(source, target) {
+    if (!this.Nodes[source] || !this.Nodes[target]) {
+      throw new Error('Both edge endpoints must be existing nodes.');
+    }
+    if (source === target) throw new Error('A node cannot cause itself.');
+
+    const key = `${source}->${target}`;
+    if (Object.hasOwn(this.Edges, key)) throw new Error(`The edge ${source} → ${target} already exists.`);
+
+    const children = this.#childrenMap(this.#parseEdges());
+    const visited = new Set();
+    const stack = [target];
+    while (stack.length) {
+      const current = stack.pop();
+      if (current === source) {
+        throw new Error(`The edge ${source} → ${target} would create a cycle.`);
+      }
+      if (visited.has(current)) continue;
+      visited.add(current);
+      stack.push(...children.get(current));
+    }
+
+    const previousAdjustment = new Set(this.AdjustmentSet);
+    this.Edges[key] = '';
+    try {
+      this.calculateAdjustmentSet(this.ExposureNode, this.OutcomeNode);
+    } catch (error) {
+      delete this.Edges[key];
+      this.AdjustmentSet = previousAdjustment;
+      for (const [id, node] of Object.entries(this.Nodes)) {
+        node.inAdjustmentSet = previousAdjustment.has(id);
+      }
+      throw error;
+    }
+    return { source, target };
+  }
+
   getNodes() {
     return Object.entries(this.Nodes).map(([id, node]) => ({
       id,

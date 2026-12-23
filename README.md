@@ -23,6 +23,8 @@ The adjustment-set result is calculated from `edgeInfo`; the legacy `adj` array 
 
 Clicking blank space on the DAG opens a form to add a node to the current browser session. Its three-letter ID is generated from the name, and its role, name, and display name are included in the live graph and Definitions view. The static site does not write changes back to `dag-data.json`, so these additions are not shared or retained after reloading.
 
+To add an edge in the current browser session, click its source node, choose **Create new edge** in the node panel, then click the target node. The direction is source → target; self-edges, duplicates, and edges that create a cycle are rejected. Like added nodes, edges are temporary and are not written back to `dag-data.json`.
+
 ## For expert reviewers
 
 You can leave feedback in two ways, depending on the type of contribution.

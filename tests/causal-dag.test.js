@@ -15,6 +15,7 @@ function graph(nodeIds, edges, exposure = 'X', outcome = 'Y') {
     nodeInfo,
     edgeInfo: Object.fromEntries(edges.map(([from, to]) => [`${from}->${to}`, ''])),
     roles: { Exposure: 'red', Outcome: 'blue', Confounder: 'gray', Mediator: 'green' },
+    githubParams: { Owner: 'test-owner', Repo: 'test-repo', Label: 'review' },
     chartParams: {}
   });
 }
@@ -107,4 +108,30 @@ test('rolls back an edge if no valid adjustment set remains', () => {
   assert.throws(() => dag.addEdge('C', 'X'), /No valid backdoor adjustment set/);
   assert.equal(Object.hasOwn(dag.Edges, 'C->X'), false);
   assert.deepEqual([...dag.AdjustmentSet], []);
+});
+
+test('exports the current DAG with the requested rationale for every edge', () => {
+  const dag = graph(['X', 'Y', 'C'], [['X', 'Y']]);
+  dag.addNode('NEW', {
+    name: 'New node',
+    display_name: 'New',
+    role: 'Mediator',
+    layer: 1
+  });
+  dag.addEdge('X', 'NEW');
+
+  const exported = dag.toExportData();
+
+  assert.equal(exported.edgeInfo['X->Y'], 'Rationale: To be determined');
+  assert.equal(exported.edgeInfo['X->NEW'], 'Rationale: To be determined');
+  assert.ok(Object.values(exported.edgeInfo).every(reason => reason === 'Rationale: To be determined'));
+  assert.deepEqual(exported.nodeInfo.NEW, {
+    name: 'New node',
+    display_name: 'New',
+    desc: 'New node',
+    role: 'Mediator',
+    layer: 1
+  });
+  assert.deepEqual(exported.githubParams, { Owner: 'test-owner', Repo: 'test-repo', Label: 'review' });
+  assert.doesNotThrow(() => new CausalDAG(JSON.parse(JSON.stringify(exported))));
 });

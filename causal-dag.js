@@ -7,6 +7,7 @@ export class CausalDAG {
     this.Roles = { ...rawData.roles };
     this.ExcludedEdges = { ...rawData.excludedEdges };
     this.PlausibleBidirectionalEdges = { ...rawData.plausibleBidirectionalEdges };
+    this.GitHubParams = { ...(rawData.githubParams || {}) };
     this.ChartParams = { ...rawData.chartParams };
     this.AdjustmentSet = new Set();
 
@@ -249,6 +250,32 @@ export class CausalDAG {
       throw error;
     }
     return { source, target };
+  }
+
+  toExportData() {
+    const edgeInfo = Object.fromEntries(
+      this.#parseEdges().map(([source, target]) => [`${source}->${target}`, 'Rationale: To be determined'])
+    );
+    const nodeInfo = Object.fromEntries(
+      Object.entries(this.Nodes).map(([id, node]) => [id, {
+        name: node.name,
+        display_name: node.display_name,
+        desc: node.desc,
+        role: node.role,
+        layer: node.layer
+      }])
+    );
+
+    return {
+      edgeInfo,
+      roles: { ...this.Roles },
+      nodeInfo,
+      adj: [...this.AdjustmentSet],
+      excludedEdges: { ...this.ExcludedEdges },
+      plausibleBidirectionalEdges: { ...this.PlausibleBidirectionalEdges },
+      githubParams: { ...this.GitHubParams },
+      chartParams: { ...this.ChartParams }
+    };
   }
 
   getNodes() {

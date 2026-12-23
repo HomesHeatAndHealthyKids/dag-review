@@ -366,6 +366,7 @@ export class Visualizer {
     document.getElementById('zoom-out').addEventListener('click', () =>
       this.svg.transition().duration(200).call(this.zoomBehavior.scaleBy, 1 / 1.3));
     document.getElementById('zoom-fit').addEventListener('click', () => this.#fitToView());
+    document.getElementById('btn-export').addEventListener('click', () => this.#exportDAG());
     document.getElementById('legend-header').addEventListener('click', () =>
       document.getElementById('legend').classList.toggle('collapsed'));
     document.addEventListener('keydown', event => {
@@ -384,6 +385,19 @@ export class Visualizer {
         }
       }
     });
+  }
+
+  #exportDAG() {
+    const data = this.dag.toExportData();
+    const blob = new Blob([`${JSON.stringify(data, null, 2)}\n`], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'dag-data.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   }
 
   #reachable(start, links, reverse) {

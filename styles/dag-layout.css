@@ -454,6 +454,45 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
 #edges-view::-webkit-scrollbar-track { background: transparent; }
 #edges-view::-webkit-scrollbar-thumb { background: #2a3060; border-radius: 4px; }
 #edges-view::-webkit-scrollbar-thumb:hover { background: #3a4478; }
+#recommendations-view {
+  flex: 1; overflow-y: auto; display: none;
+  background: radial-gradient(ellipse at top, #131733 0%, #0b0e1f 70%);
+  padding: 32px 0 64px;
+}
+#recommendations-view.on { display: block; }
+.rec-wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+.rec-intro { color: #aab2d6; font-size: 13px; line-height: 1.7; margin-bottom: 28px; }
+.rec-section { margin-bottom: 30px; }
+.rec-section > h2 { color: #f4f6ff; font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+.rec-lede { color: #aab2d6; font-size: 12px; line-height: 1.6; margin-bottom: 12px; }
+.rec-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.rec-search-label, .rec-toggle { color: #c4cce5; font-size: 11.5px; }
+#recommendation-node-search {
+  width: min(280px, 100%); padding: 7px 9px; border: 1px solid #262c54;
+  border-radius: 5px; background: #171b38; color: #e6eaf5; font: inherit;
+}
+#recommendation-node-search:focus { outline: 1px solid #6079d6; }
+#recommendation-node-search::placeholder { color: #6b7296; }
+.rec-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.rec-toggle input { accent-color: #6079d6; }
+.rec-count { color: #8a92b8; font-size: 10.5px; margin-left: auto; }
+.rec-table-wrap { overflow-x: auto; border: 1px solid #232954; border-radius: 7px; }
+.rec-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.rec-table th, .rec-table td {
+  text-align: left; vertical-align: top; padding: 9px 11px;
+  border-bottom: 1px solid #232954; line-height: 1.55;
+}
+.rec-table th {
+  position: sticky; top: 0; color: #aab2d6; font-weight: 600; font-size: 10.5px;
+  text-transform: uppercase; letter-spacing: 0.6px; background: #141833;
+}
+.rec-table td { color: #d8dcf0; }
+.rec-table tbody tr:last-child td { border-bottom: 0; }
+.rec-table tbody tr[hidden] { display: none; }
+#recommendations-view::-webkit-scrollbar { width: 9px; }
+#recommendations-view::-webkit-scrollbar-track { background: transparent; }
+#recommendations-view::-webkit-scrollbar-thumb { background: #2a3060; border-radius: 4px; }
+#recommendations-view::-webkit-scrollbar-thumb:hover { background: #3a4478; }
 #about-view {
   flex: 1; overflow-y: auto; display: none;
   background: radial-gradient(ellipse at top, #131733 0%, #0b0e1f 70%);

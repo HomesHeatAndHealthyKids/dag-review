@@ -37,6 +37,50 @@ test('returns an empty set when there are no backdoor paths', () => {
   assert.deepEqual([...dag.calculateAdjustmentSet('X', 'Y')], []);
 });
 
+test('returns one minimal d-separating set for each non-adjacent pair', () => {
+  const dag = graph(['X', 'M', 'Y'], [['X', 'M'], ['M', 'Y']]);
+
+  assert.deepEqual(dag.getTestableAssumptions(), [
+    { left: 'X', right: 'Y', conditionedOn: ['M'] }
+  ]);
+});
+
+test('an unconditioned collider implies an unconditional independence', () => {
+  const dag = graph(['X', 'C', 'Y'], [['X', 'C'], ['Y', 'C']]);
+
+  assert.deepEqual(dag.getTestableAssumptions(), [
+    { left: 'X', right: 'Y', conditionedOn: [] }
+  ]);
+});
+
+test('recalculates testable assumptions after graph edits', () => {
+  const dag = graph(['X', 'M', 'Y'], [['X', 'M'], ['M', 'Y']]);
+  assert.equal(dag.getTestableAssumptions().length, 1);
+
+  dag.addEdge('X', 'Y');
+  assert.deepEqual(dag.getTestableAssumptions(), []);
+
+  dag.removeEdge('X', 'Y');
+  assert.equal(dag.getTestableAssumptions().length, 1);
+});
+
+test('testable assumptions exclude adjacent pairs and endpoints from conditioning sets', () => {
+  const dag = graph(
+    ['X', 'Y', 'C', 'M'],
+    [['C', 'X'], ['C', 'Y'], ['X', 'M'], ['M', 'Y']]
+  );
+  const assumptions = dag.getTestableAssumptions();
+
+  assert.ok(assumptions.length > 0);
+  for (const { left, right, conditionedOn } of assumptions) {
+    assert.equal(dag.getEdges().some(edge =>
+      (edge.source === left && edge.target === right)
+        || (edge.source === right && edge.target === left)
+    ), false);
+    assert.equal(conditionedOn.includes(left) || conditionedOn.includes(right), false);
+  }
+});
+
 test('does not treat a latent confounder as an observable adjustment variable', () => {
   const dag = graph(['X', 'Y', 'C'], [['C', 'X'], ['C', 'Y']]);
   dag.Nodes.C.role = 'Latent';

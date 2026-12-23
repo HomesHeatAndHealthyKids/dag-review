@@ -15,9 +15,12 @@ Version history and per-release notes are published on the [**Releases**](https:
 The browser application uses ES modules with separate responsibilities:
 
 - `CausalDAG` owns graph data and calculates a minimal backdoor adjustment set using d-separation in the backdoor graph. It excludes descendants of the exposure and stores the selected nodes in `inAdjustmentSet`.
+- `CausalDAG` also derives one minimal d-separating conditioning set for each non-adjacent node pair as a basis of testable conditional independencies.
 - `DataManager` fetches the JSON graph; `GitHubParams` fetches and groups GitHub issue feedback.
 - `UIRenderer` generates panels and supporting page content, while `Visualizer` owns D3 rendering and graph interactions.
 - `App` initializes these objects and coordinates feedback updates and page controls.
+
+The **Recommendations** view lists the calculated adjustment set and the DAG-implied testable conditional independencies. The implications initially focus on pairs containing the exposure or outcome; reviewers can show all rows or filter by a node appearing in either the pair or conditioning set. These implications describe testable consequences of the graph, not proof that the DAG's causal assumptions hold.
 
 The adjustment-set result is calculated from `edgeInfo`; the legacy `adj` array in `dag-data.json` is not used for visualization.
 

@@ -10,6 +10,17 @@ The DAG JSON file is validated when code is pushed to the repository. Markdown e
 Version history and per-release notes are published on the [**Releases**](https://github.com/homesheatandhealthykids/dag-review/releases) page. 
 ---
 
+## Application architecture
+
+The browser application uses ES modules with separate responsibilities:
+
+- `CausalDAG` owns graph data and calculates a minimal backdoor adjustment set using d-separation in the backdoor graph. It excludes descendants of the exposure and stores the selected nodes in `inAdjustmentSet`.
+- `DataManager` fetches the JSON graph; `GitHubParams` fetches and groups GitHub issue feedback.
+- `UIRenderer` generates panels and supporting page content, while `Visualizer` owns D3 rendering and graph interactions.
+- `App` initializes these objects and coordinates feedback updates and page controls.
+
+The adjustment-set result is calculated from `edgeInfo`; the legacy `adj` array in `dag-data.json` is not used for visualization.
+
 ## For expert reviewers
 
 You can leave feedback in two ways, depending on the type of contribution.

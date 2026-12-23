@@ -472,6 +472,10 @@ function initVisualization() {
   // ── Definitions view (built from CAUSAL_DAG.Nodes, grouped by domain) ────────────────
   CAUSAL_DAG.buildDefinitions();
 
+  // ── Assumptions view (built from CAUSAL_DAG.Nodes, grouped by domain) ────────────────
+  CAUSAL_DAG.buildAssumptions();
+
+
   // ── Excluded Edges and PlausibleBidirectionalEdges view (built from EXCLUDED_EDGES, grouped by domain) ────────────────
   CAUSAL_DAG.buildEdgeDecisions();
 

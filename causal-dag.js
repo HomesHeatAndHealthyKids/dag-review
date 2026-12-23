@@ -338,6 +338,14 @@ export class CausalDAG {
     }
   };
   
+  buildAssumptions() {
+    const asmIntro = document.getElementById('asm-intro-change');
+    if (!asmIntro) return;
+    asmIntro.innerHTML = `The causal interpretation of this Directed Acyclic Graph (DAG) rests on a set of identifying assumptions. <strong>Validating these assumptions is a critical prerequisite before proceeding with any causal analysis.</strong> 
+    These conditions must hold for the estimated effect of the <span class="em">${this.ExposureTitle} (Exposure)</span> on the <span class="em">${this.OutcomeTitle} (Outcome)</span> 
+    to be interpreted causally rather than as a mere statistical association. `
+  };
+  
   setLegendText() {
     const legendBody = document.getElementById('legend-body-text');
     

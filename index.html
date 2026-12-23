@@ -4,6 +4,21 @@
 <meta charset="UTF-8">
 <title>Respiratory Infections (Under 5's) – Interactive</title>
 <link rel="stylesheet" href="styles/dag-layout.css">
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      // Prevent single $ from triggering math if it's just currency or text
+      processEscapes: true,
+      processEnvironments: true
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+    }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
 
@@ -75,88 +90,119 @@
 </div>
 
 <div id="assumptions-view">
-  <div class="asm-wrap">
-    <p class="asm-intro">
-      The causal interpretation of this DAG rests on a set of identifying
-      assumptions, grouped below into four themes. Each is a condition under which
-      the area-level estimate of <span class="em">Underheated Home → Respiratory Infections for Under 5's</span> 
-       can be read causally rather than merely associatively.
+ <div class="asm-wrap">
+  <p class="asm-intro" id="asm-intro-change">
+    The causal interpretation of this Directed Acyclic Graph (DAG) rests on a set of identifying assumptions. <strong>Validating these assumptions is a critical prerequisite before proceeding with any causal analysis.</strong>
+    These conditions must hold for the estimated effect of the <span class="em">Exposure</span> on the <span class="em">Outcome</span> 
+    to be interpreted causally rather than as a mere statistical association. Please validate these assumptions before proceeding.
+  </p>
+
+  <!-- Theme A: SUTVA -->
+  <div class="asm-theme" style="--accent:#D4A017">
+    <h2><span class="key">A</span> SUTVA &amp; Exposure Definition</h2>
+    <p class="lede">
+      The <strong>Stable Unit Treatment Value Assumption (SUTVA)</strong> ensures the exposure is well-defined and isolated.
+      <a href="https://en.wikipedia.org/wiki/Rubin_causal_model#Stable_unit_treatment_value_assumption_(SUTVA)" target="_blank" rel="noopener" class="wiki-link">↗ Wikipedia: SUTVA</a>
     </p>
-
-    <div class="asm-theme" style="--accent:#D4A017">
-      <h2><span class="key">A</span> The exposure — Underheated Home <span class="nums">(1, 8, 9, 10)</span></h2>
-      <p class="lede">Everything about what an Underheated home <em>is</em>, how it acts, and how it's measured.</p>
-      <ul class="asm-list">
-        <li class="asm-item"><span class="lbl">Well-defined intervention / consistency.</span> An EPC-band move means the same thing everywhere.</li>
-        <li class="asm-item"><span class="lbl">Correctly signed / beneficial on average.</span> Adequate installation; no perverse net effect.</li>
-        <li class="asm-item"><span class="lbl">Linear / equal-step dose–response</span> across bands.</li>
-        <li class="asm-item"><span class="lbl">Measurement validity of the area-average EPC proxy.</span> Coverage gaps; over-prediction.</li>
-      </ul>
-    </div>
-
-    <div class="asm-theme" style="--accent:#4878A8">
-      <h2><span class="key">B</span> Temporal assumptions <span class="nums">(2, 4)</span></h2>
-      <p class="lede">About ordering in time and stability of measurement across the two waves.</p>
-      <ul class="asm-list">
-        <li class="asm-item"><span class="lbl">Correct temporal order.</span> Efficiency precedes the change in Respiratory Infections.</li>
-        <li class="asm-item"><span class="lbl">Consistent measurement over time.</span> Respiratory Infections coded the same in 2011 and 2019 — also the one <em>outcome</em>-measurement assumption.</li>
-      </ul>
-    </div>
-
-    <div class="asm-theme" style="--accent:#C87830">
-      <h2><span class="key">C</span> Confounding, comparability &amp; overlap <span class="nums">(5, 6, 7)</span></h2>
-      <p class="lede">The conditions under which efficient vs. inefficient areas are a fair comparison — the logic that justifies the adjustment set.</p>
-      <ul class="asm-list">
-        <li class="asm-item"><span class="lbl">Positivity / common support.</span> Comparable areas exist at every exposure level.</li>
-        <li class="asm-item"><span class="lbl">Stable confounding / parallel trends.</span> Differencing cancels time-invariant unmeasured factors. Economic Capital and Education are <em>baseline / pre-treatment</em> confounders, ascertained before the HEE exposure contrast — the measurement protocol that licenses the acyclic encoding Education&nbsp;→&nbsp;Economic&nbsp;Capital&nbsp;→&nbsp;HEE and rules out the latent (non-identifiable) variant in which that temporal separation fails.</li>
-        <li class="asm-item"><span class="lbl">No unmeasured confounding</span> given the adjustment set 𝒜&nbsp;= {Climate, Economic Capital, Housing Characteristics, Tenure, Urbanicity}. A bidirectionality sensitivity analysis (3<sup>8</sup>&nbsp;=&nbsp;6561 joint orientation / latent-common-cause configurations) pins the <em>sole</em> failure mode: an unmeasured common cause of HEE and Economic Capital, combined with a second unmeasured Economic&nbsp;Capital–outcome common cause. A latent HEE&nbsp;↔&nbsp;Economic&nbsp;Capital link is present in <strong>all 486 of 486</strong> non-identifiable configurations; no outcome-side reorientation breaks identification.</li>
-      </ul>
-    </div>
-
-    <div class="asm-theme" style="--accent:#30A890">
-      <h2><span class="key">D</span> Structural correctness of the DAG — units &amp; edges <span class="nums">(3, 11)</span></h2>
-      <p class="lede">That the graph's wiring and its unit boundaries are right.</p>
-      <ul class="asm-list">
-        <li class="asm-item"><span class="lbl">No spillover between areas.</span> No interference across LSOAs.</li>
-        <li class="asm-item"><span class="lbl">Edge directions correct and acyclic.</span> The contested reversible edges are correctly oriented.</li>
-      </ul>
-    </div>
-
-    <div class="asm-caveat">
-      <span class="ttl">Scope caveat</span>
-      Estimands are area-level (ecological) effects and need not equal individual-level effects.
-    </div>
-
-    <div class="asm-notes">
-      <h3>Two cross-cutting notes</h3>
-      <p class="asm-note">
-        <strong>1 and 3 are the two halves of SUTVA</strong> (consistency + no
-        interference). Consistency sits under the exposure (A) and no-interference
-        under structure (D) per the natural reading — but if a reviewer asks for
-        "the SUTVA assumption," point at both together.
-      </p>
-      <p class="asm-note">
-        <strong>6 bridges B and C.</strong> Its mechanism is temporal (factors must
-        be <em>time-invariant</em>), but its job is confounding control under the
-        change-score design, so it sits in C and cross-references B.
-      </p>
-      <p class="asm-note">
-        <strong>The bidirectional edges are resolved by design, not by the graph.</strong>
-        The HEE&nbsp;↔&nbsp;Economic&nbsp;Capital and Economic&nbsp;Capital&nbsp;↔&nbsp;Education
-        relationships are genuine feedback loops in calendar time, and a DAG cannot
-        encode true simultaneity. Their bidirected (latent common-cause) variants are
-        precisely the configurations in which identification fails — the two minimal
-        breakers being HEE&nbsp;↔&nbsp;EC together with EC&nbsp;↔&nbsp;MH, and
-        HEE&nbsp;↔&nbsp;EC together with EC&nbsp;↔&nbsp;PH — and those correspond to the
-        case where the baseline / pre-treatment <em>temporal separation</em> breaks
-        down. Identification of the HEE&nbsp;→&nbsp;MH total effect therefore rests on
-        the design assumption that Economic Capital and Education are measured at
-        baseline, not on anything internal to the DAG. Because reversing half the
-        candidate edges merely creates a cycle, the substantively meaningful robustness
-        operation is the latent common cause (A&nbsp;↔&nbsp;B), not arrow-flipping.
-      </p>
-    </div>
+    <ul class="asm-list">
+      <li class="asm-item">
+        <span class="lbl">Consistency / Well-defined intervention.</span> 
+        The exposure variable corresponds to a specific, replicable intervention. The potential outcome for any unit depends only on the treatment assigned to that unit, not on how the treatment was administered.
+      </li>
+      <li class="asm-item">
+        <span class="lbl">No Interference.</span> 
+        The treatment assignment of one unit (e.g., an individual or area) does not affect the outcomes of other units. There are no spillover effects across the boundaries of the analysis.
+      </li>
+      <li class="asm-item">
+        <span class="lbl">Measurement Validity.</span> 
+        The proxy used to measure the exposure accurately reflects the theoretical construct without systematic bias or significant coverage gaps.
+      </li>
+    </ul>
   </div>
+
+  <!-- Theme B: Temporal Assumptions -->
+  <div class="asm-theme" style="--accent:#4878A8">
+    <h2><span class="key">B</span> Temporal Ordering</h2>
+    <p class="lede">
+      Causality requires that the cause precedes the effect. This section validates the time-ordering of variables.
+      <a href="https://en.wikipedia.org/wiki/Temporal_logic" target="_blank" rel="noopener" class="wiki-link">↗ Wikipedia: Temporal Logic in Causality</a>
+    </p>
+    <ul class="asm-list">
+      <li class="asm-item">
+        <span class="lbl">Correct Temporal Sequence.</span> 
+        The exposure must occur prior to the measurement of the outcome. Any mediating pathways must respect this chronological order.
+      </li>
+      <li class="asm-item">
+        <span class="lbl">Stationarity / Consistent Measurement.</span> 
+        The definitions and measurement protocols for both exposure and outcome remain stable across the observation period, ensuring that changes reflect true variation rather than artifacts of data collection.
+      </li>
+    </ul>
+  </div>
+
+  <!-- Theme C: Ignorability & Positivity -->
+  <div class="asm-theme" style="--accent:#C87830">
+    <h2><span class="key">C</span> Identifiability: Ignorability &amp; Positivity</h2>
+    <p class="lede">
+      These conditions ensure that the comparison between exposed and unexposed groups is valid and that a causal effect can be mathematically identified.
+    </p>
+    <ul class="asm-list">
+      <li class="asm-item">
+        <span class="lbl">Positivity (Common Support).</span> 
+        Every unit has a non-zero probability of receiving any level of the exposure, given their covariates. Comparable units must exist across all exposure levels.
+        <a href="https://medium.com/@EpiEllie/positivity-what-it-is-and-why-it-matters-for-data-science-d5e9c0bc1fcb" target="_blank" rel="noopener" class="wiki-link">↗ Medium: Positivity</a>
+      </li>
+      <li class="asm-item">
+        <span class="lbl">Conditional Ignorability (No Unmeasured Confounding).</span> 
+        Given the selected adjustment set <span class="math">$\mathcal{A}$</span>, the exposure assignment is independent of the potential outcomes. All common causes of the exposure and outcome are measured and included in the model.
+        <a href="https://en.wikipedia.org/wiki/Ignorability" target="_blank" rel="noopener" class="wiki-link">↗ Wikipedia: Ignorability</a>
+      </li>
+      <li class="asm-item">
+        <span class="lbl">Correct Adjustment Set.</span> 
+        The variables selected for adjustment satisfy the backdoor criterion (or equivalent identification strategy), blocking all non-causal paths while leaving causal paths open.
+      </li>
+    </ul>
+  </div>
+
+  <!-- Theme D: Structural Correctness -->
+  <div class="asm-theme" style="--accent:#30A890">
+    <h2><span class="key">D</span> Structural Correctness of the DAG</h2>
+    <p class="lede">
+      The validity of the inference depends on the graph accurately representing the underlying data-generating process.
+    </p>
+    <ul class="asm-list">
+      <li class="asm-item">
+        <span class="lbl">Acyclicity.</span> 
+        The graph contains no feedback loops; causal influence flows in one direction only within the defined timeframe.
+      </li>
+      <li class="asm-item">
+        <span class="lbl">Correct Edge Orientation.</span> 
+        The directionality of arrows (edges) correctly reflects the hypothesized causal mechanisms. Reversible edges have been oriented based on domain knowledge or temporal constraints.
+      </li>
+      <li class="asm-item">
+        <span class="lbl">No Latent Confounding of Key Edges.</span> 
+        Sensitivity analyses suggest that unmeasured common causes are unlikely to fully explain away the observed effect, or that the design (e.g., difference-in-differences, instrumental variables) mitigates this risk.
+      </li>
+    </ul>
+  </div>
+
+  <div class="asm-caveat">
+    <span class="ttl">Scope Caveat</span>
+    These assumptions apply to the specific estimand defined by the DAG. Violations of any assumption may lead to biased estimates, and the magnitude of such bias depends on the specific context and data structure.
+  </div>
+
+  <div class="asm-notes">
+    <h3>Methodological Notes</h3>
+    <p class="asm-note">
+      <strong>On SUTVA:</strong> This assumption combines <em>consistency</em> (Theme A) and <em>no interference</em> (Theme D). While often treated as a single condition, violations can occur independently (e.g., well-defined treatments with significant spillover effects).
+    </p>
+    <p class="asm-note">
+      <strong>On Ignorability:</strong> The assumption of <strong>Conditional Ignorability</strong> ($Y(1), Y(0) \perp T \mid \mathcal{A}$) is untestable from observational data alone. It relies heavily on subject-matter expertise to ensure the adjustment set $\mathcal{A}$ is sufficient to block all backdoor paths.
+    </p>
+    <p class="asm-note">
+      <strong>On Positivity:</strong> Violations of positivity (lack of common support) often occur in high-dimensional covariate spaces. In such cases, the causal effect is only identifiable for the subpopulation where overlap exists.
+    </p>
+  </div>
+</div>
 </div>
 
 <div id="definitions-view">

@@ -252,6 +252,50 @@ export class CausalDAG {
     return { source, target };
   }
 
+  removeNode(id) {
+    const node = this.Nodes[id];
+    if (!node) throw new Error(`Unknown node: ${id}`);
+    if (this.isNodeExposureOrOutcome(id)) {
+      throw new Error('The Exposure and Outcome nodes cannot be deleted.');
+    }
+
+    const previousNodes = this.Nodes;
+    const previousEdges = this.Edges;
+    const previousExcludedEdges = this.ExcludedEdges;
+    const previousBidirectionalEdges = this.PlausibleBidirectionalEdges;
+    const previousRoleNodes = [...this.#domains[node.role].nodes];
+    const previousAdjustment = new Set(this.AdjustmentSet);
+    const edgeEntries = Object.entries(this.Edges);
+    const withoutNode = entries => Object.fromEntries(entries.filter(([key]) => {
+      const match = key.match(/^(.+?)(?:->|[–—-])(.+)$/);
+      return !match || (match[1] !== id && match[2] !== id);
+    }));
+
+    this.Nodes = { ...this.Nodes };
+    delete this.Nodes[id];
+    this.Edges = withoutNode(edgeEntries);
+    this.ExcludedEdges = withoutNode(Object.entries(this.ExcludedEdges));
+    this.PlausibleBidirectionalEdges = withoutNode(Object.entries(this.PlausibleBidirectionalEdges));
+    this.#domains[node.role].nodes = previousRoleNodes.filter(nodeId => nodeId !== id);
+
+    try {
+      this.calculateAdjustmentSet(this.ExposureNode, this.OutcomeNode);
+    } catch (error) {
+      this.Nodes = previousNodes;
+      this.Edges = previousEdges;
+      this.ExcludedEdges = previousExcludedEdges;
+      this.PlausibleBidirectionalEdges = previousBidirectionalEdges;
+      this.#domains[node.role].nodes = previousRoleNodes;
+      this.AdjustmentSet = previousAdjustment;
+      for (const [nodeId, existingNode] of Object.entries(this.Nodes)) {
+        existingNode.inAdjustmentSet = previousAdjustment.has(nodeId);
+      }
+      throw error;
+    }
+
+    return node;
+  }
+
   toExportData() {
     const edgeInfo = Object.fromEntries(
       this.#parseEdges().map(([source, target]) => [`${source}->${target}`, 'Rationale: To be determined'])

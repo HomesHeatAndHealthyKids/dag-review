@@ -25,6 +25,8 @@ Clicking blank space on the DAG opens a form to add a node to the current browse
 
 To add an edge in the current browser session, click its source node, choose **Create new edge** in the node panel, then click the target node. The direction is source → target; self-edges, duplicates, and edges that create a cycle are rejected. Like added nodes, edges are temporary and are not written back to `dag-data.json`.
 
+The node panel's **Delete node** button removes that node and its connected edges after confirmation. Exposure and Outcome nodes cannot be deleted. Both edge creation and node deletion recalculate the adjustment set and update the graph's adjustment-set highlighting.
+
 Choose **Export DAG JSON** to download the current graph, including session additions. The exported `edgeInfo` uses `Rationale: To be determined` for every edge.
 
 ## For expert reviewers

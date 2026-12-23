@@ -195,11 +195,17 @@ export class UIRenderer {
     const issueLinks = (github.loaded ? issues : []).slice(0, 5).map(issue =>
       `<a class="fb-issue" href="${this.#escape(issue.url)}" target="_blank" rel="noopener"><span class="ttl">#${issue.number} · ${this.#escape(issue.title)}</span><span class="meta"><span class="u">👍 ${issue.up}</span><span class="d">👎 ${issue.down}</span>${issue.state === 'closed' ? '<span style="color:#8a92b8">closed</span>' : ''}</span></a>`
     ).join('');
-    const actionLinks = actions.map(action => action.type === 'create-edge'
-      ? `<button class="fb-btn" type="button" data-create-edge-from="${this.#escape(action.nodeId)}">${this.#escape(action.text)}</button>`
-      : `<a class="fb-btn${action.primary ? ' primary' : ''}" target="_blank" rel="noopener" href="${this.#escape(github.newIssueUrl(action))}">${this.#escape(action.text)}</a>`
-    ).join('');
-    return `<div class="fb-sec">Expert feedback</div><div class="fb-summary">${summary}</div>${issueLinks}<div class="fb-actions">${actionLinks}</div><div id="edge-create-status" role="status" aria-live="polite"></div>`;
+    const actionLinks = actions.map(action => {
+      if (action.type === 'create-edge') {
+        return `<button class="fb-btn" type="button" data-create-edge-from="${this.#escape(action.nodeId)}">${this.#escape(action.text)}</button>`;
+      }
+      if (action.type === 'delete-node') {
+        const disabled = action.disabled ? ' disabled title="Exposure and Outcome nodes cannot be deleted."' : '';
+        return `<button class="fb-btn" type="button" data-delete-node="${this.#escape(action.nodeId)}"${disabled}>${this.#escape(action.text)}</button>`;
+      }
+      return `<a class="fb-btn${action.primary ? ' primary' : ''}" target="_blank" rel="noopener" href="${this.#escape(github.newIssueUrl(action))}">${this.#escape(action.text)}</a>`;
+    }).join('');
+    return `<div class="fb-sec">Expert feedback</div><div class="fb-summary">${summary}</div>${issueLinks}<div class="fb-actions">${actionLinks}</div><div id="node-action-status" role="status" aria-live="polite"></div>`;
   }
 
   #nodeActions(dag, id) {
@@ -208,7 +214,13 @@ export class UIRenderer {
     return [
       { title: `[node] ${id}: `, body: `**Node:** ${name} (\`${id}\`)\n\n**Your comment:**\n\n${footer}`, labels: ['node'], text: 'Comment on node', primary: true },
       { title: `[node] ${id}: propose new edge involving this node`, body: `**Propose a new edge involving:** ${name} (\`${id}\`)\n\n**Direction (X → Y):**\n\n**Justification (mechanism, citation if any):**\n\n${footer}`, labels: ['node', 'add-edge'], text: 'Propose new edge' },
-      { type: 'create-edge', nodeId: id, text: 'Create new edge' }
+      { type: 'create-edge', nodeId: id, text: 'Create new edge' },
+      {
+        type: 'delete-node',
+        nodeId: id,
+        text: 'Delete node',
+        disabled: dag.isNodeExposureOrOutcome(id)
+      }
     ];
   }
 

@@ -199,7 +199,8 @@ svg { width: 100%; height: 100%; display: block; }
 #panel .fb-btn.primary:hover { background: #444444; border-color: #666666; }
 #panel .fb-loading { color: #666666; font-size: 11px; font-style: italic; }
 #panel .fb-error { color: #ff8a9a; font-size: 10.5px; }
-#panel #edge-create-status { color: #999999; font-size: 10.5px; margin-top: 7px; }
+#panel #node-action-status { color: #999999; font-size: 10.5px; margin-top: 7px; }
+#panel .fb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Inline issue-count badges on the SVG */
 .issue-badge {

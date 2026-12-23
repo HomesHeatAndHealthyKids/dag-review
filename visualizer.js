@@ -133,6 +133,8 @@ export class Visualizer {
     document.getElementById('panel-content').addEventListener('click', event => {
       const button = event.target.closest('[data-create-edge-from]');
       if (button) this.#startEdgeCreation(button.dataset.createEdgeFrom);
+      const deleteButton = event.target.closest('[data-delete-node]');
+      if (deleteButton) this.#deleteNode(deleteButton.dataset.deleteNode);
     });
     this.#bindNodeCreation();
     this.#bindControls();
@@ -260,7 +262,7 @@ export class Visualizer {
 
   #startEdgeCreation(source) {
     this.pendingEdgeSource = source;
-    const status = document.getElementById('edge-create-status');
+    const status = document.getElementById('node-action-status');
     if (status) status.textContent = `Click another node to create ${source} → target. Press Esc to cancel.`;
     document.querySelector(`[data-create-edge-from="${source}"]`)?.classList.add('active');
   }
@@ -270,16 +272,7 @@ export class Visualizer {
     try {
       const edge = this.dag.addEdge(source, target);
       this.pendingEdgeSource = null;
-      this.links.push(edge);
-      this.simulation.force('link').links(this.links);
-      this.linkSelection = this.linkSelection.data(this.links).join('line')
-        .attr('class', 'link').attr('marker-end', 'url(#ar-def)');
-      this.hitSelection = this.hitSelection.data(this.links).join('line')
-        .attr('class', 'link-hit')
-        .on('click', (event, link) => { event.stopPropagation(); this.selectEdge(link); })
-        .on('mouseover', (event, link) => this.showEdgeTip(event, link))
-        .on('mousemove', event => this.moveTip(event))
-        .on('mouseout', () => this.hideTip());
+      this.#refreshLinks();
       this.nodes.forEach(node => {
         node.inAdj = this.dag.Nodes[node.id].inAdjustmentSet;
         node.inAdjustmentSet = node.inAdj;
@@ -290,15 +283,57 @@ export class Visualizer {
       this.clearSelection();
       this.selectEdge(edge);
     } catch (error) {
-      const status = document.getElementById('edge-create-status');
+      const status = document.getElementById('node-action-status');
       if (status) status.textContent = error.message;
     }
+  }
+
+  #deleteNode(id) {
+    const node = this.dag.Nodes[id];
+    if (!node || this.dag.isNodeExposureOrOutcome(id)) return;
+    if (this.pendingEdgeSource) this.#cancelEdgeCreation();
+    if (!window.confirm(`Delete "${node.name}" and all of its connected edges?`)) return;
+
+    try {
+      this.dag.removeNode(id);
+      this.nodes = this.nodes.filter(item => item.id !== id);
+      this.#refreshLinks();
+      this.simulation.nodes(this.nodes);
+      this.nodeSelection = this.root.selectAll('g.node')
+        .data(this.nodes, item => item.id)
+        .join(enter => enter, update => update, exit => exit.remove());
+      this.nodes.forEach(item => {
+        item.inAdj = this.dag.Nodes[item.id].inAdjustmentSet;
+        item.inAdjustmentSet = item.inAdj;
+      });
+      this.nodeSelection.select('circle').attr('class', item => item.inAdj ? 'adj-node' : 'std-node');
+      this.#applyDomainFilter();
+      this.simulation.alpha(0.7).restart();
+      this.ui.renderDefinitions(this.dag);
+      this.clearSelection();
+    } catch (error) {
+      const status = document.getElementById('node-action-status');
+      if (status) status.textContent = error.message;
+    }
+  }
+
+  #refreshLinks() {
+    this.links = this.dag.getEdges();
+    this.simulation.force('link').links(this.links);
+    this.linkSelection = this.linkSelection.data(this.links).join('line')
+      .attr('class', 'link').attr('marker-end', 'url(#ar-def)');
+    this.hitSelection = this.hitSelection.data(this.links).join('line')
+      .attr('class', 'link-hit')
+      .on('click', (event, link) => { event.stopPropagation(); this.selectEdge(link); })
+      .on('mouseover', (event, link) => this.showEdgeTip(event, link))
+      .on('mousemove', event => this.moveTip(event))
+      .on('mouseout', () => this.hideTip());
   }
 
   #cancelEdgeCreation() {
     this.pendingEdgeSource = null;
     document.querySelectorAll('[data-create-edge-from]').forEach(button => button.classList.remove('active'));
-    const status = document.getElementById('edge-create-status');
+    const status = document.getElementById('node-action-status');
     if (status) status.textContent = 'Edge creation cancelled.';
   }
 

@@ -110,6 +110,25 @@ test('rolls back an edge if no valid adjustment set remains', () => {
   assert.deepEqual([...dag.AdjustmentSet], []);
 });
 
+test('removes a node and its edges, then recalculates the adjustment set', () => {
+  const dag = graph(['X', 'Y', 'C'], [['C', 'X'], ['C', 'Y'], ['X', 'Y']]);
+
+  assert.deepEqual([...dag.AdjustmentSet], ['C']);
+  dag.removeNode('C');
+
+  assert.equal(dag.Nodes.C, undefined);
+  assert.deepEqual(dag.getEdges().map(({ source, target }) => [source, target]), [['X', 'Y']]);
+  assert.deepEqual([...dag.AdjustmentSet], []);
+  assert.deepEqual(dag.getDomains().Confounder.nodes, []);
+});
+
+test('protects the Exposure and Outcome nodes from deletion', () => {
+  const dag = graph(['X', 'Y'], [['X', 'Y']]);
+
+  assert.throws(() => dag.removeNode('X'), /cannot be deleted/);
+  assert.throws(() => dag.removeNode('Y'), /cannot be deleted/);
+});
+
 test('exports the current DAG with the requested rationale for every edge', () => {
   const dag = graph(['X', 'Y', 'C'], [['X', 'Y']]);
   dag.addNode('NEW', {

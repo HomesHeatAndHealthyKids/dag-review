@@ -1,0 +1,219 @@
+export class UIRenderer {
+  #escape(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+  }
+
+  renderStaticViews(dag, github) {
+    this.#renderDefinitions(dag);
+    this.#renderEdgeDecisions(dag);
+    this.#renderLegend(dag);
+    this.#renderHeader(dag);
+    this.#renderAbout(github);
+  }
+
+  renderNodePanel(dag, github, nodeId, parents, children) {
+    const node = dag.Nodes[nodeId];
+    const parentBadges = parents.map(id => `<span class="badge">${this.#escape(dag.Nodes[id].display_name.replace('\n', ' '))}</span>`).join('');
+    const childBadges = children.map(id => `<span class="badge">${this.#escape(dag.Nodes[id].display_name.replace('\n', ' '))}</span>`).join('');
+    const adjustmentTag = node.inAdjustmentSet ? '<span class="adj-tag">✓ Adjustment set</span>' : '';
+    document.getElementById('panel-content').innerHTML = `
+      <h3 style="color:${this.#escape(dag.Roles[node.role])}">${this.#escape(node.name)}</h3>
+      <div class="sub">${this.#escape(node.role)}</div>${adjustmentTag}
+      <div class="node-def">${this.#escape(node.desc)}</div>
+      <div class="node-role"><span class="node-role-label">Hypothesised role</span> ${this.#escape(node.role)}</div>
+      <div class="sec">Direct causes (${parents.length})</div>
+      <div>${parentBadges || '<span style="color:#444">—</span>'}</div>
+      <div class="sec">Direct effects (${children.length})</div>
+      <div>${childBadges || '<span style="color:#444">—</span>'}</div>
+      ${this.#feedback(github, github.nodes[nodeId], this.#nodeActions(dag, nodeId))}`;
+    document.getElementById('panel').classList.add('on');
+  }
+
+  renderEdgePanel(dag, github, source, target) {
+    const key = `${source}-${target}`;
+    document.getElementById('panel-content').innerHTML = `
+      <div class="edge-arrow">${this.#escape(dag.getName(source))} → ${this.#escape(dag.getName(target))}</div>
+      <div class="sub">${this.#escape(dag.Nodes[source].role)} → ${this.#escape(dag.Nodes[target].role)}</div>
+      <div class="edge-body">${this.#escape(dag.Edges[`${source}->${target}`] || 'No rationale recorded for this edge.')}</div>
+      ${this.#feedback(github, github.edges[key], this.#edgeActions(dag, source, target))}`;
+    document.getElementById('panel').classList.add('on');
+  }
+
+  renderFeedbackStatus(github) {
+    const status = document.getElementById('fb-status');
+    const text = status?.querySelector('.txt');
+    if (!text) return;
+    status.classList.remove('ok', 'err');
+    if (github.error) {
+      status.classList.add('err');
+      text.textContent = 'feedback: offline';
+    } else if (github.loaded) {
+      status.classList.add('ok');
+      const count = Object.values(github.nodes).reduce((sum, group) => sum + group.issues.length, 0)
+        + Object.values(github.edges).reduce((sum, group) => sum + group.issues.length, 0)
+        + github.general.length;
+      text.textContent = `feedback: ${count} issue${count === 1 ? '' : 's'}`;
+    } else {
+      text.textContent = 'feedback: loading…';
+    }
+  }
+
+  renderTabs() {
+    const tabButtons = document.querySelectorAll('#tabs .tab');
+    const views = {
+      dag: document.getElementById('svg-container'),
+      definitions: document.getElementById('definitions-view'),
+      assumptions: document.getElementById('assumptions-view'),
+      edges: document.getElementById('edges-view'),
+      about: document.getElementById('about-view')
+    };
+    const toolbar = document.getElementById('toolbar');
+    tabButtons.forEach(button => button.addEventListener('click', () => {
+      const view = button.dataset.view;
+      tabButtons.forEach(tab => tab.classList.toggle('active', tab === button));
+      views.dag.style.display = view === 'dag' ? 'block' : 'none';
+      toolbar.style.display = view === 'dag' ? 'flex' : 'none';
+      for (const [name, element] of Object.entries(views)) {
+        if (name !== 'dag') element.classList.toggle('on', name === view);
+      }
+    }));
+  }
+
+  renderDomainButtons(dag, onToggle) {
+    const toolbar = document.getElementById('toolbar');
+    for (const [domain, color] of Object.entries(dag.Roles)) {
+      const button = document.createElement('button');
+      button.className = 'btn domain-btn active';
+      button.style.borderLeftColor = color;
+      button.textContent = domain;
+      button.addEventListener('click', () => {
+        button.classList.toggle('active');
+        onToggle(domain, button.classList.contains('active'));
+      });
+      toolbar.appendChild(button);
+    }
+  }
+
+  #renderDefinitions(dag) {
+    const groups = document.getElementById('def-groups');
+    groups.replaceChildren();
+    for (const [domain, info] of Object.entries(dag.getDomains())) {
+      const cards = info.nodes.map(id => {
+        const node = dag.Nodes[id];
+        const description = node.desc.replace(/^[^:]+:\s*/, '');
+        return `<div class="def-card" style="--accent:${this.#escape(info.color)}">
+          <div class="def-head"><span class="def-name">${this.#escape(node.name)}</span>
+          <span class="def-abbr">${this.#escape(id)}</span><span class="def-role">${this.#escape(node.role)}</span></div>
+          <div class="def-desc">${this.#escape(description.charAt(0).toUpperCase() + description.slice(1))}</div>
+        </div>`;
+      }).join('');
+      groups.insertAdjacentHTML('beforeend', `<div class="def-group" style="--accent:${this.#escape(info.color)}">
+        <h2><span class="dot"></span>${this.#escape(domain)}</h2><div class="def-list">${cards}</div></div>`);
+    }
+  }
+
+  #renderEdgeDecisions(dag) {
+    const excluded = document.getElementById('edg-excluded-group');
+    excluded.replaceChildren();
+    for (const [key, rationale] of Object.entries(dag.ExcludedEdges)) {
+      const [source, target] = key.split(/->|[–—-]/);
+      const card = document.createElement('div');
+      card.className = 'edg-card';
+      const name = document.createElement('div');
+      name.className = 'edg-name';
+      name.textContent = `${dag.Nodes[source]?.desc || source} (${source}) → ${dag.Nodes[target]?.desc || target} (${target})`;
+      const reason = document.createElement('div');
+      reason.className = 'edg-desc';
+      reason.textContent = rationale.replace(/^Rationale:\s*/, '');
+      card.append(name, reason);
+      excluded.append(card);
+    }
+
+    const body = document.querySelector('table.edg-table tbody');
+    body.replaceChildren();
+    for (const [key, data] of Object.entries(dag.PlausibleBidirectionalEdges)) {
+      const [source, target] = key.split('-');
+      const row = document.createElement('tr');
+      for (const value of [
+        `${dag.getName(source)} — ${dag.getName(target)}`,
+        `${source} → ${target}`,
+        dag.Nodes[source].role,
+        (data.effect || '').replace(/^Rationale:\s*/, ''),
+        data.resolution || ''
+      ]) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      }
+      body.append(row);
+    }
+  }
+
+  #renderLegend(dag) {
+    const legend = document.getElementById('legend-body-text');
+    const domains = Object.entries(dag.getDomains()).map(([name, data]) => {
+      const title = name === 'Exposure' ? dag.ExposureTitle : name === 'Outcome' ? dag.OutcomeTitle : null;
+      return `<div class="li"><div class="sw" style="background:${this.#escape(data.color)}"></div>${this.#escape(name)}${title ? ` (${this.#escape(title)})` : ''}</div>`;
+    }).join('');
+    const existingSymbols = legend.innerHTML.slice(legend.innerHTML.indexOf('<hr'));
+    legend.innerHTML = `${domains}${existingSymbols}`;
+  }
+
+  #renderHeader(dag) {
+    document.getElementById('txt_header').innerHTML =
+      `${this.#escape(dag.ChartParams.Title)}<span class="arrow">·</span>${this.#escape(dag.ExposureTitle)}<span class="arrow">→</span>${this.#escape(dag.OutcomeTitle)}`;
+    const paths = document.getElementById('btn-paths');
+    paths.textContent = `${dag.ExposureNode} → ${dag.OutcomeNode} paths`;
+    paths.title = `Show all causal paths from ${dag.ExposureNode} to ${dag.OutcomeNode}`;
+    document.getElementById('asm-intro-change').innerHTML =
+      `The causal interpretation of this Directed Acyclic Graph (DAG) rests on a set of identifying assumptions. <strong>Validating these assumptions is a critical prerequisite before proceeding with any causal analysis.</strong> These conditions must hold for the estimated effect of the <span class="em">${this.#escape(dag.ExposureTitle)} (Exposure)</span> on the <span class="em">${this.#escape(dag.OutcomeTitle)} (Outcome)</span> to be interpreted causally rather than as a mere statistical association.`;
+  }
+
+  #renderAbout(github) {
+    document.getElementById('about_txt').innerHTML =
+      `This version of their DAG code uses a JSON file to store all elements of the DAG. Updating the JSON will update the DAG. DAG source code is available at <a href="${this.#escape(github.repoUrl())}" target="_blank" rel="noopener">GitHub</a>. A static version of the documentation can be found at <a href="${this.#escape(github.graphDocUrl('graph-documentation.md'))}" target="_blank" rel="noopener">Graph Documentation</a>`;
+  }
+
+  #feedback(github, data, actions) {
+    if (!github.loaded && !github.error) {
+      return '<div class="fb-sec">Expert feedback</div><div class="fb-loading">Loading…</div>';
+    }
+    if (github.error) {
+      return '<div class="fb-sec">Expert feedback</div><div class="fb-error">Cannot reach GitHub. Try again later.</div>';
+    }
+    const issues = data?.issues || [];
+    const summary = issues.length
+      ? `<span class="up">👍 ${data.up}</span><span class="down">👎 ${data.down}</span><span style="color:#8a92b8">· ${issues.length} thread${issues.length === 1 ? '' : 's'}</span>`
+      : '<span class="none">No feedback yet.</span>';
+    const issueLinks = issues.slice(0, 5).map(issue =>
+      `<a class="fb-issue" href="${this.#escape(issue.url)}" target="_blank" rel="noopener"><span class="ttl">#${issue.number} · ${this.#escape(issue.title)}</span><span class="meta"><span class="u">👍 ${issue.up}</span><span class="d">👎 ${issue.down}</span>${issue.state === 'closed' ? '<span style="color:#8a92b8">closed</span>' : ''}</span></a>`
+    ).join('');
+    const actionLinks = actions.map(({ title, body, labels, text, primary }) =>
+      `<a class="fb-btn${primary ? ' primary' : ''}" target="_blank" rel="noopener" href="${this.#escape(github.newIssueUrl({ title, body, labels }))}">${this.#escape(text)}</a>`
+    ).join('');
+    return `<div class="fb-sec">Expert feedback</div><div class="fb-summary">${summary}</div>${issueLinks}<div class="fb-actions">${actionLinks}</div>`;
+  }
+
+  #nodeActions(dag, id) {
+    const name = dag.getName(id);
+    const footer = '\n\n---\n*Please react with 👍 to support, 👎 to decline once the discussion has settled.*\n';
+    return [
+      { title: `[node] ${id}: `, body: `**Node:** ${name} (\`${id}\`)\n\n**Your comment:**\n\n${footer}`, labels: ['node'], text: 'Comment on node', primary: true },
+      { title: `[node] ${id}: propose new edge involving this node`, body: `**Propose a new edge involving:** ${name} (\`${id}\`)\n\n**Direction (X → Y):**\n\n**Justification (mechanism, citation if any):**\n\n${footer}`, labels: ['node', 'add-edge'], text: 'Propose new edge' }
+    ];
+  }
+
+  #edgeActions(dag, source, target) {
+    const sourceName = dag.getName(source);
+    const targetName = dag.getName(target);
+    const signature = `\`${source} → ${target}\``;
+    const footer = '\n\n---\n*Please react with 👍 to support, 👎 to decline once the discussion has settled.*\n';
+    return [
+      { title: `[edge] ${source} -> ${target}: `, body: `**Edge:** ${sourceName} → ${targetName} (${signature})\n\n**Your comment:**\n\n${footer}`, labels: ['edge'], text: 'Comment', primary: true },
+      { title: `[edge] ${source} -> ${target}: propose removal`, body: `**Edge proposed for removal:** ${sourceName} → ${targetName} (${signature})\n\n**Reason this edge should be removed:**\n\n${footer}`, labels: ['edge', 'remove-edge'], text: 'Propose removal' },
+      { title: `[edge] ${source} -> ${target}: propose reversal`, body: `**Edge proposed for reversal:** currently ${sourceName} → ${targetName}; propose ${targetName} → ${sourceName}\n\n**Reason the direction should be reversed:**\n\n${footer}`, labels: ['edge', 'reverse-edge'], text: 'Propose reversal' }
+    ];
+  }
+}

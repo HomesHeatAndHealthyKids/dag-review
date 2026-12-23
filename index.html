@@ -32,6 +32,7 @@
     <button class="tab active" data-view="dag">DAG</button>
     <button class="tab" data-view="definitions">Definitions</button>
     <button class="tab" data-view="assumptions">Assumptions</button>
+    <button class="tab" data-view="recommendations">Recommendations</button>
     <button class="tab" data-view="edges">Edge decisions</button>
     <button id="theme-cycler" class="btn" title="Cycle Theme">🎨 Theme</button>
     <button class="tab" data-view="about">About</button>
@@ -47,11 +48,11 @@
     <input id="search" type="text" placeholder="Search nodes..." autocomplete="off" spellcheck="false">
   </div>
   <div class="sep"></div>
-  <button class="btn" id="btn-reset">Reset layout</button>
-  <button class="btn" id="btn-adj">Adjustment set</button>
+  <button class="btn" id="btn-reset" title="Remove all changes to the layout">Reset layout</button>
+  <button class="btn" id="btn-adj" title="Highlight the adjustment set">Adjustment set</button>
   <button class="btn" id="btn-paths">HEE → ARI paths</button>
-  <button class="btn" id="btn-edit-mode" type="button" aria-pressed="false">Edit mode</button>
-  <button class="btn" id="btn-export">Export DAG JSON</button>
+  <button class="btn" id="btn-edit-mode" type="button" aria-pressed="false" title="Toggle edit mode to modify the DAG structure (no changes will be saved)">Edit mode</button>
+  <button class="btn" id="btn-export" title="Export the current DAG as a JSON file for consideration">Export DAG JSON</button>
   <span class="hint">Click node or edge · Drag to reposition · Scroll to zoom · <kbd style="background:#262c54;border:1px solid #3a4478;border-radius:3px;padding:1px 5px;font-family:inherit;font-size:10px;color:#c4cce5;">/</kbd> to search · <kbd style="background:#262c54;border:1px solid #3a4478;border-radius:3px;padding:1px 5px;font-family:inherit;font-size:10px;color:#c4cce5;">Esc</kbd> to reset</span>
   <div class="row-break"></div>
   <span class="label">Domains</span>
@@ -279,6 +280,43 @@
       </table>
     </div>
     </div>
+  </div>
+</div>
+<div id="recommendations-view">
+  <div class="rec-wrap">
+    <p class="rec-intro">
+      The adjustment set is calculated from the current DAG. The testable conditional independencies below are DAG-implied empirical implications, not assumptions that can be validated from the graph alone. Each non-adjacent pair is represented by one minimal conditioning set.
+    </p>
+    <section class="rec-section">
+      <h2>Adjustment set</h2>
+      <p class="rec-lede">Variables to adjust for when estimating the total effect of the exposure on the outcome.</p>
+      <div class="rec-table-wrap">
+        <table class="rec-table" id="adjustment-set-table">
+          <thead><tr><th>Node</th><th>Role</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="rec-section">
+      <h2>Testable conditional independencies</h2>
+      <p class="rec-lede">By default, show implications whose variable pair includes the exposure or outcome. Search for a node to see implications where it appears in the pair or conditioning set.</p>
+      <div class="rec-controls">
+        <label class="rec-search-label" for="recommendation-node-search">Filter by node</label>
+        <input id="recommendation-node-search" type="search" list="recommendation-node-options" placeholder="Search a node..." autocomplete="off">
+        <datalist id="recommendation-node-options"></datalist>
+        <label class="rec-toggle" for="recommendation-show-all">
+          <input id="recommendation-show-all" type="checkbox">
+          Show all assumptions
+        </label>
+        <span id="recommendation-count" class="rec-count" aria-live="polite"></span>
+      </div>
+      <div class="rec-table-wrap">
+        <table class="rec-table" id="testable-assumptions-table">
+          <thead><tr><th>Variables</th><th>Conditioning set</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 </div>
 <div id="about-view">

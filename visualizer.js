@@ -207,6 +207,7 @@ export class Visualizer {
         this.simulation.nodes(this.nodes).alpha(0.7).restart();
         this.#applyDomainFilter();
         this.ui.renderDefinitions(this.dag);
+        this.ui.renderRecommendations(this.dag);
         this.renderIssueBadges(this.github);
         dialog.close();
         form.reset();
@@ -290,6 +291,7 @@ export class Visualizer {
       this.nodeSelection.select('circle').attr('class', node => node.inAdj ? 'adj-node' : 'std-node');
       this.#applyDomainFilter();
       this.simulation.alpha(0.7).restart();
+      this.ui.renderRecommendations(this.dag);
       this.clearSelection();
       this.selectEdge(edge);
     } catch (error) {
@@ -321,6 +323,7 @@ export class Visualizer {
       this.#applyDomainFilter();
       this.simulation.alpha(0.7).restart();
       this.ui.renderDefinitions(this.dag);
+      this.ui.renderRecommendations(this.dag);
       this.clearSelection();
     } catch (error) {
       const status = document.getElementById('node-action-status');
@@ -342,6 +345,7 @@ export class Visualizer {
       this.nodeSelection.select('circle').attr('class', node => node.inAdj ? 'adj-node' : 'std-node');
       this.#applyDomainFilter();
       this.simulation.alpha(0.7).restart();
+      this.ui.renderRecommendations(this.dag);
       this.clearSelection();
     } catch (error) {
       const status = document.getElementById('node-action-status');

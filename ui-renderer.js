@@ -8,6 +8,7 @@ export class UIRenderer {
   renderStaticViews(dag, github) {
     this.#renderDefinitions(dag);
     this.#renderEdgeDecisions(dag);
+    this.renderRecommendations(dag);
     this.#renderLegend(dag);
     this.#renderHeader(dag);
     this.#renderAbout(github);
@@ -70,6 +71,7 @@ export class UIRenderer {
       dag: document.getElementById('svg-container'),
       definitions: document.getElementById('definitions-view'),
       assumptions: document.getElementById('assumptions-view'),
+      recommendations: document.getElementById('recommendations-view'),
       edges: document.getElementById('edges-view'),
       about: document.getElementById('about-view')
     };
@@ -83,6 +85,66 @@ export class UIRenderer {
         if (name !== 'dag') element.classList.toggle('on', name === view);
       }
     }));
+  }
+
+  renderRecommendations(dag) {
+    const adjustmentBody = document.querySelector('#adjustment-set-table tbody');
+    adjustmentBody.replaceChildren();
+    for (const id of dag.AdjustmentSet) {
+      const row = document.createElement('tr');
+      for (const value of [`${dag.getName(id)} (${id})`, dag.Nodes[id].role]) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      }
+      adjustmentBody.append(row);
+    }
+    if (!dag.AdjustmentSet.size) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 2;
+      cell.textContent = 'No adjustment required for this DAG.';
+      row.append(cell);
+      adjustmentBody.append(row);
+    }
+
+    const nodeOptions = document.getElementById('recommendation-node-options');
+    nodeOptions.replaceChildren();
+    for (const [id, node] of Object.entries(dag.Nodes)) {
+      const option = document.createElement('option');
+      option.value = id;
+      option.label = `${node.name} (${id})`;
+      nodeOptions.append(option);
+    }
+
+    const assumptionsBody = document.querySelector('#testable-assumptions-table tbody');
+    assumptionsBody.replaceChildren();
+    for (const { left, right, conditionedOn } of dag.getTestableAssumptions()) {
+      const row = document.createElement('tr');
+      const relatedIds = [left, right, ...conditionedOn];
+      row.dataset.endpoints = `${left} ${right}`;
+      row.dataset.searchable = relatedIds.map(id => (
+        `${id} ${dag.Nodes[id].name} ${dag.Nodes[id].display_name}`
+      )).join(' ').toLowerCase();
+
+      const pair = document.createElement('td');
+      pair.textContent = `${dag.getName(left)} (${left}) independent of ${dag.getName(right)} (${right})`;
+      const conditioning = document.createElement('td');
+      conditioning.textContent = conditionedOn.length
+        ? conditionedOn.map(id => `${dag.getName(id)} (${id})`).join(', ')
+        : 'None';
+      row.append(pair, conditioning);
+      assumptionsBody.append(row);
+    }
+
+    const search = document.getElementById('recommendation-node-search');
+    const showAll = document.getElementById('recommendation-show-all');
+    if (search.dataset.bound !== 'true') {
+      search.addEventListener('input', () => this.#filterRecommendations(dag));
+      showAll.addEventListener('change', () => this.#filterRecommendations(dag));
+      search.dataset.bound = 'true';
+    }
+    this.#filterRecommendations(dag);
   }
 
   renderDomainButtons(dag, onToggle) {
@@ -116,6 +178,24 @@ export class UIRenderer {
       groups.insertAdjacentHTML('beforeend', `<div class="def-group" style="--accent:${this.#escape(info.color)}">
         <h2><span class="dot"></span>${this.#escape(domain)}</h2><div class="def-list">${cards}</div></div>`);
     }
+  }
+
+  #filterRecommendations(dag) {
+    const query = document.getElementById('recommendation-node-search').value.trim().toLowerCase();
+    const showAll = document.getElementById('recommendation-show-all').checked;
+    const rows = [...document.querySelectorAll('#testable-assumptions-table tbody tr')];
+    let visible = 0;
+    for (const row of rows) {
+      const endpoints = row.dataset.endpoints.split(' ');
+      const isExposureOrOutcome = endpoints.some(id => dag.isNodeExposureOrOutcome(id));
+      const matches = query
+        ? row.dataset.searchable.includes(query)
+        : showAll || isExposureOrOutcome;
+      row.hidden = !matches;
+      if (matches) visible++;
+    }
+    document.getElementById('recommendation-count').textContent =
+      `${visible} of ${rows.length} implications`;
   }
 
   #renderEdgeDecisions(dag) {

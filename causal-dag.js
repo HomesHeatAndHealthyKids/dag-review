@@ -157,6 +157,36 @@ export class CausalDAG {
     return new Set(this.AdjustmentSet);
   }
 
+  getTestableAssumptions() {
+    const nodes = Object.keys(this.Nodes);
+    const edges = this.#parseEdges();
+    const adjacent = new Set(edges.flatMap(([source, target]) => [
+      `${source}|${target}`,
+      `${target}|${source}`
+    ]));
+    const assumptions = [];
+
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const left = nodes[i];
+        const right = nodes[j];
+        if (adjacent.has(`${left}|${right}`)) continue;
+
+        const candidates = nodes.filter(id => id !== left && id !== right);
+        let conditionedOn = null;
+        for (let size = 0; size <= candidates.length; size++) {
+          conditionedOn = this.#findAdjustment(candidates, size, edges, left, right);
+          if (conditionedOn !== null) break;
+        }
+        if (conditionedOn === null) {
+          throw new Error(`No d-separating set exists for ${left} and ${right}.`);
+        }
+        assumptions.push({ left, right, conditionedOn });
+      }
+    }
+    return assumptions;
+  }
+
   isNodeExposureOrOutcome(id) {
     return id === this.ExposureNode || id === this.OutcomeNode;
   }

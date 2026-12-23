@@ -4,8 +4,29 @@ import { GitHubParams } from "./github-params.js";
 import { CausalDAG } from "./causal-dag.js";
 
 
+let resetIssueBadges = false;
+let CAUSAL_DAG, GH_PARAMS, globNodeSel;
 
-let CAUSAL_DAG, GH_PARAMS;
+
+ 
+  // Draw small yellow badges on nodes that have open feedback. Edge badges
+  // are intentionally omitted because the force simulation moves edge midpoints
+  // every tick, which would require expensive per-tick badge repositioning and
+  // add visual noise. Edges surface their feedback when clicked instead.
+function renderIssueBadges() {
+    if (!globNodeSel) return;  // SVG not ready
+    // Remove existing badges first (this function is idempotent)
+    globNodeSel.selectAll('.issue-badge-group').remove();
+
+    globNodeSel.each(function(d) {
+      const data = GH_PARAMS.nodes[d.id];
+      if (!data || data.issues.length === 0) return;
+      const g = d3.select(this).append('g').attr('class', 'issue-badge-group')
+        .attr('transform', `translate(20, -20)`);
+      g.append('circle').attr('class', 'issue-badge').attr('r', 8);
+      g.append('text').attr('class', 'issue-badge-text').text(data.issues.length);
+    });
+}
 
 
 // ── Load the DAG (parsed from dag-data.json) ───────────────────────────────L
@@ -25,7 +46,7 @@ async function loadData() {
 
     GH_PARAMS = new GitHubParams(data);
 
-      
+    resetIssueBadges = false;
 
     // Initialize your visualization only after data is loaded
     initVisualization(); 
@@ -47,26 +68,6 @@ function initVisualization() {
   const nodeById = Object.fromEntries(nodes.map(node => [node.id, node]));
 
   const links = CAUSAL_DAG.getEdgeList().map(([s, t]) => ({ source: s, target: t }));
-
- 
-  // Draw small yellow badges on nodes that have open feedback. Edge badges
-  // are intentionally omitted because the force simulation moves edge midpoints
-  // every tick, which would require expensive per-tick badge repositioning and
-  // add visual noise. Edges surface their feedback when clicked instead.
-  function renderIssueBadges() {
-    if (!window.__nodeSel) return;  // SVG not ready
-    // Remove existing badges first (this function is idempotent)
-    window.__nodeSel.selectAll('.issue-badge-group').remove();
-
-    window.__nodeSel.each(function(d) {
-      const data = GH_PARAMS.nodes[d.id];
-      if (!data || data.issues.length === 0) return;
-      const g = d3.select(this).append('g').attr('class', 'issue-badge-group')
-        .attr('transform', `translate(20, -20)`);
-      g.append('circle').attr('class', 'issue-badge').attr('r', 8);
-      g.append('text').attr('class', 'issue-badge-text').text(data.issues.length);
-    });
-  }
 
   
   // Kick off the fetch as soon as the DOM is ready (the rest of the script
@@ -177,7 +178,7 @@ function initVisualization() {
 
   // Expose the node selection so the feedback layer can attach badges.
   // If feedback has already loaded before this point, render badges now.
-  window.__nodeSel = nodeSel;
+  globNodeSel = nodeSel;
   
   if (GH_PARAMS.loaded) renderIssueBadges();
 
@@ -263,6 +264,34 @@ function initVisualization() {
   let activeNode = null;
   let activeEdge = null;
 
+
+
+  const panel = document.getElementById('panel-content');
+  if (panel)
+  {
+    panel.addEventListener('click', (event) => {
+    // Find the closest anchor tag with class 'fb-btn'
+    // This works even if the user clicks the text inside the button
+    const btn = event.target.closest('a.fb-btn');
+
+    // Check if the click was actually on one of our buttons
+    if (btn) {
+        // 1. Set the global flag
+        // Assuming you used Option 2 (window object) from previous advice:
+        resetIssueBadges = true;
+        
+        // OR if you are using ES Modules and imported a setter:
+        // setResetFlag(true);
+
+        console.log("Feedback button clicked. Reset flag set.");
+
+        // 2. DO NOT preventDefault() or stopPropagation()
+        // The browser will naturally proceed to open the link in a new tab
+        // because we aren't blocking it.
+    }
+    });
+  }
+
   function selectNode(d) {
     if (activeNode === d.id) { clearSel(); return; }
     activeNode = d.id; activeEdge = null;
@@ -295,6 +324,7 @@ function initVisualization() {
       <div>${[...children].map(id => `<span class="badge">${CAUSAL_DAG.Nodes[id].display_name.replace('\n',' ')}</span>`).join('') || '<span style="color:#444">—</span>'}</div>
       ${GH_PARAMS.getNodeFeedback(d.id, CAUSAL_DAG)}`;
     document.getElementById('panel').classList.add('on');
+ 
   }
 
   // ── Edge selection ────────────────────────────────────────────────────────────
@@ -398,6 +428,8 @@ function initVisualization() {
     nodeSel.classed('search-match', false);
     nodes.forEach(d => { d.fx = null; d.fy = null; });
     sim.alpha(0.6).restart();
+    // Only do this if the form has been fired up
+    //  GH_PARAMS.fetchFeedback(renderIssueBadges)
   });
 
   // ── Search ────────────────────────────────────────────────────────────────────
@@ -573,3 +605,13 @@ document.addEventListener('DOMContentLoaded', () => {
     cyclerBtn.addEventListener('click', cycleTheme);
   }
 });
+
+// Listen for when the user returns to the tab
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        // User has returned to the tab. 
+        // Optionally show a toast: "Welcome back! Refreshing data..."
+        if (resetIssueBadges){GH_PARAMS.fetchFeedback(renderIssueBadges)};
+    }
+});
+

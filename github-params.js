@@ -27,6 +27,14 @@ export class GitHubParams {
     this.Label = data.githubParams.Label;   
   };
 
+  #clearFeedback(){
+    this.edges = {}      // keyed by 'S-T'  → { issues: [{number,title,url,up,down,state}], up, down }
+    this.nodes = {}      // keyed by node id
+    this.general = []   // issues with no edge/node target
+    this.loaded = false
+    this.error = null
+  }
+
   // list of issues
   issueUrl()
   {
@@ -80,6 +88,7 @@ export class GitHubParams {
       this.error = 'GH_OWNER not configured';
       return;
     }
+    this.#clearFeedback();
     this.setFbStatus('', 'feedback: loading…');
     try {
       // GitHub REST API: list all issues with our label, paginated up to 100/page.

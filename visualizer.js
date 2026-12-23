@@ -6,6 +6,7 @@ export class Visualizer {
     this.hiddenDomains = new Set();
     this.activeNode = null;
     this.activeEdge = null;
+    this.editMode = false;
   }
 
   draw(github) {
@@ -116,12 +117,14 @@ export class Visualizer {
     });
 
     this.tip = document.getElementById('tooltip');
+    document.body.classList.remove('edit-mode');
+    document.getElementById('btn-edit-mode').setAttribute('aria-pressed', 'false');
     svg.on('click', event => {
       this.clearSelection();
       if (event.target === svg.node() && this.pendingEdgeSource) this.#cancelEdgeCreation();
     });
     svg.on('dblclick', event => {
-      if (event.target !== svg.node()) return;
+      if (!this.editMode || event.target !== svg.node()) return;
       event.preventDefault();
       if (this.pendingEdgeSource) this.#cancelEdgeCreation();
       else this.#openNodeDialog(event);
@@ -135,6 +138,11 @@ export class Visualizer {
       if (button) this.#startEdgeCreation(button.dataset.createEdgeFrom);
       const deleteButton = event.target.closest('[data-delete-node]');
       if (deleteButton) this.#deleteNode(deleteButton.dataset.deleteNode);
+      const removeEdgeButton = event.target.closest('[data-remove-edge-source]');
+      if (removeEdgeButton) this.#removeEdge(
+        removeEdgeButton.dataset.removeEdgeSource,
+        removeEdgeButton.dataset.removeEdgeTarget
+      );
     });
     this.#bindNodeCreation();
     this.#bindControls();
@@ -175,6 +183,7 @@ export class Visualizer {
     nameInput.addEventListener('input', updatePreview);
     form.addEventListener('submit', event => {
       event.preventDefault();
+      if (!this.editMode) return;
       error.textContent = '';
       try {
         const name = nameInput.value.trim();
@@ -261,6 +270,7 @@ export class Visualizer {
   }
 
   #startEdgeCreation(source) {
+    if (!this.editMode) return;
     this.pendingEdgeSource = source;
     const status = document.getElementById('node-action-status');
     if (status) status.textContent = `Click another node to create ${source} → target. Press Esc to cancel.`;
@@ -289,6 +299,7 @@ export class Visualizer {
   }
 
   #deleteNode(id) {
+    if (!this.editMode) return;
     const node = this.dag.Nodes[id];
     if (!node || this.dag.isNodeExposureOrOutcome(id)) return;
     if (this.pendingEdgeSource) this.#cancelEdgeCreation();
@@ -310,6 +321,27 @@ export class Visualizer {
       this.#applyDomainFilter();
       this.simulation.alpha(0.7).restart();
       this.ui.renderDefinitions(this.dag);
+      this.clearSelection();
+    } catch (error) {
+      const status = document.getElementById('node-action-status');
+      if (status) status.textContent = error.message;
+    }
+  }
+
+  #removeEdge(source, target) {
+    if (!this.editMode) return;
+    if (!window.confirm(`Remove the edge ${source} → ${target}?`)) return;
+
+    try {
+      this.dag.removeEdge(source, target);
+      this.#refreshLinks();
+      this.nodes.forEach(node => {
+        node.inAdj = this.dag.Nodes[node.id].inAdjustmentSet;
+        node.inAdjustmentSet = node.inAdj;
+      });
+      this.nodeSelection.select('circle').attr('class', node => node.inAdj ? 'adj-node' : 'std-node');
+      this.#applyDomainFilter();
+      this.simulation.alpha(0.7).restart();
       this.clearSelection();
     } catch (error) {
       const status = document.getElementById('node-action-status');
@@ -348,6 +380,14 @@ export class Visualizer {
   }
 
   #bindControls() {
+    document.getElementById('btn-edit-mode').addEventListener('click', event => {
+      this.editMode = !this.editMode;
+      document.body.classList.toggle('edit-mode', this.editMode);
+      event.currentTarget.classList.toggle('active', this.editMode);
+      event.currentTarget.setAttribute('aria-pressed', String(this.editMode));
+      event.currentTarget.textContent = this.editMode ? 'Exit edit mode' : 'Edit mode';
+      if (!this.editMode && this.pendingEdgeSource) this.#cancelEdgeCreation();
+    });
     document.getElementById('btn-adj').addEventListener('click', event => {
       const active = event.currentTarget.classList.toggle('active');
       document.getElementById('btn-paths').classList.remove('active');

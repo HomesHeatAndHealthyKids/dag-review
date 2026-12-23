@@ -93,6 +93,27 @@ test('adds directed edges and recalculates the adjustment set', () => {
   assert.throws(() => dag.addEdge('C', 'Y'), /already exists/);
 });
 
+test('removes an edge and recalculates the adjustment set', () => {
+  const dag = graph(['X', 'Y', 'C'], [['C', 'X'], ['C', 'Y'], ['X', 'Y']]);
+
+  assert.deepEqual([...dag.AdjustmentSet], ['C']);
+  dag.removeEdge('C', 'Y');
+
+  assert.equal(Object.hasOwn(dag.Edges, 'C->Y'), false);
+  assert.deepEqual([...dag.AdjustmentSet], []);
+  assert.equal(dag.Nodes.C.inAdjustmentSet, false);
+});
+
+test('rolls back edge removal if no valid adjustment set remains', () => {
+  const dag = graph(['X', 'Y', 'C'], [['C', 'X'], ['C', 'Y'], ['X', 'Y']]);
+  dag.Nodes.C.role = 'Latent';
+  const rationale = dag.Edges['X->Y'];
+
+  assert.throws(() => dag.removeEdge('X', 'Y'), /No valid backdoor adjustment set/);
+  assert.equal(dag.Edges['X->Y'], rationale);
+  assert.deepEqual([...dag.AdjustmentSet], ['C']);
+});
+
 test('rejects self edges and edges that would introduce a cycle', () => {
   const dag = graph(['X', 'Y', 'C'], [['X', 'Y'], ['Y', 'C']]);
 

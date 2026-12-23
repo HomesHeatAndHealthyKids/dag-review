@@ -252,6 +252,26 @@ export class CausalDAG {
     return { source, target };
   }
 
+  removeEdge(source, target) {
+    const key = `${source}->${target}`;
+    if (!Object.hasOwn(this.Edges, key)) throw new Error(`Unknown edge: ${source} → ${target}`);
+
+    const rationale = this.Edges[key];
+    const previousAdjustment = new Set(this.AdjustmentSet);
+    delete this.Edges[key];
+    try {
+      this.calculateAdjustmentSet(this.ExposureNode, this.OutcomeNode);
+    } catch (error) {
+      this.Edges[key] = rationale;
+      this.AdjustmentSet = previousAdjustment;
+      for (const [id, node] of Object.entries(this.Nodes)) {
+        node.inAdjustmentSet = previousAdjustment.has(id);
+      }
+      throw error;
+    }
+    return { source, target };
+  }
+
   removeNode(id) {
     const node = this.Nodes[id];
     if (!node) throw new Error(`Unknown node: ${id}`);

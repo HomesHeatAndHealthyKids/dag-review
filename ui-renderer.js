@@ -197,11 +197,14 @@ export class UIRenderer {
     ).join('');
     const actionLinks = actions.map(action => {
       if (action.type === 'create-edge') {
-        return `<button class="fb-btn" type="button" data-create-edge-from="${this.#escape(action.nodeId)}">${this.#escape(action.text)}</button>`;
+        return `<button class="fb-btn dag-edit-action" type="button" data-create-edge-from="${this.#escape(action.nodeId)}">${this.#escape(action.text)}</button>`;
       }
       if (action.type === 'delete-node') {
         const disabled = action.disabled ? ' disabled title="Exposure and Outcome nodes cannot be deleted."' : '';
-        return `<button class="fb-btn" type="button" data-delete-node="${this.#escape(action.nodeId)}"${disabled}>${this.#escape(action.text)}</button>`;
+        return `<button class="fb-btn dag-edit-action" type="button" data-delete-node="${this.#escape(action.nodeId)}"${disabled}>${this.#escape(action.text)}</button>`;
+      }
+      if (action.type === 'remove-edge') {
+        return `<button class="fb-btn dag-edit-action" type="button" data-remove-edge-source="${this.#escape(action.source)}" data-remove-edge-target="${this.#escape(action.target)}">${this.#escape(action.text)}</button>`;
       }
       return `<a class="fb-btn${action.primary ? ' primary' : ''}" target="_blank" rel="noopener" href="${this.#escape(github.newIssueUrl(action))}">${this.#escape(action.text)}</a>`;
     }).join('');
@@ -232,7 +235,8 @@ export class UIRenderer {
     return [
       { title: `[edge] ${source} -> ${target}: `, body: `**Edge:** ${sourceName} → ${targetName} (${signature})\n\n**Your comment:**\n\n${footer}`, labels: ['edge'], text: 'Comment', primary: true },
       { title: `[edge] ${source} -> ${target}: propose removal`, body: `**Edge proposed for removal:** ${sourceName} → ${targetName} (${signature})\n\n**Reason this edge should be removed:**\n\n${footer}`, labels: ['edge', 'remove-edge'], text: 'Propose removal' },
-      { title: `[edge] ${source} -> ${target}: propose reversal`, body: `**Edge proposed for reversal:** currently ${sourceName} → ${targetName}; propose ${targetName} → ${sourceName}\n\n**Reason the direction should be reversed:**\n\n${footer}`, labels: ['edge', 'reverse-edge'], text: 'Propose reversal' }
+      { title: `[edge] ${source} -> ${target}: propose reversal`, body: `**Edge proposed for reversal:** currently ${sourceName} → ${targetName}; propose ${targetName} → ${sourceName}\n\n**Reason the direction should be reversed:**\n\n${footer}`, labels: ['edge', 'reverse-edge'], text: 'Propose reversal' },
+      { type: 'remove-edge', source, target, text: 'Remove edge' }
     ];
   }
 }

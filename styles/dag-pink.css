@@ -202,6 +202,7 @@ svg { width: 100%; height: 100%; display: block; }
 #panel .fb-error { color: #ff8a80; font-size: 10.5px; }
 #panel #node-action-status { color: #bcaaa4; font-size: 10.5px; margin-top: 7px; }
 #panel .fb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+body:not(.edit-mode) #panel .dag-edit-action { display: none; }
 
 /* Inline issue-count badges on the SVG */
 .issue-badge {

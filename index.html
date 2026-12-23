@@ -48,11 +48,11 @@
     <input id="search" type="text" placeholder="Search nodes..." autocomplete="off" spellcheck="false">
   </div>
   <div class="sep"></div>
-  <button class="btn" id="btn-reset">Reset layout</button>
-  <button class="btn" id="btn-adj">Adjustment set</button>
+  <button class="btn" id="btn-reset" title="Remove all changes to the layout">Reset layout</button>
+  <button class="btn" id="btn-adj" title="Highlight the adjustment set">Adjustment set</button>
   <button class="btn" id="btn-paths">HEE → ARI paths</button>
-  <button class="btn" id="btn-edit-mode" type="button" aria-pressed="false">Edit mode</button>
-  <button class="btn" id="btn-export">Export DAG JSON</button>
+  <button class="btn" id="btn-edit-mode" type="button" aria-pressed="false" title="Toggle edit mode to modify the DAG structure (no changes will be saved)">Edit mode</button>
+  <button class="btn" id="btn-export" title="Export the current DAG as a JSON file for consideration">Export DAG JSON</button>
   <span class="hint">Click node or edge · Drag to reposition · Scroll to zoom · <kbd style="background:#262c54;border:1px solid #3a4478;border-radius:3px;padding:1px 5px;font-family:inherit;font-size:10px;color:#c4cce5;">/</kbd> to search · <kbd style="background:#262c54;border:1px solid #3a4478;border-radius:3px;padding:1px 5px;font-family:inherit;font-size:10px;color:#c4cce5;">Esc</kbd> to reset</span>
   <div class="row-break"></div>
   <span class="label">Domains</span>

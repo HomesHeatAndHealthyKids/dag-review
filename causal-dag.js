@@ -164,6 +164,56 @@ export class CausalDAG {
     return this.Nodes[id]?.name;
   }
 
+  generateNodeId(name) {
+    const words = String(name).toUpperCase().match(/[A-Z0-9]+/g) || [];
+    if (!words.length) throw new Error('Node name must contain at least one letter or number.');
+
+    const initials = words.map(word => word[0]).join('');
+    let base = initials;
+    for (const character of words.join('')) {
+      if (base.length === 3) break;
+      if (!base.includes(character)) base += character;
+    }
+    base = base.slice(0, 3).padEnd(3, 'X');
+
+    const toNumber = id => [...id].reduce((value, character) => value * 26 + character.charCodeAt(0) - 65, 0);
+    const toId = value => String.fromCharCode(
+      65 + Math.floor(value / 676) % 26,
+      65 + Math.floor(value / 26) % 26,
+      65 + value % 26
+    );
+    const start = toNumber(base);
+    for (let offset = 0; offset < 26 ** 3; offset++) {
+      const candidate = toId((start + offset) % (26 ** 3));
+      if (!this.Nodes[candidate]) return candidate;
+    }
+    throw new Error('No unused three-letter node IDs remain.');
+  }
+
+  addNode(id, { name, display_name, role, layer = 0 }) {
+    if (!/^[A-Z]{3}$/.test(id) || this.Nodes[id]) {
+      throw new Error(`Invalid or duplicate node ID: ${id}`);
+    }
+    if (!name?.trim() || !display_name?.trim()) {
+      throw new Error('Node name and display name are required.');
+    }
+    if (!this.Roles[role] || role === 'Exposure' || role === 'Outcome') {
+      throw new Error(`Invalid node role: ${role}`);
+    }
+
+    this.Nodes[id] = {
+      name: name.trim(),
+      display_name: display_name.trim(),
+      desc: name.trim(),
+      role,
+      layer,
+      inAdjustmentSet: false
+    };
+    this.#domains[role].nodes.push(id);
+    this.calculateAdjustmentSet(this.ExposureNode, this.OutcomeNode);
+    return this.Nodes[id];
+  }
+
   getNodes() {
     return Object.entries(this.Nodes).map(([id, node]) => ({
       id,

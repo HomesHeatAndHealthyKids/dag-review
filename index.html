@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <title>Respiratory Infections (Under 5's) – Interactive</title>
 <link rel="stylesheet" href="styles/dag-layout.css">
+<link rel="stylesheet" href="styles/node-form.css">
 <script>
   window.MathJax = {
     tex: {
@@ -92,6 +93,24 @@
     <button id="zoom-fit" title="Fit to view">⊡</button>
   </div>
 </div>
+
+<dialog id="new-node-dialog" aria-labelledby="new-node-title">
+  <form id="new-node-form">
+    <h2 id="new-node-title">Create a DAG node</h2>
+    <label for="new-node-name">Name</label>
+    <input id="new-node-name" name="name" type="text" required maxlength="120">
+    <label for="new-node-display-name">Display Name</label>
+    <input id="new-node-display-name" name="display-name" type="text" required maxlength="80">
+    <label for="new-node-role">Role</label>
+    <select id="new-node-role" name="role" required></select>
+    <p class="node-id-preview">Automatic three-letter ID: <strong id="new-node-id">—</strong></p>
+    <p id="new-node-error" role="alert"></p>
+    <div class="node-form-actions">
+      <button class="btn" id="cancel-new-node" type="button">Cancel</button>
+      <button class="btn active" type="submit">Create node</button>
+    </div>
+  </form>
+</dialog>
 
 <div id="assumptions-view">
  <div class="asm-wrap">

@@ -14,7 +14,7 @@ function graph(nodeIds, edges, exposure = 'X', outcome = 'Y') {
   return new CausalDAG({
     nodeInfo,
     edgeInfo: Object.fromEntries(edges.map(([from, to]) => [`${from}->${to}`, ''])),
-    roles: { Exposure: 'red', Outcome: 'blue', Confounder: 'gray' },
+    roles: { Exposure: 'red', Outcome: 'blue', Confounder: 'gray', Mediator: 'green' },
     chartParams: {}
   });
 }
@@ -48,4 +48,35 @@ test('calculates the adjustment set for the repository DAG from its edge data', 
   const dag = new CausalDAG(rawData);
   assert.deepEqual([...dag.AdjustmentSet], ['ETH', 'SES', 'CLR', 'HCO', 'EEH']);
   assert.equal(dag.Nodes.UHH.inAdjustmentSet, false);
+});
+
+test('generates unique three-letter IDs from node names', () => {
+  const dag = graph(['X', 'Y'], [['X', 'Y']]);
+
+  assert.equal(dag.generateNodeId('Temperature'), 'TEM');
+  assert.equal(dag.generateNodeId('Temperature').length, 3);
+  dag.addNode('TEM', {
+    name: 'Temperature',
+    display_name: 'Temperature',
+    role: 'Confounder'
+  });
+  assert.notEqual(dag.generateNodeId('Temperature'), 'TEM');
+  assert.throws(() => dag.generateNodeId('東京'), /at least one letter or number/);
+});
+
+test('adds a node with its selected role to the DAG domains', () => {
+  const dag = graph(['X', 'Y'], [['X', 'Y']]);
+  const nodeId = dag.generateNodeId('Indoor Air Quality');
+
+  dag.addNode(nodeId, {
+    name: 'Indoor Air Quality',
+    display_name: 'Indoor Air Quality',
+    role: 'Mediator',
+    layer: 1
+  });
+
+  assert.equal(dag.Nodes[nodeId].name, 'Indoor Air Quality');
+  assert.equal(dag.Nodes[nodeId].role, 'Mediator');
+  assert.ok(dag.getDomains().Mediator.nodes.includes(nodeId));
+  assert.equal(dag.getEdges().length, 1);
 });

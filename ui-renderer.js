@@ -13,6 +13,10 @@ export class UIRenderer {
     this.#renderAbout(github);
   }
 
+  renderDefinitions(dag) {
+    this.#renderDefinitions(dag);
+  }
+
   renderNodePanel(dag, github, nodeId, parents, children) {
     const node = dag.Nodes[nodeId];
     const parentBadges = parents.map(id => `<span class="badge">${this.#escape(dag.Nodes[id].display_name.replace('\n', ' '))}</span>`).join('');

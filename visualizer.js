@@ -15,6 +15,8 @@ export class Visualizer {
     const height = container.clientHeight;
     const layers = dag.getLayers();
     const layerWidth = width / (layers.length + 1);
+    this.layerWidth = layerWidth;
+    this.layerCount = layers.length;
     const nodes = dag.getNodes().map(node => {
       const layer = Math.max(0, dag.Nodes[node.id].layer || 0);
       const index = layers[layer].indexOf(node.id);
@@ -113,8 +115,12 @@ export class Visualizer {
     });
 
     this.tip = document.getElementById('tooltip');
-    svg.on('click', () => this.clearSelection());
+    svg.on('click', event => {
+      this.clearSelection();
+      if (event.target === svg.node()) this.#openNodeDialog(event);
+    });
     document.getElementById('close-panel').addEventListener('click', () => this.clearSelection());
+    this.#bindNodeCreation();
     this.#bindControls(nodeById);
     this.renderIssueBadges(github);
   }
@@ -126,6 +132,107 @@ export class Visualizer {
     const dy = to.y - from.y;
     const distance = Math.hypot(dx, dy) || 1;
     return { x: from.x + dx / distance * radius(from), y: from.y + dy / distance * radius(from) };
+  }
+
+  #bindNodeCreation() {
+    const dialog = document.getElementById('new-node-dialog');
+    const form = document.getElementById('new-node-form');
+    const nameInput = document.getElementById('new-node-name');
+    const roleSelect = document.getElementById('new-node-role');
+    const idPreview = document.getElementById('new-node-id');
+    const error = document.getElementById('new-node-error');
+
+    document.getElementById('cancel-new-node').addEventListener('click', () => dialog.close());
+    roleSelect.replaceChildren(...Object.keys(this.dag.Roles)
+      .filter(role => role !== 'Exposure' && role !== 'Outcome')
+      .map(role => new Option(role, role)));
+    const updatePreview = () => {
+      try {
+        idPreview.textContent = nameInput.value.trim()
+          ? this.dag.generateNodeId(nameInput.value.trim()) : '—';
+        error.textContent = '';
+      } catch {
+        idPreview.textContent = '—';
+        error.textContent = 'Enter a name containing letters or numbers.';
+      }
+    };
+    nameInput.addEventListener('input', updatePreview);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      error.textContent = '';
+      try {
+        const name = nameInput.value.trim();
+        const id = this.dag.generateNodeId(name);
+        const [x, y] = this.pendingNodePosition;
+        const layer = Math.max(0, Math.min(this.layerCount - 1, Math.round(x / this.layerWidth) - 1));
+        this.dag.addNode(id, {
+          name,
+          display_name: document.getElementById('new-node-display-name').value.trim(),
+          role: roleSelect.value,
+          layer
+        });
+        const node = {
+          ...this.dag.getNodes().find(item => item.id === id),
+          x,
+          y
+        };
+        this.nodes.push(node);
+        this.#appendNode(node);
+        this.nodeSelection = this.root.selectAll('.node');
+        this.simulation.nodes(this.nodes).alpha(0.7).restart();
+        this.nodeSelection.style('display', item => this.hiddenDomains.has(item.domain) ? 'none' : null);
+        this.ui.renderDefinitions(this.dag);
+        this.renderIssueBadges(this.github);
+        dialog.close();
+        form.reset();
+        updatePreview();
+      } catch (creationError) {
+        error.textContent = creationError.message;
+      }
+    });
+  }
+
+  #openNodeDialog(event) {
+    const transform = d3.zoomTransform(this.svg.node());
+    this.pendingNodePosition = transform.invert(d3.pointer(event, this.svg.node()));
+    const form = document.getElementById('new-node-form');
+    form.reset();
+    document.getElementById('new-node-error').textContent = '';
+    document.getElementById('new-node-id').textContent = '—';
+    document.getElementById('new-node-dialog').showModal();
+    document.getElementById('new-node-name').focus();
+  }
+
+  #appendNode(node) {
+    const radius = item => this.dag.isNodeExposureOrOutcome(item.id) ? 31 : 25;
+    const selection = this.root.append('g').datum(node).attr('class', 'node')
+      .call(d3.drag()
+        .on('start', (event, item) => {
+          if (!event.active) this.simulation.alphaTarget(0.3).restart();
+          item.fx = item.x;
+          item.fy = item.y;
+        })
+        .on('drag', (event, item) => { item.fx = event.x; item.fy = event.y; })
+        .on('end', (event, item) => {
+          if (!event.active) this.simulation.alphaTarget(0);
+          item.fx = null;
+          item.fy = null;
+        }))
+      .on('click', (event, item) => { event.stopPropagation(); this.selectNode(item); })
+      .on('mouseover', (event, item) => this.showNodeTip(event, item))
+      .on('mousemove', event => this.moveTip(event))
+      .on('mouseout', () => this.hideTip());
+    selection.append('circle')
+      .attr('r', radius)
+      .attr('fill', item => item.color)
+      .attr('class', item => item.inAdj ? 'adj-node' : 'std-node');
+    const lines = this.dag.Nodes[node.id].display_name.split('\n');
+    const text = selection.append('text').attr('text-anchor', 'middle');
+    lines.forEach((line, index) => text.append('tspan')
+      .attr('x', 0)
+      .attr('dy', index === 0 ? (lines.length === 1 ? '0.35em' : '-0.3em') : '1.15em')
+      .attr('font-size', '10px')
+      .text(line));
   }
 
   #id(node) {

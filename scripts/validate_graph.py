@@ -4,91 +4,12 @@ import json
 import sys
 import re
 from pathlib import Path
+from graph_validation import validate_layer_structure
 
 # Determine the directory where the script is located
 script_dir = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = Path(os.path.join(script_dir, '..')) # Go up one level
 JSON_FILE_PATH = JSON_DIR / Path('dag-data.json')
-
-def validate_layer_structure(node_info):
-    """
-    Validates the 'layer' structure within node_info:
-    1. Checks that every node has a 'layer' key.
-    2. Checks that all layer values are integers.
-    3. Checks that the layer indices form a continuous sequence starting from 0.
-    
-    Args:
-        node_info (dict): Dictionary where values are expected to contain a 'layer' integer.
-        
-    Returns:
-        dict: A result dictionary containing:
-            - 'valid' (bool): True if all checks pass.
-            - 'missing_keys' (list): List of node IDs missing the 'layer' key.
-            - 'invalid_types' (list): List of node IDs where 'layer' is not an integer.
-            - 'missing_layers' (list): List of missing layer indices (gaps).
-            - 'found_layers' (list): Sorted list of unique layer indices found.
-    """
-    missing_keys = []
-    invalid_types = []
-    found_layers = []
-
-    # Step 1 & 2: Iterate through nodes to check for key existence and type
-    for node_id, data in node_info.items():
-        if 'layer' not in data:
-            missing_keys.append(node_id)
-        else:
-            layer_val = data['layer']
-            if not isinstance(layer_val, int):
-                invalid_types.append(node_id)
-            else:
-                found_layers.append(layer_val)
-
-    # If we have missing keys or invalid types, we can't reliably check continuity
-    if missing_keys or invalid_types:
-        return {
-            'valid': False,
-            'missing_keys': missing_keys,
-            'invalid_types': invalid_types,
-            'missing_layers': [],
-            'found_layers': sorted(list(set(found_layers)))
-        }
-
-    # Step 3: Check for continuity if all keys exist and are integers
-    unique_layers = sorted(list(set(found_layers)))
-    
-    if not unique_layers:
-        return {
-            'valid': True,
-            'missing_keys': [],
-            'invalid_types': [],
-            'missing_layers': [],
-            'found_layers': []
-        }
-
-    # Check if starts at 0
-    if unique_layers[0] != 0:
-        missing_seq = list(range(0, unique_layers[0]))
-        return {
-            'valid': False,
-            'missing_keys': [],
-            'invalid_types': [],
-            'missing_layers': missing_seq,
-            'found_layers': unique_layers
-        }
-
-    # Check for gaps
-    expected_seq = list(range(unique_layers[0], unique_layers[-1] + 1))
-    missing_seq = [x for x in expected_seq if x not in unique_layers]
-
-    is_continuous = len(missing_seq) == 0
-
-    return {
-        'valid': is_continuous and len(missing_keys) == 0 and len(invalid_types) == 0,
-        'missing_keys': missing_keys,
-        'invalid_types': invalid_types,
-        'missing_layers': missing_seq,
-        'found_layers': unique_layers
-    }
 
 def split_edge_key(key: str):
     """

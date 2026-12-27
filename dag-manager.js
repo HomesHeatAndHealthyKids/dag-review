@@ -1,6 +1,6 @@
 import { DataManager } from './data-manager.js';
 import { UIRenderer } from './ui-renderer.js';
-import { Visualizer } from './visualizer.js';
+import { CytoVisualizer } from './cyto-visualizer.js';
 
 class App {
   constructor() {
@@ -17,7 +17,7 @@ class App {
       ({ dag: this.dag, github: this.github } = await this.dataManager.load());
       this.ui.renderStaticViews(this.dag, this.github);
       this.ui.renderTabs();
-      this.visualizer = new Visualizer('#dag', this.dag, this.ui);
+      this.visualizer = new CytoVisualizer('#dag', this.dag, this.ui);
       this.visualizer.draw(this.github);
       this.ui.renderFeedbackStatus(this.github);
       this.#bindFeedbackRefresh();

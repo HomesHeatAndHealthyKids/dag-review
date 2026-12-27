@@ -530,3 +530,21 @@ table.edg-table td em { color: #8ea3ff; font-style: italic; }
   background: #171b38; color: #c4cce5; cursor: pointer; font-size: 11.5px;
 }
 #new-node-dialog .btn.active { background: #3d55b0; border-color: #6079d6; color: #fff; }
+/* Add this to your CSS file */
+.edgePath path {
+  stroke: #656d9a; /* Matches your 'ar-def' marker color */
+  stroke-width: 1.5px;
+  fill: none; /* Ensure the path itself isn't filled */
+}
+
+/* Optional: Style for highlighted edges */
+.edgePath.hi-edge path {
+  stroke: #ffffff;
+  stroke-width: 2px;
+}
+
+/* Optional: Style for dimmed edges */
+.edgePath.dimmed path {
+  stroke: #ccc;
+  opacity: 0.3;
+}

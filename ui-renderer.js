@@ -123,7 +123,16 @@ export class UIRenderer {
       conditioning.textContent = conditionedOn.length
         ? conditionedOn.map(id => `${dag.getName(id)} (${id})`).join(', ')
         : 'None';
-      row.append(pair, conditioning);
+      const actionCell = document.createElement('td');
+      const formulaButton = document.createElement('button');
+      formulaButton.type = 'button';
+      formulaButton.className = 'assumption-formula-btn';
+      formulaButton.textContent = 'View formula';
+      formulaButton.addEventListener('click', () => {
+        this.#showAssumptionFormula(dag, left, right, conditionedOn);
+      });
+      actionCell.append(formulaButton);
+      row.append(pair, conditioning, actionCell);
       assumptionsBody.append(row);
     }
 
@@ -135,6 +144,83 @@ export class UIRenderer {
       search.dataset.bound = 'true';
     }
     this.#filterRecommendations(dag);
+  }
+
+  #showAssumptionFormula(dag, left, right, conditionedOn) {
+    const result = dag.generateAssumptionFormula(right, left, conditionedOn);
+    const dialog = document.getElementById('assumption-formula-dialog');
+    const title = document.getElementById('assumption-formula-title');
+    const content = document.getElementById('assumption-formula-content');
+    title.textContent = `${dag.getName(left)} ⫫ ${dag.getName(right)}`;
+    content.replaceChildren();
+
+    const addSection = heading => {
+      const section = document.createElement('section');
+      section.className = 'assumption-formula-section';
+      const sectionHeading = document.createElement('h3');
+      sectionHeading.textContent = heading;
+      section.append(sectionHeading);
+      content.append(section);
+      return section;
+    };
+    const addDetail = (container, label, value) => {
+      const detail = document.createElement('div');
+      detail.className = 'assumption-formula-detail';
+      const name = document.createElement('dt');
+      name.textContent = label;
+      const description = document.createElement('dd');
+      description.textContent = value;
+      detail.append(name, description);
+      container.append(detail);
+    };
+
+    const independence = addSection('Conditional independence');
+    const statement = document.createElement('p');
+    const conditioningNames = conditionedOn.map(id => dag.getName(id)).join(', ');
+    statement.textContent = `${dag.getName(left)} is independent of ${dag.getName(right)}`
+      + (conditioningNames ? `, conditional on ${conditioningNames}.` : '.');
+    independence.append(statement);
+
+    const model = result.modelSpecification;
+    const regression = addSection('Regression specification');
+    const formula = document.createElement('code');
+    formula.className = 'assumption-formula-code';
+    formula.textContent = result.formula;
+    regression.append(formula);
+    const modelDetails = document.createElement('dl');
+    modelDetails.className = 'assumption-formula-details';
+    addDetail(modelDetails, 'Model family', model.family);
+    addDetail(modelDetails, 'Link function', model.link);
+    addDetail(
+      modelDetails,
+      'Outcome',
+      `${dag.getName(right)} (${model.outcome.field}${model.outcome.type ? `; ${model.outcome.type}` : ''})`
+    );
+    regression.append(modelDetails);
+
+    const predictors = addSection('Predictors');
+    const predictorList = document.createElement('ul');
+    predictorList.className = 'assumption-formula-predictors';
+    for (const [index, predictor] of model.predictors.entries()) {
+      const nodeId = [left, ...conditionedOn][index];
+      const item = document.createElement('li');
+      item.textContent = `${dag.getName(nodeId)} (${predictor.field}) — ${predictor.termType}`
+        + `${predictor.coding ? `, ${predictor.coding}` : ''}`;
+      predictorList.append(item);
+    }
+    predictors.append(predictorList);
+
+    const hypothesis = addSection('Hypothesis and interpretation');
+    const hypothesisDetails = document.createElement('dl');
+    hypothesisDetails.className = 'assumption-formula-details';
+    addDetail(hypothesisDetails, 'Null', result.hypothesis.null);
+    addDetail(hypothesisDetails, 'Alternative', result.hypothesis.alternative);
+    hypothesis.append(hypothesisDetails);
+    const interpretation = document.createElement('p');
+    interpretation.textContent = result.hypothesis.interpretation;
+    hypothesis.append(interpretation);
+
+    dialog.showModal();
   }
 
   renderDomainButtons(dag, onToggle) {

@@ -211,20 +211,12 @@ export class CausalDAG {
     });
 
     // 1. Construct the Formula String: "y ~ 1 + x + z + d"
-    const yVar = outcomeNode.data_field;
-    const xVar = exposureNode.data_field;
+    const yVar = outcomeNode.data_field || outcomeId;
+    const xVar = exposureNode.data_field || exposureId;
 
-    if (!yVar || !xVar) {
-      throw new Error('Outcome and Exposure nodes must have a "data_field" property.');
-    }
-
-    const adjustmentVars = adjustmentNodes.map(node => {
-      if (!node.data_field) {
-        return node.name;
-        //       throw new Error(`Adjustment node ${node.name || id} missing "data_field".`);
-      }
-      return node.data_field;
-    });
+    const adjustmentVars = adjustmentNodes.map((node, index) => (
+      node.data_field || adjustmentIds[index]
+    ));
 
     const predictors = [xVar, ...adjustmentVars];
     const formula = `${yVar} ~ 1 + ${predictors.join(' + ')}`;
@@ -234,14 +226,7 @@ export class CausalDAG {
     let linkFunction = 'identity';
     let interpretation = "Linear regression coefficient for x represents the change in y per unit change in x.";
 
-    const outcome_data_type = null;
-    if (!outcomeNode.data_type){
-      outcome_data_type = modelFamily;
-    }
-    else
-    {
-      outcome_data_type = outcomeNode.data_type;
-    }
+    const outcome_data_type = outcomeNode.data_type || modelFamily;
 
     switch (outcome_data_type) {
       case 'binary':
@@ -272,11 +257,8 @@ export class CausalDAG {
     }
 
     // 3. Construct Variable Specifications
-    const variableSpecs = predictors.map(varName => {
-      // Find the node object associated with this variable name
-      let node;
-      if (varName === xVar) node = exposureNode;
-      else node = adjustmentNodes.find(n => n.data_field === varName);
+    const variableSpecs = predictors.map((varName, index) => {
+      const node = index === 0 ? exposureNode : adjustmentNodes[index - 1];
 
       let termType = 'continuous';
       let coding = null;

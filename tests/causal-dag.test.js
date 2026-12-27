@@ -53,6 +53,28 @@ test('an unconditioned collider implies an unconditional independence', () => {
   ]);
 });
 
+test('generates a regression specification for testable independencies without data fields', () => {
+  const dag = graph(['X', 'M', 'Y'], [['X', 'M'], ['M', 'Y']]);
+
+  assert.deepEqual(dag.generateAssumptionFormula('Y', 'X', ['M']), {
+    formula: 'Y ~ 1 + X + M',
+    hypothesis: {
+      null: 'Coefficient of X = 0',
+      alternative: 'Coefficient of X ≠ 0',
+      interpretation: 'Linear regression coefficient for x represents the change in y per unit change in x.'
+    },
+    modelSpecification: {
+      family: 'gaussian',
+      link: 'identity',
+      outcome: { field: 'Y', type: undefined },
+      predictors: [
+        { field: 'X', type: undefined, termType: 'continuous', coding: null },
+        { field: 'M', type: undefined, termType: 'continuous', coding: null }
+      ]
+    }
+  });
+});
+
 test('recalculates testable assumptions after graph edits', () => {
   const dag = graph(['X', 'M', 'Y'], [['X', 'M'], ['M', 'Y']]);
   assert.equal(dag.getTestableAssumptions().length, 1);

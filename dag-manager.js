@@ -52,32 +52,52 @@ class App {
 
   #initThemeCycler() {
     const storageKey = 'dag_user_theme';
+    
+    // Update paths to point to the SINGLE master file
+    // The 'class' property is what we will apply to the body
     const themes = [
-      { name: 'Navy', path: 'styles/dag-layout.css' },
-      { name: 'Black', path: 'styles/dag-black.css' },
-      { name: 'Coral', path: 'styles/dag-pink.css' },
-      { name: 'White', path: 'styles/dag-white.css' }
+      { name: 'Navy', path: 'styles/dag-master.css', class: 'theme-navy' },
+      { name: 'Black', path: 'styles/dag-master.css', class: 'theme-black' },
+      { name: 'Coral', path: 'styles/dag-master.css', class: 'theme-coral' },
+      { name: 'White', path: 'styles/dag-master.css', class: 'theme-white' }
     ];
-    const stylesheet = document.querySelector('link[rel="stylesheet"]');
-    const button = document.getElementById('theme-cycler');
-    if (!stylesheet || !button) return;
 
-    const savedPath = localStorage.getItem(storageKey);
-    let currentIndex = themes.findIndex(theme => theme.path === savedPath);
+    // We no longer need to find the link tag to change its href
+    // We just need the button
+    const button = document.getElementById('theme-cycler');
+    if (!button) return;
+
+    const savedClass = localStorage.getItem(storageKey);
+    
+    // Find index based on the saved CLASS name
+    let currentIndex = themes.findIndex(theme => theme.class === savedClass);
     if (currentIndex < 0) currentIndex = 0;
+
     const applyTheme = () => {
       const theme = themes[currentIndex];
-      stylesheet.href = theme.path;
+      
+      // Remove all theme classes from body
+      document.body.classList.remove('theme-navy', 'theme-black', 'theme-coral', 'theme-white');
+      
+      // Add the new theme class
+      document.body.classList.add(theme.class);
+      
       button.textContent = `🎨 ${theme.name}`;
-      button.title = `Current: ${theme.name}. Click to switch to ${themes[(currentIndex + 1) % themes.length].name}`;
+      
+      const nextTheme = themes[(currentIndex + 1) % themes.length];
+      button.title = `Current: ${theme.name}. Click to switch to ${nextTheme.name}`;
     };
+
     applyTheme();
+
     button.addEventListener('click', () => {
       currentIndex = (currentIndex + 1) % themes.length;
       applyTheme();
-      localStorage.setItem(storageKey, themes[currentIndex].path);
+      // Save the CLASS name to localStorage
+      localStorage.setItem(storageKey, themes[currentIndex].class);
     });
   }
+
 }
 
 const app = new App();

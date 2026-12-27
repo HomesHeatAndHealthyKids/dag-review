@@ -91,22 +91,10 @@ export class UIRenderer {
     const adjustmentBody = document.querySelector('#adjustment-set-table tbody');
     adjustmentBody.replaceChildren();
     for (const id of dag.AdjustmentSet) {
-      const row = document.createElement('tr');
-      for (const value of [`${dag.getName(id)} (${id})`, dag.Nodes[id].role]) {
-        const cell = document.createElement('td');
-        cell.textContent = value;
-        row.append(cell);
-      }
-      adjustmentBody.append(row);
+      this.#appendTextRow(adjustmentBody, [`${dag.getName(id)} (${id})`, dag.Nodes[id].role]);
     }
-    if (!dag.AdjustmentSet.size) {
-      const row = document.createElement('tr');
-      const cell = document.createElement('td');
-      cell.colSpan = 2;
-      cell.textContent = 'No adjustment required for this DAG.';
-      row.append(cell);
-      adjustmentBody.append(row);
-    }
+    if (!dag.AdjustmentSet.size)
+      this.#appendTextRow(adjustmentBody, ['No adjustment required for this DAG.'], 2);
 
     const nodeOptions = document.getElementById('recommendation-node-options');
     nodeOptions.replaceChildren();
@@ -160,6 +148,17 @@ export class UIRenderer {
       });
       toolbar.appendChild(button);
     }
+  }
+
+  #appendTextRow(body, values, colSpan = 1) {
+    const row = document.createElement('tr');
+    for (const value of values) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      if (values.length === 1) cell.colSpan = colSpan;
+      row.append(cell);
+    }
+    body.append(row);
   }
 
   #renderDefinitions(dag) {
@@ -219,19 +218,13 @@ export class UIRenderer {
     body.replaceChildren();
     for (const [key, data] of Object.entries(dag.PlausibleBidirectionalEdges)) {
       const [source, target] = key.split('-');
-      const row = document.createElement('tr');
-      for (const value of [
+      this.#appendTextRow(body, [
         `${dag.getName(source)} — ${dag.getName(target)}`,
         `${source} → ${target}`,
         dag.Nodes[source].role,
         (data.effect || '').replace(/^Rationale:\s*/, ''),
         data.resolution || ''
-      ]) {
-        const cell = document.createElement('td');
-        cell.textContent = value;
-        row.append(cell);
-      }
-      body.append(row);
+      ]);
     }
   }
 

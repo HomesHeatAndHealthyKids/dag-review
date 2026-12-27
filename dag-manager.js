@@ -35,18 +35,7 @@ class App {
     this.ui.renderFeedbackStatus(this.github);
     this.visualizer.renderIssueBadges(this.github);
     const panel = document.getElementById('panel');
-    if (panel.classList.contains('on') && this.visualizer.activeNode) {
-      const nodeId = this.visualizer.activeNode;
-      const idOf = value => typeof value === 'string' ? value : value.id;
-      const parents = this.visualizer.links
-        .filter(link => idOf(link.target) === nodeId).map(link => idOf(link.source));
-      const children = this.visualizer.links
-        .filter(link => idOf(link.source) === nodeId).map(link => idOf(link.target));
-      this.ui.renderNodePanel(this.dag, this.github, nodeId, parents, children);
-    } else if (panel.classList.contains('on') && this.visualizer.activeEdge) {
-      const [source, target] = this.visualizer.activeEdge.split('->');
-      this.ui.renderEdgePanel(this.dag, this.github, source, target);
-    }
+    if (panel.classList.contains('on')) this.visualizer.refreshActivePanel();
   }
 
   #bindFeedbackRefresh() {

@@ -8,7 +8,6 @@ body {
 
 #header {
   padding: 11px 22px; flex-shrink: 0;
-  /* Updated gradient to black/dark-gray */
   background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
   border-bottom: 1px solid #333333;
   display: flex; align-items: center; gap: 14px;
@@ -35,7 +34,6 @@ body {
 }
 .btn:hover { background: #222222; border-color: #444444; color: #fff; }
 .btn.active { 
-  /* Changed active state from blue to bright gray/white */
   background: #333333; border-color: #555555; color: #fff; 
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); 
 }
@@ -57,7 +55,6 @@ body {
 
 #svg-container {
   flex: 1; position: relative;
-  /* Updated radial gradient to black */
   background: radial-gradient(ellipse at center, #111111 0%, #000000 75%);
 }
 svg { width: 100%; height: 100%; display: block; }
@@ -81,13 +78,10 @@ svg { width: 100%; height: 100%; display: block; }
   stroke: #ffd54a !important; stroke-width: 4 !important;
   filter: drop-shadow(0 0 8px rgba(255, 213, 74, 0.65));
 }
-/* Default style for standard nodes */
 .node circle.std-node {
   stroke: rgba(255, 255, 255, 0.35) !important;
   stroke-width: 1.2px !important;
 }
-
-/* Style for adjustment nodes */
 .node circle.adj-node {
   stroke: #ffffff !important;
   stroke-width: 4px !important;
@@ -457,8 +451,50 @@ table.edg-table td em { color: #aaaaaa; font-style: italic; }
 .edg-pill.out  { background: #16301f; color: #6fc88a; border: 1px solid #3DB89A; }
 #edges-view::-webkit-scrollbar { width: 9px; }
 #edges-view::-webkit-scrollbar-track { background: transparent; }
-#edges-view::-webkit-scrollbar-thumb { background: #333333; border-radius: 4px; }
-#edges-view::-webkit-scrollbar-thumb:hover { background: #444444; }
+#edges-view::-webkit-scrollbar-thumb { background: #2a3060; border-radius: 4px; }
+#edges-view::-webkit-scrollbar-thumb:hover { background: #3a4478; }
+
+/* ── Recommendations view (Added for consistency) ────────────────────────── */
+#recommendations-view {
+  flex: 1; overflow-y: auto; display: none;
+  background: radial-gradient(ellipse at top, #111111 0%, #000000 70%);
+  padding: 32px 0 64px;
+}
+#recommendations-view.on { display: block; }
+.rec-wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+.rec-intro { color: #aab2d6; font-size: 13px; line-height: 1.7; margin-bottom: 28px; }
+.rec-section { margin-bottom: 30px; }
+.rec-section > h2 { color: #f4f6ff; font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+.rec-lede { color: #aab2d6; font-size: 12px; line-height: 1.6; margin-bottom: 12px; }
+.rec-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.rec-search-label, .rec-toggle { color: #cccccc; font-size: 11.5px; }
+#recommendation-node-search {
+  width: min(280px, 100%); padding: 7px 9px; border: 1px solid #333333;
+  border-radius: 5px; background: #111111; color: #e6eaf5; font: inherit;
+}
+#recommendation-node-search:focus { outline: 1px solid #666666; }
+#recommendation-node-search::placeholder { color: #666666; }
+.rec-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.rec-toggle input { accent-color: #666666; }
+.rec-count { color: #999999; font-size: 10.5px; margin-left: auto; }
+.rec-table-wrap { overflow-x: auto; border: 1px solid #222222; border-radius: 7px; }
+.rec-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.rec-table th, .rec-table td {
+  text-align: left; vertical-align: top; padding: 9px 11px;
+  border-bottom: 1px solid #222222; line-height: 1.55;
+}
+.rec-table th {
+  position: sticky; top: 0; color: #aab2d6; font-weight: 600; font-size: 10.5px;
+  text-transform: uppercase; letter-spacing: 0.6px; background: #0f0f0f;
+}
+.rec-table td { color: #dddddd; }
+.rec-table tbody tr:last-child td { border-bottom: 0; }
+.rec-table tbody tr[hidden] { display: none; }
+#recommendations-view::-webkit-scrollbar { width: 9px; }
+#recommendations-view::-webkit-scrollbar-track { background: transparent; }
+#recommendations-view::-webkit-scrollbar-thumb { background: #333333; border-radius: 4px; }
+#recommendations-view::-webkit-scrollbar-thumb:hover { background: #444444; }
+
 #about-view {
   flex: 1; overflow-y: auto; display: none;
   background: radial-gradient(ellipse at top, #111111 0%, #000000 70%);
@@ -477,10 +513,8 @@ table.edg-table td em { color: #aaaaaa; font-style: italic; }
   width: min(360px, calc(100% - 32px)); 
   margin: auto;
   padding: 20px; 
-  /* Updated border to match theme */
   border: 1px solid #333333; 
   border-radius: 9px;
-  /* Updated background to match #panel and toolbar */
   background: #0a0a0a; 
   color: #e6eaf5; 
   box-shadow: 0 12px 36px rgba(0,0,0,0.6);
@@ -488,7 +522,6 @@ table.edg-table td em { color: #aaaaaa; font-style: italic; }
 }
 
 #new-node-dialog::backdrop { 
-  /* Slightly adjusted backdrop to fit the darker theme */
   background: rgba(0, 0, 0, 0.75); 
 }
 
@@ -501,7 +534,7 @@ table.edg-table td em { color: #aaaaaa; font-style: italic; }
 #new-node-dialog label { 
   display: block; 
   margin: 11px 0 5px; 
-  color: #999999; /* Muted to match other labels like .sub or .hint */
+  color: #999999; 
   font-size: 11px; 
 }
 
@@ -509,10 +542,8 @@ table.edg-table td em { color: #aaaaaa; font-style: italic; }
 #new-node-dialog select {
   width: 100%; 
   padding: 8px; 
-  /* Updated border to match inputs elsewhere */
   border: 1px solid #333333; 
   border-radius: 5px;
-  /* Updated background to match #search and .btn */
   background: #111111; 
   color: #e6eaf5; 
   font: inherit;
@@ -520,7 +551,6 @@ table.edg-table td em { color: #aaaaaa; font-style: italic; }
 
 #new-node-dialog input:focus, 
 #new-node-dialog select:focus { 
-  /* Changed from blue outline to a bright gray border/highlight consistent with .btn:hover or #search:focus */
   outline: none;
   border-color: #666666; 
   background: #1a1a1a;
@@ -554,9 +584,7 @@ table.edg-table td em { color: #aaaaaa; font-style: italic; }
 #new-node-dialog .btn {
   padding: 5px 10px; 
   border-radius: 5px; 
-  /* Updated border to match global .btn */
   border: 1px solid #333333;
-  /* Updated background to match global .btn */
   background: #111111; 
   color: #cccccc; 
   cursor: pointer; 
@@ -570,7 +598,6 @@ table.edg-table td em { color: #aaaaaa; font-style: italic; }
   color: #fff;
 }
 
-/* Updated active state to match the gray theme instead of blue */
 #new-node-dialog .btn.active { 
   background: #333333; 
   border-color: #555555; 

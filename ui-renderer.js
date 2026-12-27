@@ -116,7 +116,9 @@ export class UIRenderer {
       )).join(' ').toLowerCase();
 
       const pair = document.createElement('td');
-      pair.textContent = `${dag.getName(left)} (${left}) independent of ${dag.getName(right)} (${right})`;
+      pair.innerHTML = `${dag.getName(left)} (${left})   <span style="display:inline-block; line-height:1;">
+    &#8869;<span style="margin-left:-0.6em;">&#8869;</span>
+  </span>  ${dag.getName(right)} (${right})`;
       const conditioning = document.createElement('td');
       conditioning.textContent = conditionedOn.length
         ? conditionedOn.map(id => `${dag.getName(id)} (${id})`).join(', ')

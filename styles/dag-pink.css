@@ -8,7 +8,6 @@ body {
 
 #header {
   padding: 11px 22px; flex-shrink: 0;
-  /* Warm dark gradient */
   background: linear-gradient(180deg, #2d2424 0%, #1a1515 100%);
   border-bottom: 1px solid #4a3b3b;
   display: flex; align-items: center; gap: 14px;
@@ -35,7 +34,6 @@ body {
 }
 .btn:hover { background: #3e2f2f; border-color: #ff8a80; color: #fff; }
 .btn.active { 
-  /* Coral Pink Active State */
   background: #ff7043; border-color: #ff8a80; color: #fff; 
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2); 
 }
@@ -57,7 +55,6 @@ body {
 
 #svg-container {
   flex: 1; position: relative;
-  /* Warm radial gradient */
   background: radial-gradient(ellipse at center, #2d2424 0%, #1a1515 75%);
 }
 svg { width: 100%; height: 100%; display: block; }
@@ -81,13 +78,10 @@ svg { width: 100%; height: 100%; display: block; }
   stroke: #ffeb3b !important; stroke-width: 4 !important;
   filter: drop-shadow(0 0 8px rgba(255, 235, 59, 0.65));
 }
-/* Default style for standard nodes */
 .node circle.std-node {
   stroke: rgba(255, 255, 255, 0.682) !important;
   stroke-width: 1.2px !important;
 }
-
-/* Style for adjustment nodes */
 .node circle.adj-node {
   stroke: #f20909 !important;
   stroke-width: 4px !important;
@@ -314,7 +308,6 @@ body:not(.edit-mode) #panel .dag-edit-action { display: none; }
 .asm-theme {
   background: rgba(45, 36, 36, 0.55); border: 1px solid #3e2f2f;
   border-radius: 10px; padding: 18px 22px 20px; margin-bottom: 18px;
-  /* Coral accent border */
   border-left: 4px solid var(--accent, #ff7043);
 }
 .asm-theme h2 {
@@ -461,6 +454,48 @@ table.edg-table td em { color: #ffab91; font-style: italic; }
 #edges-view::-webkit-scrollbar-track { background: transparent; }
 #edges-view::-webkit-scrollbar-thumb { background: #4a3b3b; border-radius: 4px; }
 #edges-view::-webkit-scrollbar-thumb:hover { background: #5d4037; }
+
+/* ── Recommendations view (Added for consistency) ────────────────────────── */
+#recommendations-view {
+  flex: 1; overflow-y: auto; display: none;
+  background: radial-gradient(ellipse at top, #2d2424 0%, #1a1515 70%);
+  padding: 32px 0 64px;
+}
+#recommendations-view.on { display: block; }
+.rec-wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+.rec-intro { color: #ffccbc; font-size: 13px; line-height: 1.7; margin-bottom: 28px; }
+.rec-section { margin-bottom: 30px; }
+.rec-section > h2 { color: #fff0f5; font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+.rec-lede { color: #ffccbc; font-size: 12px; line-height: 1.6; margin-bottom: 12px; }
+.rec-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.rec-search-label, .rec-toggle { color: #ffccbc; font-size: 11.5px; }
+#recommendation-node-search {
+  width: min(280px, 100%); padding: 7px 9px; border: 1px solid #4a3b3b;
+  border-radius: 5px; background: #1a1515; color: #fce4ec; font: inherit;
+}
+#recommendation-node-search:focus { outline: 1px solid #ff8a80; }
+#recommendation-node-search::placeholder { color: #bcaaa4; }
+.rec-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.rec-toggle input { accent-color: #ff8a80; }
+.rec-count { color: #bcaaa4; font-size: 10.5px; margin-left: auto; }
+.rec-table-wrap { overflow-x: auto; border: 1px solid #3e2f2f; border-radius: 7px; }
+.rec-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.rec-table th, .rec-table td {
+  text-align: left; vertical-align: top; padding: 9px 11px;
+  border-bottom: 1px solid #3e2f2f; line-height: 1.55;
+}
+.rec-table th {
+  position: sticky; top: 0; color: #ffccbc; font-weight: 600; font-size: 10.5px;
+  text-transform: uppercase; letter-spacing: 0.6px; background: #241c1c;
+}
+.rec-table td { color: #ffebee; }
+.rec-table tbody tr:last-child td { border-bottom: 0; }
+.rec-table tbody tr[hidden] { display: none; }
+#recommendations-view::-webkit-scrollbar { width: 9px; }
+#recommendations-view::-webkit-scrollbar-track { background: transparent; }
+#recommendations-view::-webkit-scrollbar-thumb { background: #4a3b3b; border-radius: 4px; }
+#recommendations-view::-webkit-scrollbar-thumb:hover { background: #5d4037; }
+
 #about-view {
   flex: 1; overflow-y: auto; display: none;
   background: radial-gradient(ellipse at top, #2d2424 0%, #1a1515 70%);
@@ -479,20 +514,15 @@ table.edg-table td em { color: #ffab91; font-style: italic; }
   width: min(360px, calc(100% - 32px)); 
   margin: auto;
   padding: 20px; 
-  /* Match toolbar/header border color */
   border: 1px solid #4a3b3b; 
   border-radius: 9px;
-  /* Match toolbar background slightly lighter than deepest header gradient */
   background: #241c1c; 
-  /* Match header h1 text color */
   color: #fff0f5; 
-  /* Warm shadow to complement the brown tones */
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6); 
   font: 13px -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
 }
 
 #new-node-dialog::backdrop { 
-  /* Warm dark backdrop */
   background: rgba(26, 21, 21, 0.75); 
   backdrop-filter: blur(4px);
 }
@@ -506,7 +536,6 @@ table.edg-table td em { color: #ffab91; font-style: italic; }
 #new-node-dialog label { 
   display: block; 
   margin: 11px 0 5px; 
-  /* Match hint color */
   color: #bcaaa4; 
   font-size: 11px; 
 }
@@ -517,7 +546,6 @@ table.edg-table td em { color: #ffab91; font-style: italic; }
   padding: 8px; 
   border: 1px solid #4a3b3b; 
   border-radius: 5px;
-  /* Slightly darker than dialog bg for depth, or same as toolbar */
   background: #1a1515; 
   color: #fff0f5; 
   font: inherit;
@@ -527,10 +555,8 @@ table.edg-table td em { color: #ffab91; font-style: italic; }
 #new-node-dialog input:focus, 
 #new-node-dialog select:focus { 
   outline: none;
-  /* Highlight with the accent coral color */
   border-color: #ff8a80; 
   background: #2d2424;
-  /* Soft coral glow */
   box-shadow: 0 0 0 3px rgba(255, 138, 128, 0.2); 
 }
 
@@ -548,8 +574,6 @@ table.edg-table td em { color: #ffab91; font-style: italic; }
 #new-node-error { 
   min-height: 16px; 
   margin-top: 5px; 
-  /* A brighter red/pink to stand out against the warm dark bg, 
-     distinct from the accent but harmonious */
   color: #ffadad; 
   font-size: 11px; 
   font-weight: 500;
@@ -566,7 +590,6 @@ table.edg-table td em { color: #ffab91; font-style: italic; }
   padding: 5px 10px; 
   border-radius: 5px; 
   border: 1px solid #4a3b3b;
-  /* Match input background */
   background: #1a1515; 
   color: #bcaaa4; 
   cursor: pointer; 
@@ -580,16 +603,15 @@ table.edg-table td em { color: #ffab91; font-style: italic; }
   color: #fff0f5;
 }
 
-/* Active state using the accent coral from the header arrow */
 #new-node-dialog .btn.active { 
   background: #ff8a80; 
   border-color: #ff8a80; 
-  color: #241c1c; /* Dark text on light button for contrast */
+  color: #241c1c; 
   font-weight: 600;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
 #new-node-dialog .btn.active:hover {
-  background: #ff9c93; /* Slightly lighter on hover */
+  background: #ff9c93; 
   border-color: #ff9c93;
 }

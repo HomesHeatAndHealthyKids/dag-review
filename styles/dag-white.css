@@ -8,7 +8,6 @@ body {
 
 #header {
   padding: 11px 22px; flex-shrink: 0;
-  /* Light gradient header */
   background: linear-gradient(180deg, #ffffff 0%, #f0f2f5 100%);
   border-bottom: 1px solid #e2e8f0;
   display: flex; align-items: center; gap: 14px;
@@ -35,7 +34,6 @@ body {
 }
 .btn:hover { background: #edf2f7; border-color: #a0aec0; color: #1a202c; }
 .btn.active { 
-  /* Coral accent for active state in light mode */
   background: #484848; border-color: #0b0b0b; color: #fff; 
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2); 
 }
@@ -57,7 +55,6 @@ body {
 
 #svg-container {
   flex: 1; position: relative;
-  /* Light radial gradient */
   background: radial-gradient(ellipse at center, #ffffff 0%, #f0f2f5 75%);
 }
 svg { width: 100%; height: 100%; display: block; }
@@ -82,23 +79,19 @@ svg { width: 100%; height: 100%; display: block; }
   stroke: #d69e2e !important; stroke-width: 4 !important;
   filter: drop-shadow(0 0 8px rgba(214, 158, 46, 0.65));
 }
-/* Default style for standard nodes */
 .node circle.std-node {
   stroke: rgba(255, 255, 255, 0.733) !important;
   stroke-width: 1.2px !important;
 }
-
-/* Style for adjustment nodes */
 .node circle.adj-node {
   stroke: #000000 !important;
   stroke-width: 4px !important;
 }
 
-/* Updated Rule Below */
 .node.dimmed circle { 
   opacity: 0.15; 
-  stroke: #4a5568 !important;       /* Dark grey surround */
-  stroke-width: 2px !important;     /* Thickness of the surround */
+  stroke: #4a5568 !important;       
+  stroke-width: 2px !important;     
 }
 
 .node.dimmed text { opacity: 0.15; }
@@ -106,7 +99,6 @@ svg { width: 100%; height: 100%; display: block; }
   pointer-events: none; fill: #1a202c; font-weight: 600;
   text-shadow: 0 1px 0 rgba(255,255,255,0.8);
 }
-
 
 #tooltip {
   position: fixed; background: rgba(255, 255, 255, 0.98);
@@ -468,6 +460,48 @@ table.edg-table td em { color: #ff7043; font-style: italic; }
 #edges-view::-webkit-scrollbar-track { background: transparent; }
 #edges-view::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 4px; }
 #edges-view::-webkit-scrollbar-thumb:hover { background: #a0aec0; }
+
+/* ── Recommendations view (Added for consistency) ────────────────────────── */
+#recommendations-view {
+  flex: 1; overflow-y: auto; display: none;
+  background: radial-gradient(ellipse at top, #ffffff 0%, #f0f2f5 70%);
+  padding: 32px 0 64px;
+}
+#recommendations-view.on { display: block; }
+.rec-wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+.rec-intro { color: #4a5568; font-size: 13px; line-height: 1.7; margin-bottom: 28px; }
+.rec-section { margin-bottom: 30px; }
+.rec-section > h2 { color: #1a202c; font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+.rec-lede { color: #4a5568; font-size: 12px; line-height: 1.6; margin-bottom: 12px; }
+.rec-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.rec-search-label, .rec-toggle { color: #4a5568; font-size: 11.5px; }
+#recommendation-node-search {
+  width: min(280px, 100%); padding: 7px 9px; border: 1px solid #cbd5e0;
+  border-radius: 5px; background: #ffffff; color: #2d3748; font: inherit;
+}
+#recommendation-node-search:focus { outline: 1px solid #ff7043; }
+#recommendation-node-search::placeholder { color: #a0aec0; }
+.rec-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.rec-toggle input { accent-color: #ff7043; }
+.rec-count { color: #718096; font-size: 10.5px; margin-left: auto; }
+.rec-table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 7px; }
+.rec-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.rec-table th, .rec-table td {
+  text-align: left; vertical-align: top; padding: 9px 11px;
+  border-bottom: 1px solid #e2e8f0; line-height: 1.55;
+}
+.rec-table th {
+  position: sticky; top: 0; color: #718096; font-weight: 600; font-size: 10.5px;
+  text-transform: uppercase; letter-spacing: 0.6px; background: #f7fafc;
+}
+.rec-table td { color: #2d3748; }
+.rec-table tbody tr:last-child td { border-bottom: 0; }
+.rec-table tbody tr[hidden] { display: none; }
+#recommendations-view::-webkit-scrollbar { width: 9px; }
+#recommendations-view::-webkit-scrollbar-track { background: transparent; }
+#recommendations-view::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 4px; }
+#recommendations-view::-webkit-scrollbar-thumb:hover { background: #a0aec0; }
+
 #about-view {
   flex: 1; overflow-y: auto; display: none;
   background: radial-gradient(ellipse at top, #ffffff 0%, #f0f2f5 70%);
@@ -495,20 +529,15 @@ table.edg-table td em { color: #ff7043; font-style: italic; }
   width: min(360px, calc(100% - 32px)); 
   margin: auto;
   padding: 20px; 
-  /* Updated border to match toolbar */
   border: 1px solid #e2e8f0; 
   border-radius: 9px;
-  /* Updated background to white */
   background: #ffffff; 
-  /* Updated text color to match header h1 */
   color: #1a202c; 
-  /* Soft shadow suitable for light themes */
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); 
   font: 13px -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
 }
 
 #new-node-dialog::backdrop { 
-  /* Lighter backdrop for light mode */
   background: rgba(26, 32, 44, 0.4); 
   backdrop-filter: blur(2px);
 }
@@ -516,14 +545,12 @@ table.edg-table td em { color: #ff7043; font-style: italic; }
 #new-node-dialog h2 { 
   font-size: 16px; 
   margin-bottom: 16px; 
-  /* Match header h1 color */
   color: #1a202c; 
 }
 
 #new-node-dialog label { 
   display: block; 
   margin: 11px 0 5px; 
-  /* Match hint color */
   color: #718096; 
   font-size: 11px; 
 }
@@ -532,12 +559,9 @@ table.edg-table td em { color: #ff7043; font-style: italic; }
 #new-node-dialog select {
   width: 100%; 
   padding: 8px; 
-  /* Match toolbar border */
   border: 1px solid #e2e8f0; 
   border-radius: 5px;
-  /* Very light gray background for inputs to distinguish from white dialog bg */
   background: #f7fafc; 
-  /* Dark text for readability */
   color: #1a202c; 
   font: inherit;
   transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
@@ -546,13 +570,9 @@ table.edg-table td em { color: #ff7043; font-style: italic; }
 #new-node-dialog input:focus, 
 #new-node-dialog select:focus { 
   outline: none;
-  /* Use the accent red or a neutral dark blue/gray for focus. 
-     Given the red arrow in header, let's use a subtle red focus or standard accessible blue. 
-     Here using a neutral dark focus consistent with professional light themes, 
-     or we can use the red accent if preferred. Let's stick to a strong neutral focus first. */
   border-color: #4a5568; 
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.15); /* Subtle red glow matching the accent */
+  box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.15); 
 }
 
 #new-node-dialog .node-id-preview { 
@@ -569,7 +589,6 @@ table.edg-table td em { color: #ff7043; font-style: italic; }
 #new-node-error { 
   min-height: 16px; 
   margin-top: 5px; 
-  /* Keeping error red, perhaps slightly adjusted to match theme if needed, but standard red is fine */
   color: #e53e3e; 
   font-size: 11px; 
   font-weight: 500;
@@ -586,7 +605,6 @@ table.edg-table td em { color: #ff7043; font-style: italic; }
   padding: 5px 10px; 
   border-radius: 5px; 
   border: 1px solid #e2e8f0;
-  /* Light gray background for buttons */
   background: #f7fafc; 
   color: #4a5568; 
   cursor: pointer; 
@@ -601,7 +619,6 @@ table.edg-table td em { color: #ff7043; font-style: italic; }
   color: #1a202c;
 }
 
-/* Active state - using the accent color from the header arrow */
 #new-node-dialog .btn.active { 
   background: #e53e3e; 
   border-color: #e53e3e; 
@@ -610,6 +627,6 @@ table.edg-table td em { color: #ff7043; font-style: italic; }
 }
 
 #new-node-dialog .btn.active:hover {
-  background: #c53030; /* Slightly darker red on hover */
+  background: #c53030; 
   border-color: #c53030;
 }

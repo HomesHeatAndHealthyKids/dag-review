@@ -187,6 +187,153 @@ export class CausalDAG {
     return assumptions;
   }
 
+  /**
+   * Generates a testable assumption formula and regression specification for a specific relationship.
+   * 
+   * @param {string} outcomeId - The ID of the outcome node.
+   * @param {string} exposureId - The ID of the exposure node.
+   * @param {Array<string>} adjustmentIds - Array of node IDs in the adjustment set.
+   * @returns {Object} An object containing the formula string and model specifications.
+   */
+  generateAssumptionFormula(outcomeId, exposureId, adjustmentIds = []) {
+    const outcomeNode = this.Nodes[outcomeId];
+    const exposureNode = this.Nodes[exposureId];
+
+    if (!outcomeNode || !exposureNode) {
+      throw new Error('Outcome and Exposure nodes must exist in the DAG.');
+    }
+
+    // Validate adjustment IDs and fetch nodes
+    const adjustmentNodes = adjustmentIds.map(id => {
+      const node = this.Nodes[id];
+      if (!node) throw new Error(`Adjustment node ID ${id} not found in DAG.`);
+      return node;
+    });
+
+    // 1. Construct the Formula String: "y ~ 1 + x + z + d"
+    const yVar = outcomeNode.data_field;
+    const xVar = exposureNode.data_field;
+
+    if (!yVar || !xVar) {
+      throw new Error('Outcome and Exposure nodes must have a "data_field" property.');
+    }
+
+    const adjustmentVars = adjustmentNodes.map(node => {
+      if (!node.data_field) {
+        return node.name;
+        //       throw new Error(`Adjustment node ${node.name || id} missing "data_field".`);
+      }
+      return node.data_field;
+    });
+
+    const predictors = [xVar, ...adjustmentVars];
+    const formula = `${yVar} ~ 1 + ${predictors.join(' + ')}`;
+
+    // 2. Determine Model Family based on Outcome Data Type
+    let modelFamily = 'gaussian';
+    let linkFunction = 'identity';
+    let interpretation = "Linear regression coefficient for x represents the change in y per unit change in x.";
+
+    const outcome_data_type = null;
+    if (!outcomeNode.data_type){
+      outcome_data_type = modelFamily;
+    }
+    else
+    {
+      outcome_data_type = outcomeNode.data_type;
+    }
+
+    switch (outcome_data_type) {
+      case 'binary':
+        modelFamily = 'binomial';
+        linkFunction = 'logit';
+        interpretation = "Logistic regression: exp(coef) is the Odds Ratio for x affecting the probability of y=1.";
+        break;
+      case 'count':
+        modelFamily = 'poisson';
+        linkFunction = 'log';
+        interpretation = "Poisson regression: exp(coef) is the Incidence Rate Ratio for x.";
+        break;
+      case 'ordinal':
+        modelFamily = 'ordinal_logistic';
+        linkFunction = 'logit';
+        interpretation = "Proportional Odds Model: exp(coef) is the Odds Ratio for being in a higher category of y.";
+        break;
+      case 'categorical':
+        modelFamily = 'multinomial';
+        linkFunction = 'logit';
+        interpretation = "Multinomial regression: Coefficients represent log-odds relative to the baseline category.";
+        break;
+      case 'continuous':
+      default:
+        modelFamily = 'gaussian';
+        linkFunction = 'identity';
+        break;
+    }
+
+    // 3. Construct Variable Specifications
+    const variableSpecs = predictors.map(varName => {
+      // Find the node object associated with this variable name
+      let node;
+      if (varName === xVar) node = exposureNode;
+      else node = adjustmentNodes.find(n => n.data_field === varName);
+
+      let termType = 'continuous';
+      let coding = null;
+
+      if (node && node.data_type) {
+        if (node.data_type){
+          switch (node.data_type) {
+            case 'categorical':
+            case 'ordinal':
+              termType = 'factor';
+              coding = 'treatment_contrasts';
+              break;
+            case 'binary':
+              termType = 'binary';
+              coding = '0/1 indicator';
+              break;
+            case 'count':
+            case 'continuous':
+              termType = 'numeric';
+              break;
+            default:
+              termType = 'unknown';
+          }
+      }
+      else
+      {
+          termType = 'numeric';
+      }
+      }
+
+      return {
+        field: varName,
+        type: node ? node.data_type : 'unknown',
+        termType,
+        coding
+      };
+    });
+
+    return {
+      formula: formula,
+      hypothesis: {
+        null: `Coefficient of ${xVar} = 0`,
+        alternative: `Coefficient of ${xVar} ≠ 0`,
+        interpretation: interpretation
+      },
+      modelSpecification: {
+        family: modelFamily,
+        link: linkFunction,
+        outcome: {
+          field: yVar,
+          type: outcomeNode.data_type
+        },
+        predictors: variableSpecs
+      }
+    };
+  }
+
   isNodeExposureOrOutcome(id) {
     return id === this.ExposureNode || id === this.OutcomeNode;
   }

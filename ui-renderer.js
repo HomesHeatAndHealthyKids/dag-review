@@ -90,11 +90,43 @@ export class UIRenderer {
   renderRecommendations(dag) {
     const adjustmentBody = document.querySelector('#adjustment-set-table tbody');
     adjustmentBody.replaceChildren();
-    for (const id of dag.AdjustmentSet) {
-      this.#appendTextRow(adjustmentBody, [`${dag.getName(id)} (${id})`, dag.Nodes[id].role]);
+    const adjustmentIds = [...dag.AdjustmentSet];
+    const adjustmentNames = adjustmentIds.map(id => dag.getName(id));
+    const showAdjustmentFormula = () => {
+      const exposureName = dag.getName(dag.ExposureNode);
+      const outcomeName = dag.getName(dag.OutcomeNode);
+      const adjustmentDescription = adjustmentNames.length ? adjustmentNames.join(', ') : 'none';
+      this.#showAssumptionFormula(
+        dag,
+        dag.OutcomeNode,
+        dag.ExposureNode,
+        adjustmentIds,
+        'Exposure-outcome model',
+        'Adjustment set',
+        `Regression specification for the effect of ${exposureName} on ${outcomeName}, adjusted for ${adjustmentDescription}.`
+      );
+    };
+    for (const id of adjustmentIds) {
+      const row = document.createElement('tr');
+      const node = document.createElement('td');
+      node.textContent = `${dag.getName(id)} (${id})`;
+      const role = document.createElement('td');
+      role.textContent = dag.Nodes[id].role;
+      const action = document.createElement('td');
+      action.append(this.#formulaButton(showAdjustmentFormula));
+      row.append(node, role, action);
+      adjustmentBody.append(row);
     }
-    if (!dag.AdjustmentSet.size)
-      this.#appendTextRow(adjustmentBody, ['No adjustment required for this DAG.'], 2);
+    if (!adjustmentIds.length) {
+      const row = document.createElement('tr');
+      const message = document.createElement('td');
+      message.colSpan = 2;
+      message.textContent = 'No adjustment required for this DAG.';
+      const action = document.createElement('td');
+      action.append(this.#formulaButton(showAdjustmentFormula));
+      row.append(message, action);
+      adjustmentBody.append(row);
+    }
 
     const nodeOptions = document.getElementById('recommendation-node-options');
     nodeOptions.replaceChildren();
@@ -124,14 +156,19 @@ export class UIRenderer {
         ? conditionedOn.map(id => `${dag.getName(id)} (${id})`).join(', ')
         : 'None';
       const actionCell = document.createElement('td');
-      const formulaButton = document.createElement('button');
-      formulaButton.type = 'button';
-      formulaButton.className = 'assumption-formula-btn';
-      formulaButton.textContent = 'View formula';
-      formulaButton.addEventListener('click', () => {
-        this.#showAssumptionFormula(dag, left, right, conditionedOn);
-      });
-      actionCell.append(formulaButton);
+      actionCell.append(this.#formulaButton(() => {
+        const conditioningNames = conditionedOn.map(id => dag.getName(id)).join(', ');
+        const condition = conditioningNames ? `, conditional on ${conditioningNames}` : '';
+        this.#showAssumptionFormula(
+          dag,
+          right,
+          left,
+          conditionedOn,
+          `${dag.getName(left)} ⫫ ${dag.getName(right)}`,
+          'Conditional independence',
+          `${dag.getName(left)} is independent of ${dag.getName(right)}${condition}.`
+        );
+      }));
       row.append(pair, conditioning, actionCell);
       assumptionsBody.append(row);
     }
@@ -146,12 +183,12 @@ export class UIRenderer {
     this.#filterRecommendations(dag);
   }
 
-  #showAssumptionFormula(dag, left, right, conditionedOn) {
-    const result = dag.generateAssumptionFormula(right, left, conditionedOn);
+  #showAssumptionFormula(dag, outcomeId, exposureId, adjustmentIds, titleText, contextHeading, contextText) {
+    const result = dag.generateAssumptionFormula(outcomeId, exposureId, adjustmentIds);
     const dialog = document.getElementById('assumption-formula-dialog');
     const title = document.getElementById('assumption-formula-title');
     const content = document.getElementById('assumption-formula-content');
-    title.textContent = `${dag.getName(left)} ⫫ ${dag.getName(right)}`;
+    title.textContent = titleText;
     content.replaceChildren();
 
     const addSection = heading => {
@@ -174,12 +211,10 @@ export class UIRenderer {
       container.append(detail);
     };
 
-    const independence = addSection('Conditional independence');
+    const context = addSection(contextHeading);
     const statement = document.createElement('p');
-    const conditioningNames = conditionedOn.map(id => dag.getName(id)).join(', ');
-    statement.textContent = `${dag.getName(left)} is independent of ${dag.getName(right)}`
-      + (conditioningNames ? `, conditional on ${conditioningNames}.` : '.');
-    independence.append(statement);
+    statement.textContent = contextText;
+    context.append(statement);
 
     const model = result.modelSpecification;
     const regression = addSection('Regression specification');
@@ -194,7 +229,7 @@ export class UIRenderer {
     addDetail(
       modelDetails,
       'Outcome',
-      `${dag.getName(right)} (${model.outcome.field}${model.outcome.type ? `; ${model.outcome.type}` : ''})`
+      `${dag.getName(outcomeId)} (${model.outcome.field}${model.outcome.type ? `; ${model.outcome.type}` : ''})`
     );
     regression.append(modelDetails);
 
@@ -202,7 +237,7 @@ export class UIRenderer {
     const predictorList = document.createElement('ul');
     predictorList.className = 'assumption-formula-predictors';
     for (const [index, predictor] of model.predictors.entries()) {
-      const nodeId = [left, ...conditionedOn][index];
+      const nodeId = [exposureId, ...adjustmentIds][index];
       const item = document.createElement('li');
       item.textContent = `${dag.getName(nodeId)} (${predictor.field}) — ${predictor.termType}`
         + `${predictor.coding ? `, ${predictor.coding}` : ''}`;
@@ -221,6 +256,15 @@ export class UIRenderer {
     hypothesis.append(interpretation);
 
     dialog.showModal();
+  }
+
+  #formulaButton(onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'assumption-formula-btn';
+    button.textContent = 'View formula';
+    button.addEventListener('click', onClick);
+    return button;
   }
 
   renderDomainButtons(dag, onToggle) {

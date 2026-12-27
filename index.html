@@ -114,6 +114,16 @@
   </form>
 </dialog>
 
+<dialog id="assumption-formula-dialog" aria-labelledby="assumption-formula-title">
+  <div class="assumption-formula-dialog-header">
+    <h2 id="assumption-formula-title">Conditional independence</h2>
+    <form method="dialog">
+      <button class="assumption-formula-close" type="submit" aria-label="Close formula dialog">Close</button>
+    </form>
+  </div>
+  <div id="assumption-formula-content"></div>
+</dialog>
+
 <div id="assumptions-view">
  <div class="asm-wrap">
   <p class="asm-intro" id="asm-intro-change">
@@ -292,7 +302,7 @@
       <p class="rec-lede">Variables to adjust for when estimating the total effect of the exposure on the outcome.</p>
       <div class="rec-table-wrap">
         <table class="rec-table" id="adjustment-set-table">
-          <thead><tr><th>Node</th><th>Role</th></tr></thead>
+          <thead><tr><th>Node</th><th>Role</th><th>Model</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -312,7 +322,7 @@
       </div>
       <div class="rec-table-wrap">
         <table class="rec-table" id="testable-assumptions-table">
-          <thead><tr><th>Variables</th><th>Conditioning set</th></tr></thead>
+          <thead><tr><th>Variables</th><th>Conditioning set</th><th>Model</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>

@@ -1144,6 +1144,93 @@ body.theme-coral .rec-table td { color: #ffebee; }
 .rec-table tbody tr:last-child td { border-bottom: 0; }
 .rec-table tbody tr[hidden] { display: none; }
 
+.assumption-formula-btn,
+#assumption-formula-dialog button {
+  padding: 6px 10px;
+  border: 1px solid var(--border-input);
+  border-radius: 5px;
+  background: var(--bg-input);
+  color: var(--text-button);
+  font: inherit;
+  cursor: pointer;
+}
+.assumption-formula-btn:hover,
+#assumption-formula-dialog button:hover {
+  border-color: var(--accent-primary);
+}
+body.theme-white .assumption-formula-btn,
+body.theme-white #assumption-formula-dialog button {
+  background: #f7fafc;
+  color: #4a5568;
+  border-color: #e2e8f0;
+}
+body.theme-coral .assumption-formula-btn,
+body.theme-coral #assumption-formula-dialog button {
+  background: #1a1515;
+  color: #ffccbc;
+  border-color: #4a3b3b;
+}
+
+#assumption-formula-dialog {
+  width: min(620px, calc(100% - 32px));
+  max-height: min(80vh, 760px);
+  overflow-y: auto;
+  margin: auto;
+  padding: 22px;
+  border: 1px solid var(--border-panel);
+  border-radius: 10px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  box-shadow: var(--shadow-panel);
+  font: 13px -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+}
+body.theme-white #assumption-formula-dialog {
+  background: #fff;
+  color: #1a202c;
+  border-color: #e2e8f0;
+}
+body.theme-coral #assumption-formula-dialog {
+  background: #241c1c;
+  color: #fff0f5;
+  border-color: #4a3b3b;
+}
+#assumption-formula-dialog::backdrop { background: rgba(5, 7, 18, 0.72); }
+body.theme-white #assumption-formula-dialog::backdrop { background: rgba(26, 32, 44, 0.4); backdrop-filter: blur(2px); }
+body.theme-coral #assumption-formula-dialog::backdrop { background: rgba(26, 21, 21, 0.75); backdrop-filter: blur(4px); }
+.assumption-formula-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+#assumption-formula-title { margin: 0; color: var(--text-heading); font-size: 18px; }
+.assumption-formula-section { margin-top: 20px; }
+.assumption-formula-section h3 {
+  margin: 0 0 9px;
+  color: var(--text-heading);
+  font-size: 13px;
+}
+.assumption-formula-section p { margin: 8px 0 0; line-height: 1.6; }
+.assumption-formula-code {
+  display: block;
+  overflow-x: auto;
+  padding: 13px 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-body);
+  color: var(--text-heading);
+  font-size: 14px;
+}
+.assumption-formula-details { margin: 11px 0 0; }
+.assumption-formula-detail { display: flex; gap: 12px; padding: 5px 0; line-height: 1.5; }
+.assumption-formula-detail dt { flex: 0 0 115px; color: var(--text-muted); font-weight: 600; }
+.assumption-formula-detail dd { margin: 0; }
+.assumption-formula-predictors { margin: 0; padding-left: 20px; line-height: 1.8; }
+body.theme-white .assumption-formula-code { background: #f7fafc; border-color: #e2e8f0; }
+body.theme-white .assumption-formula-detail dt { color: #718096; }
+body.theme-coral .assumption-formula-code { background: #1a1515; border-color: #4a3b3b; }
+body.theme-coral .assumption-formula-detail dt { color: #bcaaa4; }
+
 /* About View Specifics */
 .about-wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
 .about-intro { color: #aab2d6; font-size: 13px; line-height: 1.7; margin-bottom: 26px; }

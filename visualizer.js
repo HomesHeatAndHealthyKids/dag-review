@@ -73,37 +73,8 @@ export class Visualizer {
       .on('mouseout', () => this.hideTip());
 
     this.nodeSelection = root.append('g').selectAll('g').data(nodes).join('g')
-      .attr('class', 'node')
-      .call(d3.drag()
-        .on('start', (event, node) => {
-          if (!event.active) this.simulation.alphaTarget(0.3).restart();
-          node.fx = node.x;
-          node.fy = node.y;
-        })
-        .on('drag', (event, node) => { node.fx = event.x; node.fy = event.y; })
-        .on('end', (event, node) => {
-          if (!event.active) this.simulation.alphaTarget(0);
-          node.fx = null;
-          node.fy = null;
-        }))
-      .on('click', (event, node) => this.#handleNodeClick(event, node))
-      .on('mouseover', (event, node) => this.showNodeTip(event, node))
-      .on('mousemove', event => this.moveTip(event))
-      .on('mouseout', () => this.hideTip());
-
-    this.nodeSelection.append('circle')
-      .attr('r', radius)
-      .attr('fill', node => node.color)
-      .attr('class', node => node.inAdj ? 'adj-node' : 'std-node');
-    this.nodeSelection.each((node, index, groups) => {
-      const lines = dag.Nodes[node.id].display_name.split('\n');
-      const text = d3.select(groups[index]).append('text').attr('text-anchor', 'middle');
-      lines.forEach((line, lineIndex) => text.append('tspan')
-        .attr('x', 0)
-        .attr('dy', lineIndex === 0 ? (lines.length === 1 ? '0.35em' : '-0.3em') : '1.15em')
-        .attr('font-size', dag.isNodeExposureOrOutcome(node.id) ? '14px' : '10px')
-        .text(line));
-    });
+      .attr('class', 'node');
+    this.#decorateNodes(this.nodeSelection);
 
     this.simulation.on('tick', () => {
       const updateLines = selection => selection
@@ -147,6 +118,39 @@ export class Visualizer {
     this.#bindNodeCreation();
     this.#bindControls();
     this.renderIssueBadges(github);
+  }
+
+  #decorateNodes(selection) {
+    selection.call(d3.drag()
+      .on('start', (event, node) => {
+        if (!event.active) this.simulation.alphaTarget(0.3).restart();
+        node.fx = node.x;
+        node.fy = node.y;
+      })
+      .on('drag', (event, node) => { node.fx = event.x; node.fy = event.y; })
+      .on('end', (event, node) => {
+        if (!event.active) this.simulation.alphaTarget(0);
+        node.fx = null;
+        node.fy = null;
+      }))
+      .on('click', (event, node) => this.#handleNodeClick(event, node))
+      .on('mouseover', (event, node) => this.showNodeTip(event, node))
+      .on('mousemove', event => this.moveTip(event))
+      .on('mouseout', () => this.hideTip());
+
+    selection.append('circle')
+      .attr('r', node => this.dag.isNodeExposureOrOutcome(node.id) ? 31 : 25)
+      .attr('fill', node => node.color)
+      .attr('class', node => node.inAdj ? 'adj-node' : 'std-node');
+    selection.each((node, index, groups) => {
+      const lines = this.dag.Nodes[node.id].display_name.split('\n');
+      const text = d3.select(groups[index]).append('text').attr('text-anchor', 'middle');
+      lines.forEach((line, lineIndex) => text.append('tspan')
+        .attr('x', 0)
+        .attr('dy', lineIndex === 0 ? (lines.length === 1 ? '0.35em' : '-0.3em') : '1.15em')
+        .attr('font-size', this.dag.isNodeExposureOrOutcome(node.id) ? '14px' : '10px')
+        .text(line));
+    });
   }
 
   #edgePoint(link, source, radius) {
@@ -230,35 +234,8 @@ export class Visualizer {
   }
 
   #appendNode(node) {
-    const radius = item => this.dag.isNodeExposureOrOutcome(item.id) ? 31 : 25;
     const selection = this.root.append('g').datum(node).attr('class', 'node')
-      .call(d3.drag()
-        .on('start', (event, item) => {
-          if (!event.active) this.simulation.alphaTarget(0.3).restart();
-          item.fx = item.x;
-          item.fy = item.y;
-        })
-        .on('drag', (event, item) => { item.fx = event.x; item.fy = event.y; })
-        .on('end', (event, item) => {
-          if (!event.active) this.simulation.alphaTarget(0);
-          item.fx = null;
-          item.fy = null;
-        }))
-      .on('click', (event, item) => this.#handleNodeClick(event, item))
-      .on('mouseover', (event, item) => this.showNodeTip(event, item))
-      .on('mousemove', event => this.moveTip(event))
-      .on('mouseout', () => this.hideTip());
-    selection.append('circle')
-      .attr('r', radius)
-      .attr('fill', item => item.color)
-      .attr('class', item => item.inAdj ? 'adj-node' : 'std-node');
-    const lines = this.dag.Nodes[node.id].display_name.split('\n');
-    const text = selection.append('text').attr('text-anchor', 'middle');
-    lines.forEach((line, index) => text.append('tspan')
-      .attr('x', 0)
-      .attr('dy', index === 0 ? (lines.length === 1 ? '0.35em' : '-0.3em') : '1.15em')
-      .attr('font-size', '10px')
-      .text(line));
+    this.#decorateNodes(selection);
   }
 
   #handleNodeClick(event, node) {
@@ -559,6 +536,20 @@ export class Visualizer {
       .attr('marker-end', edge => this.#id(edge.source) === source && this.#id(edge.target) === target
         ? 'url(#ar-edge)' : 'url(#ar-def)');
     this.ui.renderEdgePanel(this.dag, this.github, source, target);
+  }
+
+  refreshActivePanel() {
+    if (this.activeNode) {
+      const nodeId = this.activeNode;
+      const parents = this.links
+        .filter(link => this.#id(link.target) === nodeId).map(link => this.#id(link.source));
+      const children = this.links
+        .filter(link => this.#id(link.source) === nodeId).map(link => this.#id(link.target));
+      this.ui.renderNodePanel(this.dag, this.github, nodeId, parents, children);
+    } else if (this.activeEdge) {
+      const [source, target] = this.activeEdge.split('->');
+      this.ui.renderEdgePanel(this.dag, this.github, source, target);
+    }
   }
 
   clearSelection() {
